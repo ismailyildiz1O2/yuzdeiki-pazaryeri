@@ -17,7 +17,7 @@
 
 import type { PluginContext, RouteContext } from "emdash";
 import { type PricingPolicy, recalculate } from "../cart/calculate";
-import { createLock, newLock, sumActiveLocksForProduct } from "../cart/lock";
+import { createLock, newLock, releaseLock, sumActiveLocksForProduct } from "../cart/lock";
 import { getCart, save } from "../cart/store";
 import { refreshAppliedCoupons } from "../coupons/refresh";
 import { money, zero } from "../money";
@@ -54,6 +54,22 @@ import { resolveSessionId } from "./cart";
 const DRAFT_PREFIX = "draft:";
 const DRAFT_TTL_MS = 15 * 60 * 1000;
 const LOCK_TTL_MS = 15 * 60 * 1000;
+
+async function releaseCheckoutReservation(
+	ctx: PluginContext,
+	orderDraftId: string,
+): Promise<void> {
+	try {
+		await releaseLock(ctx, orderDraftId);
+	} catch {
+		/* lock may already be gone */
+	}
+	try {
+		await ctx.kv.delete(`${DRAFT_PREFIX}${orderDraftId}`);
+	} catch {
+		/* draft may already be gone */
+	}
+}
 
 async function readPricingPolicy(ctx: PluginContext): Promise<PricingPolicy> {
 	const mode = (await ctx.kv.get<string>("settings:taxMode")) ?? "flat";
@@ -317,13 +333,16 @@ export const checkoutRoutes = {
 			await save(ctx, recalculated);
 
 			const orderDraftId = randomId();
+			let reserved = false;
 
+			try {
 			// Stock soft-lock.
 			if (stockEntries.length > 0) {
 				await createLock(
 					ctx,
 					newLock(orderDraftId, sessionId, stockEntries, { ttlMs: LOCK_TTL_MS }),
 				);
+				reserved = true;
 			}
 
 			// Snapshot for webhook replay.
@@ -332,6 +351,7 @@ export const checkoutRoutes = {
 				ttlMs: DRAFT_TTL_MS,
 				createdAt: new Date().toISOString(),
 			});
+			reserved = true;
 
 			// Vendor split (Connect). When enabled and cart has vendor items,
 			// route the PI to the connected account with an application fee.
@@ -394,6 +414,7 @@ export const checkoutRoutes = {
 				`pi:${orderDraftId}`,
 			);
 
+			reserved = false;
 			// Return a raw Response to match the wire shape of every other
 			// storefront route (cart/*, orders/*, etc.). Returning a plain
 			// object would trigger emdash's default `apiSuccess(data)`
@@ -412,6 +433,9 @@ export const checkoutRoutes = {
 				}),
 				{ status: 200, headers: { "Content-Type": "application/json" } },
 			);
+			} finally {
+				if (reserved) await releaseCheckoutReservation(ctx, orderDraftId);
+			}
 		},
 	},
 
@@ -591,12 +615,15 @@ export const checkoutRoutes = {
 			await save(ctx, recalculated);
 
 			const orderDraftId = randomId();
+			let reserved = false;
 
+			try {
 			if (stockEntries.length > 0) {
 				await createLock(
 					ctx,
 					newLock(orderDraftId, sessionId, stockEntries, { ttlMs: LOCK_TTL_MS }),
 				);
+				reserved = true;
 			}
 
 			await ctx.kv.set(`${DRAFT_PREFIX}${orderDraftId}`, {
@@ -605,6 +632,7 @@ export const checkoutRoutes = {
 				createdAt: new Date().toISOString(),
 				providerId: provider.id,
 			});
+			reserved = true;
 
 			// Decide session mode. Stripe Checkout requires a session to
 			// be entirely one-off (`payment`) or entirely recurring
@@ -936,6 +964,7 @@ export const checkoutRoutes = {
 					);
 				}
 				await ctx.kv.set(draftKey(orderDraftId), snapshot);
+				reserved = false;
 				return new Response(
 					JSON.stringify({
 						kind: "on_page",
@@ -963,6 +992,7 @@ export const checkoutRoutes = {
 			}
 
 			await ctx.kv.set(draftKey(orderDraftId), snapshot);
+			reserved = false;
 
 			return new Response(
 				JSON.stringify({
@@ -975,6 +1005,9 @@ export const checkoutRoutes = {
 				}),
 				{ status: 200, headers: { "Content-Type": "application/json" } },
 			);
+			} finally {
+				if (reserved) await releaseCheckoutReservation(ctx, orderDraftId);
+			}
 		},
 	},
 
