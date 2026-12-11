@@ -6,6 +6,7 @@ import CartCount from "./CartCount.astro";
 import { SANDBOXED } from "../lib/edition";
 import AnnouncementBar from "./AnnouncementBar.astro";
 import SiteLogo from "./SiteLogo.astro";
+import { KATEGORILER } from "../data/kategoriler";
 
 /**
  * Primary storefront navigation.
@@ -24,7 +25,19 @@ import SiteLogo from "./SiteLogo.astro";
  *   (e.g. Sale, New Arrivals).
  */
 const primary = await getMenu("primary");
-const items = primary?.items ?? [];
+const categoryLinks = KATEGORILER.filter((item) => !item.parent).map((item) => ({
+  label: item.label,
+  url: `/category/${item.slug}`,
+  cssClasses: "",
+  children: [],
+}));
+const fallbackItems = [
+  { label: "Mağaza", url: "/shop", cssClasses: "", children: categoryLinks },
+  { label: "Yeni", url: "/shop?sort=newest", cssClasses: "is-accent", children: [] },
+  { label: "Yazılar", url: "/blog", cssClasses: "", children: [] },
+  { label: "Hakkımızda", url: "/about", cssClasses: "", children: [] },
+];
+const items = primary?.items?.length ? primary.items : fallbackItems;
 
 // Normalise current path for active-state highlighting. Treat `/shop`,
 // `/shop/` and `/shop/thing` all as matching a nav item whose url is `/shop`.
@@ -52,7 +65,7 @@ function isActive(href: string | undefined): boolean {
     <button
       type="button"
       class="nav-trigger"
-      aria-label="Open menu"
+      aria-label="Menüyü aç"
       aria-expanded="false"
       aria-controls="mobile-nav"
       data-nav-trigger
@@ -64,7 +77,7 @@ function isActive(href: string | undefined): boolean {
     <SiteLogo variant="header" class="logo" />
 
     <!-- Primary nav (desktop) -->
-    <nav class="main-nav" aria-label="Main navigation">
+    <nav class="main-nav" aria-label="Ana menü">
       {items.map((link) => {
         const hasChildren = link.children && link.children.length > 0;
         const classes = link.cssClasses ?? "";
@@ -176,17 +189,17 @@ function isActive(href: string | undefined): boolean {
 <!-- Mobile slide-in drawer -->
 <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
   <div class="mobile-nav-backdrop" data-nav-close></div>
-  <aside class="mobile-nav-panel" aria-label="Main navigation" role="dialog" aria-modal="true">
+  <aside class="mobile-nav-panel" aria-label="Ana menü" role="dialog" aria-modal="true">
     <div class="mobile-nav-head">
       <SiteLogo variant="header" class="logo" data-nav-close />
-      <button type="button" class="mobile-nav-close" aria-label="Close menu" data-nav-close>
+      <button type="button" class="mobile-nav-close" aria-label="Menüyü kapat" data-nav-close>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>
         </svg>
       </button>
     </div>
 
-    <nav class="mobile-nav-list" aria-label="Main">
+    <nav class="mobile-nav-list" aria-label="Ana menü">
       {items.map((link) => {
         const hasChildren = link.children && link.children.length > 0;
         return (

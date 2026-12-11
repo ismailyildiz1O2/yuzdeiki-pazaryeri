@@ -12,34 +12,34 @@ interface Props {
 	coupons?: boolean;
 	emptyText?: string;
 }
-const { askEmail = true, coupons = true, emptyText = "Your cart is empty." } = Astro.props;
+const { askEmail = true, coupons = true, emptyText = "Sepetiniz boş." } = Astro.props;
 ---
 
 <section class="dc-cart" data-dc-cart data-dc-empty-text={emptyText}>
-	<p class="dc-cart-loading">Loading cart...</p>
+	<p class="dc-cart-loading">Sepet yükleniyor…</p>
 	<ul class="dc-cart-lines" data-dc-lines></ul>
 	<dl class="dc-cart-totals" data-dc-totals hidden>
-		<dt>Subtotal</dt><dd data-dc-subtotal></dd>
-		<dt data-dc-discount-row hidden>Discount</dt><dd data-dc-discount hidden></dd>
-		<dt data-dc-shipping-row>Shipping</dt><dd data-dc-shipping></dd>
-		<dt data-dc-tax-row>Tax</dt><dd data-dc-tax></dd>
-		<dt>Total</dt><dd data-dc-total></dd>
+		<dt>Ara toplam</dt><dd data-dc-subtotal></dd>
+		<dt data-dc-discount-row hidden>İndirim</dt><dd data-dc-discount hidden></dd>
+		<dt data-dc-shipping-row>Kargo</dt><dd data-dc-shipping></dd>
+		<dt data-dc-tax-row>KDV</dt><dd data-dc-tax></dd>
+		<dt>Toplam</dt><dd data-dc-total></dd>
 	</dl>
 	{coupons && (
 		<form class="dc-coupon" data-dc-coupon hidden>
-			<label>Coupon <input name="code" autocomplete="off" data-dc-coupon-input /></label>
-			<button type="submit" data-dc-coupon-apply>Apply</button>
+			<label>Kupon <input name="code" autocomplete="off" data-dc-coupon-input /></label>
+			<button type="submit" data-dc-coupon-apply>Uygula</button>
 			<p class="dc-coupon-current" data-dc-coupon-current hidden>
 				<span data-dc-coupon-label></span>
-				<button type="button" data-dc-coupon-remove>Remove</button>
+				<button type="button" data-dc-coupon-remove>Kaldır</button>
 			</p>
 		</form>
 	)}
 	<form class="dc-checkout" data-dc-checkout hidden>
 		{askEmail && (
-			<label>Email <input type="email" name="email" autocomplete="email" /></label>
+			<label>E-posta <input type="email" name="email" autocomplete="email" /></label>
 		)}
-		<button type="submit">Checkout</button>
+		<button type="submit">Ödeme</button>
 		<p class="dc-message" data-dc-message role="status" aria-live="polite"></p>
 	</form>
 </section>
@@ -65,7 +65,7 @@ const { askEmail = true, coupons = true, emptyText = "Your cart is empty." } = A
 		lines.replaceChildren();
 		if (cart.items.length === 0) {
 			const li = document.createElement("li");
-			li.textContent = root.dataset.dcEmptyText ?? "Your cart is empty.";
+			li.textContent = root.dataset.dcEmptyText ?? "Sepetiniz boş.";
 			lines.append(li);
 		}
 		for (const item of cart.items) {
@@ -78,13 +78,13 @@ const { askEmail = true, coupons = true, emptyText = "Your cart is empty." } = A
 			qty.min = "0";
 			qty.max = "99";
 			qty.value = String(item.quantity);
-			qty.setAttribute("aria-label", `Quantity of ${item.title}`);
+			qty.setAttribute("aria-label", `${item.title} adedi`);
 			qty.addEventListener("change", () => update(item.lineId, Number(qty.value)));
 			const price = document.createElement("span");
 			price.textContent = formatMoney(item.lineSubtotal);
 			const remove = document.createElement("button");
 			remove.type = "button";
-			remove.textContent = "Remove";
+			remove.textContent = "Kaldır";
 			remove.addEventListener("click", () => update(item.lineId, 0));
 			li.append(title, qty, price, remove);
 			lines.append(li);
@@ -117,7 +117,7 @@ const { askEmail = true, coupons = true, emptyText = "Your cart is empty." } = A
 			}
 		}
 		text("[data-dc-shipping]", formatMoney(cart.shippingTotal));
-		text("[data-dc-tax]", cart.taxAtCheckout ? "Calculated at checkout" : formatMoney(cart.taxTotal));
+		text("[data-dc-tax]", cart.taxAtCheckout ? "Ödemede hesaplanır" : formatMoney(cart.taxTotal));
 		text("[data-dc-total]", formatMoney(cart.total));
 	}
 
@@ -125,7 +125,7 @@ const { askEmail = true, coupons = true, emptyText = "Your cart is empty." } = A
 		try {
 			await shop.updateItem(lineId, quantity);
 		} catch (err) {
-			text("[data-dc-message]", err instanceof Error ? err.message : "Could not update the cart");
+			text("[data-dc-message]", err instanceof Error ? err.message : "Sepet güncellenemedi");
 			render(await shop.getCart());
 		}
 	}
@@ -143,14 +143,14 @@ const { askEmail = true, coupons = true, emptyText = "Your cart is empty." } = A
 			if (input) input.value = "";
 			text("[data-dc-message]", "");
 		} catch (err) {
-			text("[data-dc-message]", err instanceof Error ? err.message : "Could not apply the coupon");
+			text("[data-dc-message]", err instanceof Error ? err.message : "Kupon uygulanamadı");
 		}
 	});
 	couponForm?.querySelector("[data-dc-coupon-remove]")?.addEventListener("click", async () => {
 		try {
 			await shop.removeCoupon();
 		} catch (err) {
-			text("[data-dc-message]", err instanceof Error ? err.message : "Could not remove the coupon");
+			text("[data-dc-message]", err instanceof Error ? err.message : "Kupon kaldırılamadı");
 		}
 	});
 
@@ -163,7 +163,7 @@ const { askEmail = true, coupons = true, emptyText = "Your cart is empty." } = A
 		try {
 			await shop.redirectToCheckout(typeof email === "string" && email ? { email } : {});
 		} catch (err) {
-			text("[data-dc-message]", err instanceof Error ? err.message : "Could not start checkout");
+			text("[data-dc-message]", err instanceof Error ? err.message : "Ödeme başlatılamadı");
 			if (button) button.disabled = false;
 		}
 	});

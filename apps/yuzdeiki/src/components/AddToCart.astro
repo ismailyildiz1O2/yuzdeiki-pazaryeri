@@ -34,9 +34,9 @@ const { productId, label = "Sepete ekle", quantity = 1, class: className } = Ast
 		button.disabled = true;
 		try {
 			await shop.addItem(button.dataset.dcAdd ?? "", Number(button.dataset.dcQuantity ?? 1));
-			if (message) message.textContent = "Added to cart";
+			if (message) message.textContent = "Sepete eklendi";
 		} catch (err) {
-			if (message) message.textContent = err instanceof Error ? err.message : "Could not add to cart";
+			if (message) message.textContent = err instanceof Error ? err.message : "Sepete eklenemedi";
 		} finally {
 			button.disabled = false;
 		}

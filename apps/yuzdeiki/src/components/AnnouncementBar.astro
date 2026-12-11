@@ -17,9 +17,9 @@ interface Props {
 }
 const {
 	messages: fallbackMessages = [
-		"Shipping options and costs shown at checkout",
-		"30-day returns, no questions asked",
-		"Secure checkout",
+		"Kargo seçenekleri ve ücreti ödemede görünür",
+		"14 gün içinde cayma hakkı",
+		"Güvenli ödeme",
 	],
 } = Astro.props;
 
@@ -60,7 +60,7 @@ const all = [...items, ...items];
 ---
 
 {items.length > 0 && (
-	<div class="ann-bar" role="banner" aria-label="Site announcements">
+	<div class="ann-bar" role="banner" aria-label="Duyurular">
 		<div class="ann-track" aria-hidden="true">
 			{all.map((it, i) => (
 				<>

@@ -23,20 +23,22 @@ bunx wrangler login
 
 ## 1. Cloudflare kaynakları
 
-Yer tutucu kimlikler `apps/yuzdeiki/wrangler.jsonc` içindedir. Uzak hesaba deploy etmeden önce kendi kimliklerinizle değiştirin. Yerel `wrangler dev` bu yer tutucularla çalışır; Miniflare gerçek bir Cloudflare kimliği istemez.
+Yayındaki deneme zaten bu adlarla duruyor. Worker `yuzdeiki-pazaryeri` (`https://yuzdeiki-pazaryeri.taslakkitap.workers.dev`). D1 `yuzdeiki-db`. KV `yuzdeiki-sessions`. R2 `yuzdeiki-media`. Bu D1 boş başlatıldı; kurulum sihirbazı henüz çalışmadı. `seed.json` ve menü değişiklikleri sihirbaz “örnek içerik” ile çalışınca yazılır. Boş veritabanında görünen duyuru ve ana sayfa metinleri ise bileşenlerdeki yedek metinlerdir; onlar yeni derleme ile gelir.
+
+`wrangler.jsonc` içindeki `database_id` ve KV `id` hâlâ yer tutucudur. Yerel `wrangler dev` bu yer tutucularla çalışır. Uzak deploy, canlı hesabın gerçek kimliklerini ister.
 
 ```sh
 cd apps/yuzdeiki
-bunx wrangler d1 create yuzdeiki
+bunx wrangler d1 create yuzdeiki-db
 bunx wrangler r2 bucket create yuzdeiki-media
-bunx wrangler kv namespace create SESSION
+bunx wrangler kv namespace create yuzdeiki-sessions
 ```
 
-`wrangler d1 create` çıktısındaki `database_id` değerini `wrangler.jsonc` içindeki `d1_databases[0].database_id` alanına yazın. Şu an orada `00000000-0000-4000-8000-000000000001` yazar.
+`wrangler d1 create` çıktısındaki `database_id` değerini `wrangler.jsonc` içindeki `d1_databases[0].database_id` alanına yazın. `database_name` `yuzdeiki-db` kalır. Worker adı `yuzdeiki-pazaryeri` olur.
 
-`wrangler kv namespace create SESSION` çıktısındaki `id` değerini `kv_namespaces[0].id` alanına yazın. Şu an orada `00000000000000000000000000000001` yazar.
+`wrangler kv namespace create yuzdeiki-sessions` çıktısındaki `id` değerini `kv_namespaces[0].id` alanına yazın. Bağ adı `SESSION` kalır; Cloudflare’deki ad alanı `yuzdeiki-sessions` olur.
 
-R2’nin ayrı bir kimliği yoktur. Kova adı `yuzdeiki-media` olmalıdır. Başka bir ad kullanacaksanız `r2_buckets[0].bucket_name` ile aynı adı verin.
+R2’nin ayrı bir kimliği yoktur. Kova adı `yuzdeiki-media` olmalıdır.
 
 İsterseniz kimlikleri dosyaya elle yazmak yerine derlemeden önce ortam değişkeni olarak geçirin. `bun run build:cf` bunları üretilen `dist/server/wrangler.json` dosyasına işler:
 
@@ -124,8 +126,8 @@ Deploy’dan sonra siteyi açın. Yanıt `503` ve “Database migrations are req
 
 ```sh
 cd apps/yuzdeiki
-bunx emdash migrate --status --from-config --d1 yuzdeiki --wrangler-config dist/server/wrangler.json
-bunx emdash migrate --from-config --d1 yuzdeiki --wrangler-config dist/server/wrangler.json
+bunx emdash migrate --status --from-config --d1 yuzdeiki-db --wrangler-config dist/server/wrangler.json
+bunx emdash migrate --from-config --d1 yuzdeiki-db --wrangler-config dist/server/wrangler.json
 ```
 
 İkinci komut hedefi sorar ve onay ister. Etkileşimsiz çalıştırmada önce `--status` çıktısındaki parmak izini alın, sonra aynı komuta `--expected-target-fingerprint <parmak-izi>` ekleyin.
@@ -137,7 +139,7 @@ bunx emdash migrate --from-config --d1 yuzdeiki --wrangler-config dist/server/wr
 3. E-posta ve ad yazın. **Continue**, sonra **Create passkey**. Tarayıcının geçiş anahtarı penceresini onaylayın. Bu sürümde yönetici parolası yoktur; giriş passkey ile olur.
 4. **Open the dashboard**.
 
-Örnek katalogda LGS kitap adları vardır (örneğin “LGS Matematik Soru Bankası”). Bunlar platforma aittir, bir satıcıya bağlı değildir.
+Örnek katalog genel pazaryeridir (kitap, elektronik, giyim, market ve diğer kategoriler). Ana menü bu kategorileri gösterir. Ürünler platforma aittir, bir satıcıya bağlı değildir. Canlı D1 boş olduğu için bu içerik, sihirbaz çalışana kadar sitede yoktur.
 
 ## 6. Para birimi, KDV ve kargo
 
@@ -171,10 +173,10 @@ bun run build:cf
 
 Tarayıcı: `http://localhost:8787` ve kurulum için `http://localhost:8787/_emdash/admin`. `127.0.0.1` passkey kaydını bozar.
 
-Yerel D1, Miniflare’in `.wrangler` durumundadır. `wrangler d1 execute yuzdeiki --local` komutunu, dev sunucusuyla aynı config ile verin:
+Yerel D1, Miniflare’in `.wrangler` durumundadır. Uzak veritabanının adı `yuzdeiki-db` olduğu için yerel komutta da aynı adı verin:
 
 ```sh
-./node_modules/.bin/wrangler d1 execute yuzdeiki --config dist/server/wrangler.json --local --command "SELECT name FROM sqlite_master WHERE type='table' LIMIT 5"
+./node_modules/.bin/wrangler d1 execute yuzdeiki-db --config dist/server/wrangler.json --local --command "SELECT name FROM sqlite_master WHERE type='table' LIMIT 5"
 ```
 
 ## 9. Sonraki turda değiştirilecekler

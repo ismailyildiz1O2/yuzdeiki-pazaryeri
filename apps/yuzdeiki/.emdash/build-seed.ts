@@ -72,7 +72,7 @@ const heroSlidesCollection = {
 			label: "CTA label",
 			type: "string",
 			required: false,
-			defaultValue: "Shop now",
+			defaultValue: "Alışverişe başla",
 		},
 		{
 			slug: "cta_href",
@@ -790,7 +790,7 @@ const categoryTilesCollection = {
 			label: "Label",
 			type: "string",
 			required: true,
-			help: "Big title shown on the tile (e.g. 'Physical Goods').",
+			help: "Kutunun büyük başlığı (ör. Elektronik).",
 		},
 		{
 			slug: "description",
@@ -937,32 +937,32 @@ const siteTextCollection = {
 			slug: "footer_newsletter_title",
 			label: "Footer newsletter title",
 			type: "string",
-			defaultValue: "Stay in the loop",
+			defaultValue: "Haberdar olun",
 		},
 		{
 			slug: "footer_newsletter_body",
 			label: "Footer newsletter body",
 			type: "text",
 			defaultValue:
-				"New arrivals, exclusive offers, and carefully chosen recommendations.",
+				"Yeni ürünler ve seçilmiş öneriler.",
 		},
 		{
 			slug: "footer_newsletter_placeholder",
 			label: "Footer newsletter input placeholder",
 			type: "string",
-			defaultValue: "your@email.com",
+			defaultValue: "ornek@eposta.com",
 		},
 		{
 			slug: "footer_newsletter_cta",
 			label: "Footer newsletter button label",
 			type: "string",
-			defaultValue: "Subscribe",
+			defaultValue: "Kaydol",
 		},
 		{
 			slug: "footer_copyright",
 			label: "Footer copyright template",
 			type: "string",
-			defaultValue: "© {year} {title}. All rights reserved.",
+			defaultValue: "© {year} {title}. Tüm hakları saklıdır.",
 			help: "Placeholders: `{year}` is the current year, `{title}` is the site title from Site Settings.",
 		},
 		{
@@ -1158,8 +1158,8 @@ const demoBanners: GenericEntry[] = [
 		status: "published",
 		data: {
 			internal_name: "Homepage · Our promise",
-			eyebrow: "Our promise",
-			headline: "Quality goods,\nwithout compromise.",
+			eyebrow: "Sözümüz",
+			headline: "Her kategoriden\nürün, tek vitrin.",
 			body: [
 				{
 					_type: "block",
@@ -1171,14 +1171,14 @@ const demoBanners: GenericEntry[] = [
 							_type: "span",
 							_key: "ps1",
 							marks: [],
-							text: "Every product in The Edit is selected for quality, function, and lasting value. We don't chase trends — we curate things worth keeping.",
+							text: "Fiyatlar KDV dahildir. Oran ürüne ve kategoriye göredir.",
 						},
 					],
 				},
 			],
-			primary_cta_label: "Explore the full catalog",
+			primary_cta_label: "Kataloğa bak",
 			primary_cta_href: "/shop",
-			secondary_cta_label: "Read our story",
+			secondary_cta_label: "Hikâyemizi okuyun",
 			secondary_cta_href: "/about",
 			theme: "dark",
 			alignment: "left",
@@ -1195,8 +1195,8 @@ const demoTrustItems: GenericEntry[] = [
 		status: "published",
 		data: {
 			icon: "✦",
-			title: "Shipping",
-			description: "Options and costs shown at checkout",
+			title: "Kargo",
+			description: "Seçenek ve ücret ödemede görünür",
 			sort_order: 10,
 		},
 	},
@@ -1206,8 +1206,8 @@ const demoTrustItems: GenericEntry[] = [
 		status: "published",
 		data: {
 			icon: "◈",
-			title: "Secure Checkout",
-			description: "Payments handled by a secure payment provider",
+			title: "Güvenli ödeme",
+			description: "Ödeme güvenli sağlayıcı üzerinden",
 			sort_order: 20,
 		},
 	},
@@ -1217,8 +1217,8 @@ const demoTrustItems: GenericEntry[] = [
 		status: "published",
 		data: {
 			icon: "↺",
-			title: "30-Day Returns",
-			description: "No questions asked",
+			title: "14 gün cayma",
+			description: "Koşullar iade sayfasında",
 			sort_order: 30,
 		},
 	},
@@ -1228,67 +1228,36 @@ const demoTrustItems: GenericEntry[] = [
 		status: "published",
 		data: {
 			icon: "⬇",
-			title: "Instant Downloads",
-			description: "Digital goods, immediately",
+			title: "Anında indirme",
+			description: "Dijital ürün satın alınca açılır",
 			sort_order: 40,
 		},
 	},
 ];
 
 const demoCategoryTiles: GenericEntry[] = [
-	{
-		id: "tile-physical",
-		slug: "physical-goods",
-		status: "published",
-		data: {
-			label: "Physical Goods",
-			description: "Everyday objects, made well",
-			href: "/category/physical-goods",
-			size: "large",
-			bg_css: "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
-			sort_order: 10,
-		},
+	["kitap-kirtasiye", "Kitap & Kırtasiye", "Kitap ve kırtasiye"],
+	["elektronik", "Elektronik", "Telefon, bilgisayar ve aksesuar"],
+	["moda", "Moda / Giyim", "Giyim ve ayakkabı"],
+	["ev-yasam", "Ev & Yaşam", "Ev için ürünler"],
+	["kozmetik", "Kozmetik", "Bakım ve kozmetik"],
+	["anne-bebek", "Anne & Bebek", "Anne ve bebek"],
+	["spor", "Spor", "Spor ürünleri"],
+	["oyuncak", "Oyuncak", "Oyuncak"],
+	["super-market", "Süpermarket", "Market ve temel gıda"],
+].map(([slug, label, description], index) => ({
+	id: `tile-${slug}`,
+	slug,
+	status: "published" as const,
+	data: {
+		label,
+		description,
+		href: `/category/${slug}`,
+		size: index % 3 === 0 ? "large" : "small",
+		bg_css: "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)",
+		sort_order: (index + 1) * 10,
 	},
-	{
-		id: "tile-digital",
-		slug: "digital-downloads",
-		status: "published",
-		data: {
-			label: "Digital Downloads",
-			description: "Instant access, no shipping",
-			href: "/category/digital-downloads",
-			size: "small",
-			bg_css: "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
-			sort_order: 20,
-		},
-	},
-	{
-		id: "tile-subscriptions",
-		slug: "monthly-boxes",
-		status: "published",
-		data: {
-			label: "Monthly Boxes",
-			description: "Curated and delivered",
-			href: "/category/subscriptions",
-			size: "small",
-			bg_css: "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
-			sort_order: 30,
-		},
-	},
-	{
-		id: "tile-bundles",
-		slug: "bundles",
-		status: "published",
-		data: {
-			label: "Bundles",
-			description: "More value, less friction",
-			href: "/category/bundles",
-			size: "large",
-			bg_css: "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
-			sort_order: 40,
-		},
-	},
-];
+}));
 
 const demoAnnouncements: GenericEntry[] = [
 	{
@@ -1296,7 +1265,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "free-shipping",
 		status: "published",
 		data: {
-			message: "Shipping options and costs shown at checkout",
+			message: "Kargo seçenekleri ve ücreti ödemede görünür",
 			location: "both",
 			enabled: true,
 			sort_order: 10,
@@ -1307,7 +1276,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "thirty-day-returns",
 		status: "published",
 		data: {
-			message: "30-day returns, no questions asked",
+			message: "14 gün içinde cayma hakkı",
 			location: "top_bar",
 			enabled: true,
 			sort_order: 20,
@@ -1318,7 +1287,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "secure-checkout",
 		status: "published",
 		data: {
-			message: "Secure checkout",
+			message: "Güvenli ödeme",
 			location: "top_bar",
 			enabled: true,
 			sort_order: 30,
@@ -1329,7 +1298,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "new-arrivals",
 		status: "published",
 		data: {
-			message: "New arrivals every week",
+			message: "Her hafta yeni ürünler",
 			location: "top_bar",
 			enabled: true,
 			sort_order: 40,
@@ -1340,7 +1309,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "digital-instant",
 		status: "published",
 		data: {
-			message: "Digital downloads — instant access",
+			message: "Dijital ürünler — anında erişim",
 			location: "top_bar",
 			enabled: true,
 			sort_order: 50,
@@ -1352,7 +1321,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "m-physical",
 		status: "published",
 		data: {
-			message: "Physical Goods",
+			message: "Kitap",
 			location: "marquee",
 			enabled: true,
 			sort_order: 100,
@@ -1363,7 +1332,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "m-digital",
 		status: "published",
 		data: {
-			message: "Digital Downloads",
+			message: "Elektronik",
 			location: "marquee",
 			enabled: true,
 			sort_order: 110,
@@ -1374,7 +1343,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "m-subs",
 		status: "published",
 		data: {
-			message: "Subscriptions",
+			message: "Moda",
 			location: "marquee",
 			enabled: true,
 			sort_order: 120,
@@ -1385,7 +1354,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "m-bundles",
 		status: "published",
 		data: {
-			message: "Curated Bundles",
+			message: "Ev & Yaşam",
 			location: "marquee",
 			enabled: true,
 			sort_order: 130,
@@ -1396,7 +1365,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "m-stripe",
 		status: "published",
 		data: {
-			message: "Secure payments",
+			message: "Güvenli ödeme",
 			location: "marquee",
 			enabled: true,
 			sort_order: 140,
@@ -1413,12 +1382,12 @@ const demoSiteText: GenericEntry[] = [
 			// footer_tagline intentionally unset — falls back to the
 			// site tagline from Site Settings. Editors can set a
 			// footer-specific override here.
-			footer_newsletter_title: "Stay in the loop",
+			footer_newsletter_title: "Haberdar olun",
 			footer_newsletter_body:
-				"New arrivals, exclusive offers, and carefully chosen recommendations.",
-			footer_newsletter_placeholder: "your@email.com",
-			footer_newsletter_cta: "Subscribe",
-			footer_copyright: "© {year} {title}. All rights reserved.",
+				"Yeni ürünler, kampanyalar ve seçilmiş öneriler.",
+			footer_newsletter_placeholder: "ornek@eposta.com",
+			footer_newsletter_cta: "Kaydol",
+			footer_copyright: "© {year} {title}. Tüm hakları saklıdır.",
 			social_pinterest: "https://pinterest.com/",
 		},
 	},
@@ -1440,10 +1409,10 @@ const demoSectionHeaders: GenericEntry[] = [
 		status: "published",
 		data: {
 			label: "Homepage · Bento (categories)",
-			eyebrow: "Browse by type",
-			title: "Everything you need,\nin one place",
+			eyebrow: "Kategoriler",
+			title: "Her kategoriden\ntek vitrin",
 			subtitle:
-				"Four ways to shop — from everyday objects to digital downloads and curated monthly boxes.",
+				"Kitap, elektronik, giyim, ev, market ve daha fazlası.",
 			render_mode: "band",
 			theme: "light",
 			alignment: "left",
@@ -1460,12 +1429,12 @@ const demoSectionHeaders: GenericEntry[] = [
 		status: "published",
 		data: {
 			label: "Homepage · Products (shop grid)",
-			eyebrow: "The selection",
-			title: "New in\nthis season",
+			eyebrow: "Seçki",
+			title: "Bu dönem\nyeni gelenler",
 			render_mode: "compact",
 			theme: "dark",
 			alignment: "left",
-			cta_label: "View all products",
+			cta_label: "Tüm ürünler",
 			cta_href: "/shop",
 		},
 	},
@@ -1475,14 +1444,14 @@ const demoSectionHeaders: GenericEntry[] = [
 		status: "published",
 		data: {
 			label: "Homepage · Journal (posts)",
-			eyebrow: "The Journal",
-			title: "From the editors",
+			eyebrow: "Yazılar",
+			title: "Editörden",
 			subtitle:
-				"Product stories, buying guides, and notes from the workshop.",
+				"Ürün notları, alışveriş rehberleri ve pazaryerinden kısa yazılar.",
 			render_mode: "compact",
 			theme: "dark",
 			alignment: "left",
-			cta_label: "View all posts",
+			cta_label: "Tüm yazılar",
 			cta_href: "/blog",
 		},
 	},
@@ -1494,11 +1463,11 @@ const demoHeroSlides: HeroSlideEntry[] = [
 		slug: "slide-new-arrivals",
 		status: "published",
 		data: {
-			eyebrow: "New arrivals",
-			headline: "Discover\nThe Collection",
+			eyebrow: "Yüzde İki",
+			headline: "Her kategoriden\ntek pazaryeri",
 			subtitle:
-				"Curated physical goods, digital downloads and monthly boxes — all in one place.",
-			cta_label: "Shop now",
+				"Kitaptan elektroniğe, giyimden markete. Fiyatlar KDV dahildir.",
+			cta_label: "Alışverişe başla",
 			cta_href: "/shop",
 			bg_type: "gradient",
 			bg_css: "radial-gradient(ellipse at 70% 50%, #1a1000 0%, #0b0b0b 70%)",
@@ -1511,12 +1480,12 @@ const demoHeroSlides: HeroSlideEntry[] = [
 		slug: "slide-digital-goods",
 		status: "published",
 		data: {
-			eyebrow: "Digital goods",
-			headline: "Instant\nAccess, Always",
+			eyebrow: "Elektronik",
+			headline: "Yeni\nürünler",
 			subtitle:
-				"Download premium design assets, templates, and tools the moment you purchase.",
-			cta_label: "Browse digital",
-			cta_href: "/category/digital-downloads",
+				"Kulaklık, şarj aleti ve daha fazlası. KDV dahil.",
+			cta_label: "Elektroniğe bak",
+			cta_href: "/category/elektronik",
 			bg_type: "gradient",
 			bg_css: "radial-gradient(ellipse at 30% 60%, #00102a 0%, #0b0b0b 70%)",
 			accent_css: "linear-gradient(90deg, #5b9bd5, #1a4a8a)",
@@ -1524,16 +1493,16 @@ const demoHeroSlides: HeroSlideEntry[] = [
 		},
 	},
 	{
-		id: "slide-subscriptions",
-		slug: "slide-subscriptions",
+		id: "slide-moda",
+		slug: "slide-moda",
 		status: "published",
 		data: {
-			eyebrow: "Subscriptions",
-			headline: "Curated Monthly,\nFor You",
+			eyebrow: "Moda",
+			headline: "Beden ve renk\nseçenekleriyle",
 			subtitle:
-				"A thoughtfully assembled box of goods, delivered to your door every month.",
-			cta_label: "Explore boxes",
-			cta_href: "/category/subscriptions",
+				"Giyimde KDV %10. Kargo desiye göre, satıcı başına.",
+			cta_label: "Giyime bak",
+			cta_href: "/category/moda",
 			bg_type: "gradient",
 			bg_css: "radial-gradient(ellipse at 60% 40%, #001a0a 0%, #0b0b0b 70%)",
 			accent_css: "linear-gradient(90deg, #4caf78, #1a5c35)",
@@ -1566,63 +1535,49 @@ const productTaxonomies = defineProductTaxonomies().map((tax) => {
  * surfaced as an icon button in the header actions (next to the cart drawer),
  * matching the ecommerce convention of keeping identity + cart together.
  */
+const categoryNav = [
+	["kitap-kirtasiye", "Kitap & Kırtasiye", "Kitap ve kırtasiye", "grad-amber"],
+	["elektronik", "Elektronik", "Telefon, bilgisayar ve aksesuar", "grad-blue"],
+	["moda", "Moda / Giyim", "Giyim ve ayakkabı", "grad-green"],
+	["ev-yasam", "Ev & Yaşam", "Ev için ürünler", "grad-purple"],
+	["kozmetik", "Kozmetik", "Bakım ve kozmetik", "grad-amber"],
+	["anne-bebek", "Anne & Bebek", "Anne ve bebek", "grad-blue"],
+	["spor", "Spor", "Spor ürünleri", "grad-green"],
+	["oyuncak", "Oyuncak", "Oyuncak", "grad-purple"],
+	["super-market", "Süpermarket", "Market ve temel gıda", "grad-amber"],
+] as const;
+
 const primaryMenu = {
 	name: "primary",
-	label: "Primary navigation",
+	label: "Ana menü",
 	items: [
 		{
 			type: "custom",
-			label: "Shop",
+			label: "Mağaza",
 			url: "/shop",
-			// Children become the mega-menu cards on desktop and a nested
-			// section on mobile. `cssClasses` lets the template pick a
-			// gradient per card without hardcoding anything.
-			children: [
-				{
-					type: "custom",
-					label: "Physical Goods",
-					url: "/category/physical-goods",
-					titleAttr: "Everyday objects, made well",
-					cssClasses: "grad-amber",
-				},
-				{
-					type: "custom",
-					label: "Digital Downloads",
-					url: "/category/digital-downloads",
-					titleAttr: "Instant access, no shipping",
-					cssClasses: "grad-blue",
-				},
-				{
-					type: "custom",
-					label: "Subscriptions",
-					url: "/category/subscriptions",
-					titleAttr: "Curated monthly deliveries",
-					cssClasses: "grad-green",
-				},
-				{
-					type: "custom",
-					label: "Bundles",
-					url: "/category/bundles",
-					titleAttr: "More for less, always",
-					cssClasses: "grad-purple",
-				},
-			],
+			children: categoryNav.map(([slug, label, titleAttr, cssClasses]) => ({
+				type: "custom",
+				label,
+				url: `/category/${slug}`,
+				titleAttr,
+				cssClasses,
+			})),
 		},
 		{
 			type: "custom",
-			label: "New",
+			label: "Yeni",
 			url: "/shop?sort=newest",
 			cssClasses: "is-accent",
 		},
 		{
 			type: "custom",
-			label: "Journal",
+			label: "Yazılar",
 			url: "/blog",
-			titleAttr: "Product stories, buying guides and behind-the-scenes",
+			titleAttr: "Ürün notları ve alışveriş rehberleri",
 		},
 		{
 			type: "custom",
-			label: "About",
+			label: "Hakkımızda",
 			url: "/about",
 		},
 	],
@@ -1635,44 +1590,44 @@ const primaryMenu = {
 //
 const footerShopMenu = {
 	name: "footer-shop",
-	label: "Footer · Shop column",
+	label: "Alt bilgi · Mağaza",
 	items: [
-		{ type: "custom", label: "All Products", url: "/shop" },
-		{ type: "custom", label: "Physical Goods", url: "/category/physical-goods" },
-		{ type: "custom", label: "Digital Downloads", url: "/category/digital-downloads" },
-		{ type: "custom", label: "Subscriptions", url: "/category/subscriptions" },
-		{ type: "custom", label: "Bundles & Sets", url: "/category/bundles" },
+		{ type: "custom", label: "Tüm ürünler", url: "/shop" },
+		...categoryNav.map(([slug, label]) => ({
+			type: "custom",
+			label,
+			url: `/category/${slug}`,
+		})),
 	],
 };
 
 const footerAccountMenu = {
 	name: "footer-account",
-	label: "Footer · Account column",
+	label: "Alt bilgi · Hesap",
 	items: [
-		{ type: "custom", label: "Your Account", url: "/account" },
-		{ type: "custom", label: "Order History", url: "/account" },
-		{ type: "custom", label: "Downloads", url: "/account" },
-		{ type: "custom", label: "Subscriptions", url: "/subscriptions" },
+		{ type: "custom", label: "Hesabım", url: "/account" },
+		{ type: "custom", label: "Siparişlerim", url: "/orders/lookup" },
+		{ type: "custom", label: "Satıcı girişi", url: "/satici/giris" },
 	],
 };
 
 const footerHelpMenu = {
 	name: "footer-help",
-	label: "Footer · Help column",
+	label: "Alt bilgi · Yardım",
 	items: [
-		{ type: "custom", label: "FAQ", url: "/shop" },
-		{ type: "custom", label: "Shipping Policy", url: "/shop" },
-		{ type: "custom", label: "Returns", url: "/shop" },
-		{ type: "custom", label: "Contact", url: "/shop" },
+		{ type: "custom", label: "Kargo", url: "/odeme" },
+		{ type: "custom", label: "İade", url: "/yasal/iade" },
+		{ type: "custom", label: "İletişim", url: "/satici/basvuru" },
 	],
 };
 
 const footerLegalMenu = {
 	name: "footer-legal",
-	label: "Footer · Legal (bottom bar)",
+	label: "Alt bilgi · Yasal",
 	items: [
-		{ type: "custom", label: "Privacy Policy", url: "/shop" },
-		{ type: "custom", label: "Terms of Service", url: "/shop" },
+		{ type: "custom", label: "KVKK", url: "/yasal/kvkk" },
+		{ type: "custom", label: "Mesafeli satış", url: "/yasal/mesafeli-satis" },
+		{ type: "custom", label: "İade", url: "/yasal/iade" },
 	],
 };
 
@@ -1680,9 +1635,9 @@ const seed = {
 	$schema: "https://emdashcms.com/seed.schema.json",
 	version: "1",
 	meta: {
-		name: "DashCommerce starter",
+		name: "Yüzde İki",
 		description:
-			"A storefront with 6 demo products spanning every DashCommerce product type.",
+			"Genel pazaryeri denemesi. Kurulum sihirbazı bu tohumu boş veritabanına yükler.",
 		author: "DashCommerce",
 	},
 	// Native Site Settings — the starter's first-class identity store.
@@ -1697,8 +1652,8 @@ const seed = {
 	// are kept on the `site_text.main` singleton (see siteTextCollection
 	// below) and read via `getSiteMeta()` in the starter.
 	settings: {
-		title: "My Shop",
-		tagline: "A storefront, editable entirely from the admin.",
+		title: "Yüzde İki",
+		tagline: "Her kategoriden ürün. Fiyatlar KDV dahildir.",
 		postsPerPage: 9,
 		social: {
 			instagram: "https://instagram.com/",

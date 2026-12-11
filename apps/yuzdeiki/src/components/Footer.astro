@@ -17,6 +17,7 @@
  * to sensible defaults so the footer always renders.
  */
 import { getEmDashEntry, getMenu } from "emdash";
+import { KATEGORILER } from "../data/kategoriler";
 import { getSiteMeta } from "../lib/site-meta";
 import SiteLogo from "./SiteLogo.astro";
 
@@ -41,12 +42,32 @@ async function safeMenu(name: string): Promise<SimpleMenuItem[]> {
 	}
 }
 
-const [shopItems, accountItems, helpItems, legalItems] = await Promise.all([
+const shopFallback: SimpleMenuItem[] = [
+	{ label: "Tüm ürünler", url: "/shop" },
+	...KATEGORILER.filter((item) => !item.parent).map((item) => ({
+		label: item.label,
+		url: `/category/${item.slug}`,
+	})),
+];
+const accountFallback: SimpleMenuItem[] = [
+	{ label: "Hesabım", url: "/account" },
+	{ label: "Siparişlerim", url: "/orders/lookup" },
+	{ label: "Satıcı girişi", url: "/satici/giris" },
+];
+const helpFallback: SimpleMenuItem[] = [
+	{ label: "Kargo", url: "/odeme" },
+	{ label: "İade", url: "/yasal/iade" },
+	{ label: "İletişim", url: "/satici/basvuru" },
+];
+const [shopMenu, accountMenu, helpMenu, legalItems] = await Promise.all([
 	safeMenu("footer-shop"),
 	safeMenu("footer-account"),
 	safeMenu("footer-help"),
 	safeMenu("footer-legal"),
 ]);
+const shopItems = shopMenu.length > 0 ? shopMenu : shopFallback;
+const accountItems = accountMenu.length > 0 ? accountMenu : accountFallback;
+const helpItems = helpMenu.length > 0 ? helpMenu : helpFallback;
 
 const yasal: SimpleMenuItem[] = [
 	{ label: "KVKK Aydınlatma", url: "/yasal/kvkk" },
@@ -60,7 +81,7 @@ const columns: Array<{ heading: string; links: SimpleMenuItem[] }> = [
 	{ heading: "Mağaza", links: shopItems },
 	{ heading: "Hesap", links: accountItems },
 	{ heading: "Yardım", links: helpItems },
-	{ heading: "Yasal", links: yasal },
+	{ heading: "Yasal", links: legalItems.length > 0 ? legalItems : yasal },
 ].filter((c) => c.links.length > 0);
 
 // ── Editorial copy (singleton site_text.main) ──────────────────────────────
@@ -83,7 +104,7 @@ const newsletterCta = String(t.footer_newsletter_cta ?? "Kaydol");
 // editors can customise the template without the site name ever being
 // hard-coded. Default template reads the site title from settings.
 const copyrightTemplate = String(
-	t.footer_copyright ?? `© {year} {title}. All rights reserved.`,
+	t.footer_copyright ?? `© {year} {title}. Tüm hakları saklıdır.`,
 );
 const copyrightHtml = copyrightTemplate
 	.replace("{year}", String(year))
@@ -150,7 +171,7 @@ const { instagram, twitter, pinterest } = meta.social;
         <input
           type="email"
           placeholder={newsletterPlaceholder}
-          aria-label="Email for newsletter"
+          aria-label="Bülten e-postası"
           autocomplete="email"
         />
         <button type="submit">{newsletterCta}</button>
@@ -164,7 +185,7 @@ const { instagram, twitter, pinterest } = meta.social;
     <div class="container footer-bottom-row">
       <p set:html={copyrightHtml} />
       {legalItems.length > 0 && (
-        <nav aria-label="Legal">
+        <nav aria-label="Yasal">
           {legalItems.map((link) => (
             <a href={link.url}>{link.label}</a>
           ))}

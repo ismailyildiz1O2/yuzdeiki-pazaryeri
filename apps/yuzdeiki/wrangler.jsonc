@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "yuzdeiki",
+	"name": "yuzdeiki-pazaryeri",
 	// Custom Worker entry: Astro's fetch handler + EmDash's scheduled() handler.
 	// Deploy the adapter-generated dist/server/wrangler.json (`bun run cf:deploy`),
 	// which merges this file's bindings with the assets binding.
@@ -10,8 +10,10 @@
 	"triggers": {
 		"crons": ["* * * * *"]
 	},
-	// Placeholder ids. Replace database_id and the SESSION id after
-	// `wrangler d1 create yuzdeiki` and `wrangler kv namespace create SESSION`.
+	// Live trial: worker yuzdeiki-pazaryeri, D1 yuzdeiki-db, KV yuzdeiki-sessions,
+	// R2 yuzdeiki-media. database_id and the SESSION id below are still placeholders.
+	// Replace them after `wrangler d1 create yuzdeiki-db` and
+	// `wrangler kv namespace create yuzdeiki-sessions`.
 	// R2 has no id — `wrangler r2 bucket create yuzdeiki-media` creates the name below.
 	// `bun run build:cf` can also patch the generated config from
 	// CF_D1_DATABASE_ID and CF_KV_SESSION_ID.
@@ -21,7 +23,7 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "yuzdeiki",
+			"database_name": "yuzdeiki-db",
 			"database_id": "00000000-0000-4000-8000-000000000001"
 		}
 	],

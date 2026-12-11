@@ -8,9 +8,9 @@ export const prerender = false;
 const { draft } = Astro.params;
 
 // Core-only feature: not available in the sandboxed edition.
-if (SANDBOXED) return new Response("Not found", { status: 404 });
+if (SANDBOXED) return new Response("Sayfa yok", { status: 404 });
 ---
-<Shop title="Thank you">
+<Shop title="Teşekkürler">
 	<OrderSummary orderDraftId={draft ?? ""} locale="tr-TR" />
 	<p style="text-align: center; margin-top: 2rem;">
 		<a href="/shop">← Mağazaya dön</a>

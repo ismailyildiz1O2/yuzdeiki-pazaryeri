@@ -12,7 +12,7 @@ import Shop from "../../../layouts/Shop.astro";
 export const prerender = false;
 
 const { slug } = Astro.params;
-if (!slug) return new Response("Category not found", { status: 404 });
+if (!slug) return new Response("Kategori bulunamadı", { status: 404 });
 
 const term = await getTerm("post_category", slug);
 if (!term) return Astro.redirect("/blog", 302);
@@ -79,20 +79,20 @@ const cards: Card[] = sorted.map((p) => ({
 ---
 
 <Shop
-  title={`${term.label} · Journal`}
-  description={term.description ?? `Posts filed under ${term.label}.`}
+  title={`${term.label} · Yazılar`}
+  description={term.description ?? `${term.label} kategorisindeki yazılar.`}
 >
   <!-- Hero -->
   <section class="blog-hero" style={`background: ${bg};`}>
     <div class="container blog-hero-inner">
-      <nav class="article-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
+      <nav class="article-breadcrumb" aria-label="Konum">
+        <a href="/">Ana sayfa</a>
         <span aria-hidden="true">›</span>
-        <a href="/blog">Journal</a>
+        <a href="/blog">Yazılar</a>
         <span aria-hidden="true">›</span>
         <span aria-current="page">{term.label}</span>
       </nav>
-      <p class="blog-eyebrow">Category</p>
+      <p class="blog-eyebrow">Kategori</p>
       <h1 class="blog-title">{term.label}</h1>
       {term.description && <p class="blog-sub">{term.description}</p>}
       <div class="blog-count">
@@ -104,8 +104,8 @@ const cards: Card[] = sorted.map((p) => ({
   <!-- Chips -->
   <div class="blog-nav-strip">
     <div class="container blog-nav-inner">
-      <span class="blog-nav-label">Filter</span>
-      <a href="/blog" class="blog-chip">All</a>
+      <span class="blog-nav-label">Süz</span>
+      <a href="/blog" class="blog-chip">Tümü</a>
       {allTerms.map((t) =>
         t.slug === slug ? (
           <span class="blog-chip is-active">{t.label}</span>
@@ -121,9 +121,9 @@ const cards: Card[] = sorted.map((p) => ({
     {cards.length === 0 ? (
       <div class="blog-empty">
         <div class="blog-empty-icon" aria-hidden="true">✦</div>
-        <h2>No posts in this category yet</h2>
+        <h2>Bu kategoride henüz yazı yok</h2>
         <p>
-          Check back soon, or <a href="/blog">browse all posts</a>.
+          <a href="/blog">Tüm yazılara bak</a>.
         </p>
       </div>
     ) : (

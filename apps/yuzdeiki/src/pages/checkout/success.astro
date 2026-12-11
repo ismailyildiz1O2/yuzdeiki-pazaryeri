@@ -11,13 +11,13 @@ import { SANDBOXED } from "../../lib/edition";
 
 export const prerender = false;
 
-if (!SANDBOXED) return new Response("Not found", { status: 404 });
+if (!SANDBOXED) return new Response("Sayfa yok", { status: 404 });
 ---
 
-<Shop title="Order confirmation" description="Your order status.">
+<Shop title="Sipariş onayı" description="Siparişinizin durumu.">
 	<div class="container-narrow success-wrap">
 		<CheckoutSuccess />
-		<p><a href="/shop">Back to shop</a></p>
+		<p><a href="/shop">Mağazaya dön</a></p>
 	</div>
 </Shop>
 

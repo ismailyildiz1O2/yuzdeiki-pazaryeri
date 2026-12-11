@@ -12,7 +12,7 @@
 ---
 
 <section class="dc-order" data-dc-order>
-	<h1 data-dc-order-title>Confirming your payment...</h1>
+	<h1 data-dc-order-title>Ödeme doğrulanıyor…</h1>
 	<ul data-dc-order-lines></ul>
 	<p data-dc-order-total></p>
 	<p class="dc-message" data-dc-message role="status" aria-live="polite"></p>
@@ -30,7 +30,7 @@
 
 	const ref = orderFromQuery();
 	if (!ref) {
-		set("[data-dc-order-title]", "Order not found");
+		set("[data-dc-order-title]", "Sipariş bulunamadı");
 	} else {
 		shop
 			.waitForPayment(ref.id, ref.orderKey)
@@ -38,14 +38,14 @@
 				const paid = order.paymentStatus === "paid";
 				set(
 					"[data-dc-order-title]",
-					paid ? `Thank you. Order ${order.orderNumber} is confirmed.` : `Order ${order.orderNumber}`,
+					paid ? `Teşekkürler. Sipariş ${order.orderNumber} onaylandı.` : `Sipariş ${order.orderNumber}`,
 				);
 				if (!paid) {
 					set(
 						"[data-dc-message]",
 						order.paymentStatus === "pending"
-							? "We have not received the payment confirmation yet. Refresh this page in a minute."
-							: `Payment status: ${order.paymentStatus}`,
+							? "Ödeme onayı henüz gelmedi. Bir dakika sonra sayfayı yenileyin."
+							: `Ödeme durumu: ${order.paymentStatus}`,
 					);
 				}
 				const lines = root?.querySelector("[data-dc-order-lines]");
@@ -56,6 +56,6 @@
 				}
 				set("[data-dc-order-total]", `Total: ${formatMoney(order.total)}`);
 			})
-			.catch((err) => set("[data-dc-order-title]", err instanceof Error ? err.message : "Order not found"));
+			.catch((err) => set("[data-dc-order-title]", err instanceof Error ? err.message : "Sipariş bulunamadı"));
 	}
 </script>

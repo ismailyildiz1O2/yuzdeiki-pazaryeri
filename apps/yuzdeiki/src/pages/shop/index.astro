@@ -133,9 +133,9 @@ const tabs = ["all", ...availableTypes];
             <a href={c.href} class="pcard" aria-label={`${c.title}${c.price ? ` — ${c.price}` : ""}`}>
               <div class="pcard-img" style={`background: ${c.grad};`}>
                 {c.image && <Image image={c.image} alt={c.title} />}
-                {c.isOut  && <span class="pcard-badge pcard-badge-out">Sold out</span>}
-                {c.isFeat && <span class="pcard-badge pcard-badge-feat">Featured</span>}
-                <div class="pcard-view">View →</div>
+                {c.isOut  && <span class="pcard-badge pcard-badge-out">Tükendi</span>}
+                {c.isFeat && <span class="pcard-badge pcard-badge-feat">Öne çıkan</span>}
+                <div class="pcard-view">Gör →</div>
               </div>
               <div class="pcard-body">
                 <span class="pcard-type">{c.label}</span>

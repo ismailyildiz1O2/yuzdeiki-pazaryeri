@@ -11,12 +11,12 @@ import { shopperCurrency } from "@dashcommerce/core/astro";
 export const prerender = false;
 
 const { slug } = Astro.params;
-if (!slug) return new Response("Product not found", { status: 404 });
+if (!slug) return new Response("Ürün bulunamadı", { status: 404 });
 
 const { entries: products } = await getEmDashCollection("products");
 const record = products.find((p) => p.data.slug === slug || p.id === slug);
 
-if (!record) return new Response("Product not found", { status: 404 });
+if (!record) return new Response("Ürün bulunamadı", { status: 404 });
 
 // Canonical redirect: ULID → slug
 if (record.data.slug && slug !== record.data.slug) {
@@ -98,7 +98,7 @@ const jsonLd = JSON.stringify({
   name: d.title,
   sku: d.sku,
   ...(d.description
-    ? { description: typeof d.description === "string" ? d.description : "See product page for details." }
+    ? { description: typeof d.description === "string" ? d.description : "Ayrıntı ürün sayfasında." }
     : {}),
   url: canonical,
   ...(offerPrice && offerCurrency
@@ -123,17 +123,17 @@ const metaDescription = descStr.length > 0
 ---
 
 <Shop
-  title={d.title ?? "Product"}
+  title={d.title ?? "Ürün"}
   description={metaDescription}
   canonical={canonical}
   ogType="product"
   jsonLd={jsonLd}
 >
   <!-- Breadcrumb -->
-  <nav class="breadcrumb container" aria-label="Breadcrumb">
-    <a href="/">Home</a>
+  <nav class="breadcrumb container" aria-label="Konum">
+    <a href="/">Ana sayfa</a>
     <span aria-hidden="true">›</span>
-    <a href="/shop">Shop</a>
+    <a href="/shop">Mağaza</a>
     <span aria-hidden="true">›</span>
     <span aria-current="page">{d.title}</span>
   </nav>
@@ -147,19 +147,19 @@ const metaDescription = descStr.length > 0
           <div class="pdp-main-img pdp-main-img-real" data-pdp-main>
             {galleryImages.map((img, i) => (
               <div class="pdp-main-slot" data-pdp-slot={i} data-active={i === 0 ? "true" : "false"}>
-                <Image image={img} alt={`${d.title ?? "Product"} image ${i + 1}`} />
+                <Image image={img} alt={`${d.title ?? "Ürün"} görseli ${i + 1}`} />
               </div>
             ))}
           </div>
           {galleryImages.length > 1 && (
-            <div class="pdp-thumbs" role="tablist" aria-label="Product images">
+            <div class="pdp-thumbs" role="tablist" aria-label="Ürün görselleri">
               {galleryImages.map((img, i) => (
                 <button
                   type="button"
                   class="pdp-thumb"
                   role="tab"
                   aria-selected={i === 0 ? "true" : "false"}
-                  aria-label={`Show image ${i + 1}`}
+                  aria-label={`Görsel ${i + 1}`}
                   data-pdp-thumb={i}
                 >
                   <Image image={img} alt="" />
@@ -256,7 +256,7 @@ const metaDescription = descStr.length > 0
 
   <!-- Back to shop -->
   <div class="container pdp-back">
-    <a href="/shop" class="btn-ghost">← Back to shop</a>
+    <a href="/shop" class="btn-ghost">← Mağazaya dön</a>
   </div>
 
 </Shop>

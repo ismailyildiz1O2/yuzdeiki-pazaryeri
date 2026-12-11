@@ -44,11 +44,11 @@ const description = typeof data.short_description === "string"
 	{!sellable ? (
 		<p class="sbx-note">Bu ürün türü bu mağazada satılmaz.</p>
 	) : outOfStock ? (
-		<p class="sbx-note">Out of stock</p>
+		<p class="sbx-note">Stokta yok</p>
 	) : (
 		<AddToCart productId={id} class="sbx-add" />
 	)}
-	<p class="sbx-cart-link"><a href="/cart">View cart</a></p>
+	<p class="sbx-cart-link"><a href="/cart">Sepete git</a></p>
 </div>
 
 <style>

@@ -8,9 +8,9 @@ export const prerender = false;
 const { token } = Astro.params;
 
 // Core-only feature: not available in the sandboxed edition.
-if (SANDBOXED) return new Response("Not found", { status: 404 });
+if (SANDBOXED) return new Response("Sayfa yok", { status: 404 });
 ---
-<Shop title="Your subscription">
+<Shop title="Aboneliğiniz">
 	<div class="container-narrow" style="padding: 2rem 0;">
 		<SubscriptionPortal token={token ?? ""} />
 	</div>

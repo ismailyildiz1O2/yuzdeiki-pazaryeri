@@ -8,7 +8,7 @@ import { shopperCurrency } from "@dashcommerce/core/astro";
 export const prerender = false;
 
 const { slug } = Astro.params;
-if (!slug) return new Response("Category not found", { status: 404 });
+if (!slug) return new Response("Kategori bulunamadı", { status: 404 });
 
 // Per-category hero background tint. Everything else — label, description,
 // which products belong — lives in the `product_category` taxonomy and can
@@ -73,7 +73,7 @@ const otherCategories = allTerms
   <!-- Category hero -->
   <div class="cat-hero" style={`background: ${bg};`}>
     <div class="container cat-hero-inner">
-      <nav class="cat-breadcrumb" aria-label="Breadcrumb">
+      <nav class="cat-breadcrumb" aria-label="Konum">
         <a href="/">Ana sayfa</a>
         <span>›</span>
         <a href="/shop">Mağaza</a>
@@ -132,9 +132,9 @@ const otherCategories = allTerms
             <li>
               <a href={href} class="cat-card" aria-label={`${p.data.title}${price ? ` — ${price}` : ""}`}>
                 <div class="cat-card-img" style={`background: ${grad};`}>
-                  {isOut  && <span class="cat-badge cat-badge-out">Sold out</span>}
-                  {isFeat && <span class="cat-badge cat-badge-feat">Featured</span>}
-                  <div class="cat-card-view">View →</div>
+                  {isOut  && <span class="cat-badge cat-badge-out">Tükendi</span>}
+                  {isFeat && <span class="cat-badge cat-badge-feat">Öne çıkan</span>}
+                  <div class="cat-card-view">Gör →</div>
                 </div>
                 <div class="cat-card-body">
                   <h2 class="cat-card-title">{p.data.title}</h2>

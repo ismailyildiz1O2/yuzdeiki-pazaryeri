@@ -25,7 +25,7 @@ import { shopperCurrency } from "@dashcommerce/core/astro";
 export const prerender = false;
 
 const { slug } = Astro.params;
-if (!slug) return new Response("Tag not found", { status: 404 });
+if (!slug) return new Response("Etiket bulunamadı", { status: 404 });
 
 const term = await getTerm("product_tag", slug);
 if (!term) return Astro.redirect("/shop", 302);
@@ -76,15 +76,15 @@ function pickImage(d: unknown): ProductImage | null {
 
 <Shop
 	title={term.label}
-	description={term.description ?? `Products tagged ${term.label}.`}
+	description={term.description ?? `${term.label} etiketli ürünler.`}
 >
 	<!-- Tag hero (deliberately simpler than the category hero) -->
 	<div class="tag-hero">
 		<div class="container tag-hero-inner">
-			<nav class="tag-breadcrumb" aria-label="Breadcrumb">
-				<a href="/">Home</a>
+			<nav class="tag-breadcrumb" aria-label="Konum">
+				<a href="/">Ana sayfa</a>
 				<span>›</span>
-				<a href="/shop">Shop</a>
+				<a href="/shop">Mağaza</a>
 				<span>›</span>
 				<span class="tag-breadcrumb-label">Tags</span>
 				<span>›</span>
@@ -100,7 +100,7 @@ function pickImage(d: unknown): ProductImage | null {
 			<div class="tag-meta">
 				<span class="tag-count">
 					{products.length}{" "}
-					{products.length === 1 ? "product" : "products"}
+					ürün
 				</span>
 			</div>
 		</div>
@@ -110,7 +110,7 @@ function pickImage(d: unknown): ProductImage | null {
 	{otherTags.length > 0 && (
 		<div class="tag-nav-strip">
 			<div class="container tag-nav-inner">
-				<span class="tag-nav-label">Also tagged</span>
+				<span class="tag-nav-label">Diğer etiketler</span>
 				{otherTags.slice(0, 12).map((t) => (
 					<a href={`/tag/${t.slug}`} class="tag-nav-link">
 						<span class="tag-nav-hash">#</span>
@@ -119,7 +119,7 @@ function pickImage(d: unknown): ProductImage | null {
 					</a>
 				))}
 				<a href="/shop" class="tag-nav-link tag-nav-all">
-					All products
+					Tüm ürünler
 				</a>
 			</div>
 		</div>
@@ -129,10 +129,10 @@ function pickImage(d: unknown): ProductImage | null {
 		{products.length === 0 ? (
 			<div class="tag-empty">
 				<div class="tag-empty-icon" aria-hidden="true">#</div>
-				<h2>Nothing here yet</h2>
+				<h2>Henüz ürün yok</h2>
 				<p>
-					No products are tagged <strong>{term.label}</strong> right now.{" "}
-					<a href="/shop">Browse all products →</a>
+					<strong>{term.label}</strong> etiketinde ürün yok.{" "}
+					<a href="/shop">Tüm ürünlere bak →</a>
 				</p>
 			</div>
 		) : (
@@ -163,9 +163,9 @@ function pickImage(d: unknown): ProductImage | null {
 											decoding="async"
 										/>
 									)}
-									{isOut  && <span class="tag-badge tag-badge-out">Sold out</span>}
-									{isFeat && <span class="tag-badge tag-badge-feat">Featured</span>}
-									<div class="tag-card-view">View →</div>
+									{isOut  && <span class="tag-badge tag-badge-out">Tükendi</span>}
+									{isFeat && <span class="tag-badge tag-badge-feat">Öne çıkan</span>}
+									<div class="tag-card-view">Gör →</div>
 								</div>
 								<div class="tag-card-body">
 									<h2 class="tag-card-title">{String(d.title ?? "")}</h2>

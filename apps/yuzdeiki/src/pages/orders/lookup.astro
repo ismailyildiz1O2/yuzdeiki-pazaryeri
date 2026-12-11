@@ -3,20 +3,19 @@ import Shop from "../../layouts/Shop.astro";
 import { SANDBOXED } from "../../lib/edition";
 
 // Core-only feature: not available in the sandboxed edition.
-if (SANDBOXED) return new Response("Not found", { status: 404 });
+if (SANDBOXED) return new Response("Sayfa yok", { status: 404 });
 ---
-<Shop title="Look up an order" description="Find a past order by its ID.">
+<Shop title="Sipariş bul" description="Geçmiş bir siparişi numarasıyla bulun.">
 	<div class="container-narrow" style="padding: 3rem 0;">
-		<h1>Look up an order</h1>
+		<h1>Sipariş bul</h1>
 		<p class="lead">
-			Your confirmation email contains a link to your receipt —
-			<code>/thank-you/&lt;orderId&gt;</code>. Paste the ID (or the whole link)
-			below.
+			Onay e-postasındaki bağlantı <code>/thank-you/&lt;sipariş&gt;</code> biçimindedir.
+			Numarayı veya bağlantının tamamını yapıştırın.
 		</p>
 
 		<form id="lookup" class="lookup-form" novalidate>
 			<label class="lk-label">
-				<span>Order ID or receipt link</span>
+				<span>Sipariş no veya makbuz bağlantısı</span>
 				<input
 					id="orderId"
 					required
@@ -25,13 +24,11 @@ if (SANDBOXED) return new Response("Not found", { status: 404 });
 				/>
 			</label>
 			<p id="lk-error" role="alert" class="lk-error"></p>
-			<button type="submit" class="btn-primary">Find my order →</button>
+			<button type="submit" class="btn-primary">Siparişi bul →</button>
 		</form>
 
 		<p class="fineprint">
-			Can't find the email? Check spam, or
-			<a href="mailto:support">contact support</a> with the email address and
-			approximate date you placed the order.
+			E-postayı bulamazsanız gereksiz kutusuna bakın veya sipariş e-postası ve tarihiyle yazın.
 		</p>
 	</div>
 </Shop>
@@ -103,7 +100,7 @@ if (SANDBOXED) return new Response("Not found", { status: 404 });
 		setErr(null);
 		const id = extractId(input?.value ?? "");
 		if (!id) {
-			setErr("That doesn't look like an order ID. Check your receipt email.");
+			setErr("Bu bir sipariş numarasına benzemiyor. Makbuz e-postasına bakın.");
 			return;
 		}
 		window.location.href = `/thank-you/${encodeURIComponent(id)}`;

@@ -310,7 +310,7 @@
 					"label": "Düğme yazısı",
 					"type": "string",
 					"required": false,
-					"defaultValue": "Shop now"
+					"defaultValue": "Alışverişe başla"
 				},
 				{
 					"slug": "cta_href",
@@ -827,7 +827,7 @@
 			"slug": "site_text",
 			"label": "Site metni",
 			"labelSingular": "Site metni",
-			"description": "Footer-specific copy that doesn't belong on native Site Settings — newsletter strip, copyright template, and overrides for the footer tagline. Identity (title, tagline, logo, social) lives under Site Settings. Homepage section headers live under Section Headers.",
+			"description": "Alt bilgi metinleri: bülten, telif şablonu ve slogan. Kimlik site ayarlarındadır. Ana sayfa başlıkları Bölüm başlıkları koleksiyonundadır.",
 			"icon": "type",
 			"supports": [
 				"drafts"
@@ -843,31 +843,31 @@
 					"slug": "footer_newsletter_title",
 					"label": "Footer newsletter title",
 					"type": "string",
-					"defaultValue": "Stay in the loop"
+					"defaultValue": "Haberdar olun"
 				},
 				{
 					"slug": "footer_newsletter_body",
 					"label": "Footer newsletter body",
 					"type": "text",
-					"defaultValue": "New arrivals, exclusive offers, and carefully chosen recommendations."
+					"defaultValue": "Yeni ürünler ve seçilmiş öneriler."
 				},
 				{
 					"slug": "footer_newsletter_placeholder",
 					"label": "Footer newsletter input placeholder",
 					"type": "string",
-					"defaultValue": "your@email.com"
+					"defaultValue": "ornek@eposta.com"
 				},
 				{
 					"slug": "footer_newsletter_cta",
 					"label": "Footer newsletter button label",
 					"type": "string",
-					"defaultValue": "Subscribe"
+					"defaultValue": "Kaydol"
 				},
 				{
 					"slug": "footer_copyright",
 					"label": "Footer copyright template",
 					"type": "string",
-					"defaultValue": "© {year} {title}. All rights reserved.",
+					"defaultValue": "© {year} {title}. Tüm hakları saklıdır.",
 					"help": "Yer tutucular: `{year}` yıl, `{title}` site adı."
 				},
 				{
@@ -883,7 +883,7 @@
 			"slug": "section_headers",
 			"label": "Bölüm başlıkları",
 			"labelSingular": "Section Header",
-			"description": "Eyebrow + title + optional body & CTA for each content band (homepage Bento, Products, Journal, etc.). Each entry can optionally carry a full background (gradient / image / video) so section intros can coordinate with the visuals of the items beneath them.",
+			"description": "Her içerik bandı için üst yazı, başlık ve isteğe bağlı düğme. Arka plan da eklenebilir.",
 			"icon": "layout-template",
 			"supports": [
 				"drafts"
@@ -1197,18 +1197,18 @@
 			"terms": [
 				{
 					"slug": "behind-the-scenes",
-					"label": "Yayınevi",
-					"description": "Kitabın nasıl hazırlandığı."
+					"label": "Atölye",
+					"description": "Pazaryerinin nasıl hazırlandığı."
 				},
 				{
 					"slug": "product-stories",
-					"label": "Kitap notları",
-					"description": "Tek bir kitabın neden rafta olduğu."
+					"label": "Ürün notları",
+					"description": "Bir ürünün neden vitrinde olduğu."
 				},
 				{
 					"slug": "buying-guides",
-					"label": "Çalışma rehberi",
-					"description": "Hangi kitabın hangi işe yaradığı."
+					"label": "Alışveriş rehberi",
+					"description": "Hangi ürünün hangi işe yaradığı."
 				}
 			]
 		}
@@ -1225,31 +1225,66 @@
 					"children": [
 						{
 							"type": "custom",
-							"label": "Basılı kitaplar",
-							"url": "/category/physical-goods",
-							"titleAttr": "Sınav kitapları, tek vitrin",
+							"label": "Kitap & Kırtasiye",
+							"url": "/category/kitap-kirtasiye",
+							"titleAttr": "Kitap ve kırtasiye",
 							"cssClasses": "grad-amber"
 						},
 						{
 							"type": "custom",
-							"label": "Dijital indirmeler",
-							"url": "/category/digital-downloads",
-							"titleAttr": "Anında erişim, kargo yok",
+							"label": "Elektronik",
+							"url": "/category/elektronik",
+							"titleAttr": "Telefon, bilgisayar ve aksesuar",
 							"cssClasses": "grad-blue"
 						},
 						{
 							"type": "custom",
-							"label": "Abonelikler",
-							"url": "/category/subscriptions",
-							"titleAttr": "Curated monthly deliveries",
+							"label": "Moda / Giyim",
+							"url": "/category/moda",
+							"titleAttr": "Giyim ve ayakkabı",
 							"cssClasses": "grad-green"
 						},
 						{
 							"type": "custom",
-							"label": "Setler",
-							"url": "/category/bundles",
-							"titleAttr": "More for less, always",
+							"label": "Ev & Yaşam",
+							"url": "/category/ev-yasam",
+							"titleAttr": "Ev için ürünler",
 							"cssClasses": "grad-purple"
+						},
+						{
+							"type": "custom",
+							"label": "Kozmetik",
+							"url": "/category/kozmetik",
+							"titleAttr": "Bakım ve kozmetik",
+							"cssClasses": "grad-amber"
+						},
+						{
+							"type": "custom",
+							"label": "Anne & Bebek",
+							"url": "/category/anne-bebek",
+							"titleAttr": "Anne ve bebek",
+							"cssClasses": "grad-blue"
+						},
+						{
+							"type": "custom",
+							"label": "Spor",
+							"url": "/category/spor",
+							"titleAttr": "Spor ürünleri",
+							"cssClasses": "grad-green"
+						},
+						{
+							"type": "custom",
+							"label": "Oyuncak",
+							"url": "/category/oyuncak",
+							"titleAttr": "Oyuncak",
+							"cssClasses": "grad-purple"
+						},
+						{
+							"type": "custom",
+							"label": "Süpermarket",
+							"url": "/category/super-market",
+							"titleAttr": "Market ve temel gıda",
+							"cssClasses": "grad-amber"
 						}
 					]
 				},
@@ -1261,9 +1296,9 @@
 				},
 				{
 					"type": "custom",
-					"label": "Dergi",
+					"label": "Yazılar",
 					"url": "/blog",
-					"titleAttr": "Product stories, buying guides and behind-the-scenes"
+					"titleAttr": "Ürün notları ve alışveriş rehberleri"
 				},
 				{
 					"type": "custom",
@@ -1274,38 +1309,63 @@
 		},
 		{
 			"name": "footer-shop",
-			"label": "Footer · Shop column",
+			"label": "Alt bilgi · Mağaza",
 			"items": [
 				{
 					"type": "custom",
-					"label": "Tüm kitaplar",
+					"label": "Tüm ürünler",
 					"url": "/shop"
 				},
 				{
 					"type": "custom",
-					"label": "Basılı kitaplar",
-					"url": "/category/physical-goods"
+					"label": "Kitap & Kırtasiye",
+					"url": "/category/kitap-kirtasiye"
 				},
 				{
 					"type": "custom",
-					"label": "Dijital indirmeler",
-					"url": "/category/digital-downloads"
+					"label": "Elektronik",
+					"url": "/category/elektronik"
 				},
 				{
 					"type": "custom",
-					"label": "Abonelikler",
-					"url": "/category/subscriptions"
+					"label": "Moda / Giyim",
+					"url": "/category/moda"
 				},
 				{
 					"type": "custom",
-					"label": "Setler",
-					"url": "/category/bundles"
+					"label": "Ev & Yaşam",
+					"url": "/category/ev-yasam"
+				},
+				{
+					"type": "custom",
+					"label": "Kozmetik",
+					"url": "/category/kozmetik"
+				},
+				{
+					"type": "custom",
+					"label": "Anne & Bebek",
+					"url": "/category/anne-bebek"
+				},
+				{
+					"type": "custom",
+					"label": "Spor",
+					"url": "/category/spor"
+				},
+				{
+					"type": "custom",
+					"label": "Oyuncak",
+					"url": "/category/oyuncak"
+				},
+				{
+					"type": "custom",
+					"label": "Süpermarket",
+					"url": "/category/super-market"
 				}
 			]
 		},
 		{
 			"name": "footer-account",
-			"label": "Footer · Account column",
+			"label": "Alt bilgi · Hesap",
 			"items": [
 				{
 					"type": "custom",
@@ -1315,59 +1375,54 @@
 				{
 					"type": "custom",
 					"label": "Siparişlerim",
-					"url": "/account"
+					"url": "/orders/lookup"
 				},
 				{
 					"type": "custom",
-					"label": "Downloads",
-					"url": "/account"
-				},
-				{
-					"type": "custom",
-					"label": "Abonelikler",
-					"url": "/subscriptions"
+					"label": "Satıcı girişi",
+					"url": "/satici/giris"
 				}
 			]
 		},
 		{
 			"name": "footer-help",
-			"label": "Footer · Help column",
+			"label": "Alt bilgi · Yardım",
 			"items": [
 				{
 					"type": "custom",
-					"label": "FAQ",
-					"url": "/shop"
+					"label": "Kargo",
+					"url": "/odeme"
 				},
 				{
 					"type": "custom",
-					"label": "Shipping Policy",
-					"url": "/shop"
+					"label": "İade",
+					"url": "/yasal/iade"
 				},
 				{
 					"type": "custom",
-					"label": "Returns",
-					"url": "/shop"
-				},
-				{
-					"type": "custom",
-					"label": "Contact",
-					"url": "/shop"
+					"label": "İletişim",
+					"url": "/satici/basvuru"
 				}
 			]
 		},
 		{
 			"name": "footer-legal",
-			"label": "Footer · Legal (bottom bar)",
+			"label": "Alt bilgi · Yasal",
 			"items": [
 				{
 					"type": "custom",
-					"label": "Privacy Policy",
-					"url": "/shop"
+					"label": "KVKK",
+					"url": "/yasal/kvkk"
 				},
 				{
 					"type": "custom",
-					"label": "Terms of Service",
-					"url": "/shop"
+					"label": "Mesafeli satış",
+					"url": "/yasal/mesafeli-satis"
+				},
+				{
+					"type": "custom",
+					"label": "İade",
+					"url": "/yasal/iade"
 				}
 			]
 		}
@@ -2187,7 +2242,7 @@
 				"data": {
 					"internal_name": "Ana sayfa · Sözümüz",
 					"eyebrow": "Sözümüz",
-					"headline": "Sınav kitabı,\nözenle seçilmiş.",
+					"headline": "Her kategoriden\nürün, tek vitrin.",
 					"body": [
 						{
 							"_type": "block",
@@ -2199,7 +2254,7 @@
 									"_type": "span",
 									"_key": "ps1",
 									"marks": [],
-									"text": "Her kitap müfredata ve çözülebilirliğe göre seçilir. Fiyatlar KDV dahildir."
+									"text": "Fiyatlar KDV dahildir. Oran ürüne ve kategoriye göredir."
 								}
 							]
 						}
@@ -2263,55 +2318,120 @@
 		],
 		"category_tiles": [
 			{
-				"id": "tile-physical",
-				"slug": "physical-goods",
+				"id": "tile-kitap-kirtasiye",
+				"slug": "kitap-kirtasiye",
 				"status": "published",
 				"data": {
-					"label": "Basılı kitaplar",
-					"description": "Sınav kitapları, tek vitrin",
-					"href": "/category/physical-goods",
+					"label": "Kitap & Kırtasiye",
+					"description": "Kitap ve kırtasiye",
+					"href": "/category/kitap-kirtasiye",
 					"size": "large",
 					"bg_css": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
 					"sort_order": 10
 				}
 			},
 			{
-				"id": "tile-digital",
-				"slug": "digital-downloads",
+				"id": "tile-elektronik",
+				"slug": "elektronik",
 				"status": "published",
 				"data": {
-					"label": "Dijital indirmeler",
-					"description": "Anında erişim, kargo yok",
-					"href": "/category/digital-downloads",
+					"label": "Elektronik",
+					"description": "Telefon, bilgisayar ve aksesuar",
+					"href": "/category/elektronik",
 					"size": "small",
 					"bg_css": "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
 					"sort_order": 20
 				}
 			},
 			{
-				"id": "tile-subscriptions",
-				"slug": "monthly-boxes",
+				"id": "tile-moda",
+				"slug": "moda",
 				"status": "published",
 				"data": {
-					"label": "Aylık paketler",
-					"description": "Seçilmiş ve teslim",
-					"href": "/category/subscriptions",
+					"label": "Moda / Giyim",
+					"description": "Giyim ve ayakkabı",
+					"href": "/category/moda",
 					"size": "small",
 					"bg_css": "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
 					"sort_order": 30
 				}
 			},
 			{
-				"id": "tile-bundles",
-				"slug": "bundles",
+				"id": "tile-ev-yasam",
+				"slug": "ev-yasam",
 				"status": "published",
 				"data": {
-					"label": "Setler",
-					"description": "Bir arada, daha avantajlı",
-					"href": "/category/bundles",
+					"label": "Ev & Yaşam",
+					"description": "Ev için ürünler",
+					"href": "/category/ev-yasam",
 					"size": "large",
 					"bg_css": "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
 					"sort_order": 40
+				}
+			},
+			{
+				"id": "tile-kozmetik",
+				"slug": "kozmetik",
+				"status": "published",
+				"data": {
+					"label": "Kozmetik",
+					"description": "Bakım ve kozmetik",
+					"href": "/category/kozmetik",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+					"sort_order": 50
+				}
+			},
+			{
+				"id": "tile-anne-bebek",
+				"slug": "anne-bebek",
+				"status": "published",
+				"data": {
+					"label": "Anne & Bebek",
+					"description": "Anne ve bebek",
+					"href": "/category/anne-bebek",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
+					"sort_order": 60
+				}
+			},
+			{
+				"id": "tile-spor",
+				"slug": "spor",
+				"status": "published",
+				"data": {
+					"label": "Spor",
+					"description": "Spor ürünleri",
+					"href": "/category/spor",
+					"size": "large",
+					"bg_css": "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
+					"sort_order": 70
+				}
+			},
+			{
+				"id": "tile-oyuncak",
+				"slug": "oyuncak",
+				"status": "published",
+				"data": {
+					"label": "Oyuncak",
+					"description": "Oyuncak",
+					"href": "/category/oyuncak",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
+					"sort_order": 80
+				}
+			},
+			{
+				"id": "tile-super-market",
+				"slug": "super-market",
+				"status": "published",
+				"data": {
+					"label": "Süpermarket",
+					"description": "Market ve temel gıda",
+					"href": "/category/super-market",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+					"sort_order": 90
 				}
 			}
 		],
@@ -2354,7 +2474,7 @@
 				"slug": "new-arrivals",
 				"status": "published",
 				"data": {
-					"message": "Her hafta yeni kitaplar",
+					"message": "Her hafta yeni ürünler",
 					"location": "top_bar",
 					"enabled": true,
 					"sort_order": 40
@@ -2376,7 +2496,7 @@
 				"slug": "m-physical",
 				"status": "published",
 				"data": {
-					"message": "Basılı kitaplar",
+					"message": "Kitap",
 					"location": "marquee",
 					"enabled": true,
 					"sort_order": 100
@@ -2387,7 +2507,7 @@
 				"slug": "m-digital",
 				"status": "published",
 				"data": {
-					"message": "Dijital indirmeler",
+					"message": "Elektronik",
 					"location": "marquee",
 					"enabled": true,
 					"sort_order": 110
@@ -2398,7 +2518,7 @@
 				"slug": "m-subs",
 				"status": "published",
 				"data": {
-					"message": "Abonelikler",
+					"message": "Moda",
 					"location": "marquee",
 					"enabled": true,
 					"sort_order": 120
@@ -2409,7 +2529,7 @@
 				"slug": "m-bundles",
 				"status": "published",
 				"data": {
-					"message": "Seçilmiş setler",
+					"message": "Ev & Yaşam",
 					"location": "marquee",
 					"enabled": true,
 					"sort_order": 130
@@ -2434,7 +2554,7 @@
 				"status": "published",
 				"data": {
 					"footer_newsletter_title": "Haberdar olun",
-					"footer_newsletter_body": "Yeni kitaplar, kampanyalar ve seçilmiş öneriler.",
+					"footer_newsletter_body": "Yeni ürünler, kampanyalar ve seçilmiş öneriler.",
 					"footer_newsletter_placeholder": "ornek@eposta.com",
 					"footer_newsletter_cta": "Kaydol",
 					"footer_copyright": "© {year} {title}. Tüm hakları saklıdır.",
@@ -2449,9 +2569,9 @@
 				"status": "published",
 				"data": {
 					"label": "Homepage · Bento (categories)",
-					"eyebrow": "Türe göre bakın",
-					"title": "İhtiyacınız olan\ntek yerde",
-					"subtitle": "Basılı kitap, dijital özet ve setler.",
+					"eyebrow": "Kategoriler",
+					"title": "Her kategoriden\ntek vitrin",
+					"subtitle": "Kitap, elektronik, giyim, ev, market ve daha fazlası.",
 					"render_mode": "band",
 					"theme": "light",
 					"alignment": "left",
@@ -2483,7 +2603,7 @@
 					"label": "Homepage · Journal (posts)",
 					"eyebrow": "Yazılar",
 					"title": "Editörden",
-					"subtitle": "Kitap notları, çalışma önerileri ve yayınevi yazıları.",
+					"subtitle": "Ürün notları, alışveriş rehberleri ve pazaryerinden kısa yazılar.",
 					"render_mode": "compact",
 					"theme": "dark",
 					"alignment": "left",
