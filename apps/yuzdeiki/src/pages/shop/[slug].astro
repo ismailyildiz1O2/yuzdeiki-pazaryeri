@@ -175,17 +175,17 @@ const metaDescription = descStr.length > 0
         </div>
       )}
 
-      {/* Product type badge */}
-      <div class="pdp-type-badge">
-        <span class="pdp-type-dot"></span>
-        {{
-          simple: "Basit",
-          variable: "Varyasyonlu",
-          grouped: "Grup",
-          external: "Dış bağlantı",
-          subscription: "Abonelik",
-        }[(d.type as string) ?? ""] ?? "Ürün"}
-      </div>
+      {d.type && d.type !== "simple" && (
+        <div class="pdp-type-badge">
+          <span class="pdp-type-dot"></span>
+          {{
+            variable: "Beden / renk",
+            grouped: "Set",
+            external: "Dış bağlantı",
+            subscription: "Abonelik",
+          }[(d.type as string) ?? ""] ?? ""}
+        </div>
+      )}
 
       {/* SKU */}
       {d.sku && (

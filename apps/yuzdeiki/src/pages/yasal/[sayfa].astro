@@ -4,7 +4,7 @@ import Shop from "../../layouts/Shop.astro";
 const pages: Record<string, { title: string; body: string }> = {
 	kvkk: {
 		title: "KVKK Aydınlatma Metni",
-		body: `Yüzde İki Yayınları, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusudur. Sipariş, kargo, fatura ve satıcı hakedişi için ad, iletişim, adres, sipariş ve (varsa) T.C. kimlik numaranız işlenir. Hukuki sebep: sözleşmenin kurulması ve kanuni yükümlülük. Veriler, kargo firması, ödeme kuruluşu (iyzico) ve yasal mercilerle, amaçla sınırlı paylaşılır. KVKK md. 11 kapsamındaki haklarınız için kvkk@yuzdeiki.com adresine yazabilirsiniz.`,
+		body: `Yüzde İki, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusudur. Sipariş, kargo, fatura ve satıcı hakedişi için ad, iletişim, adres, sipariş ve (varsa) T.C. kimlik numaranız işlenir. Hukuki sebep: sözleşmenin kurulması ve kanuni yükümlülük. Veriler, kargo firması, ödeme kuruluşu ve yasal mercilerle, amaçla sınırlı paylaşılır. KVKK md. 11 kapsamındaki haklarınız için kvkk@yuzdeiki.com adresine yazabilirsiniz.`,
 	},
 	cerez: {
 		title: "Çerez Politikası",
@@ -12,7 +12,7 @@ const pages: Record<string, { title: string; body: string }> = {
 	},
 	"mesafeli-satis": {
 		title: "Mesafeli Satış Sözleşmesi",
-		body: `İşbu metin 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği için bir taslaktır; yayımlamadan önce avukat incelemesi gerekir. Satıcı, sepetteki kitabı kendi stoğundan gönderen yayınevi veya platform satıcısıdır. Alıcı, ödeme adımında sözleşmeyi onaylar. Teslimat Türkiye içindedir. Ayıplı malda yasal seçimlik haklar saklıdır.`,
+		body: `İşbu metin 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği için bir taslaktır; yayımlamadan önce avukat incelemesi gerekir. Satıcı, sepetteki ürünü kendi stoğundan gönderen platform satıcısıdır. Alıcı, ödeme adımında sözleşmeyi onaylar. Teslimat Türkiye içindedir. Kargo ücreti taşıyıcıya, desiye ve satıcı başına hesaplanır. Ayıplı malda yasal seçimlik haklar saklıdır.`,
 	},
 	"on-bilgilendirme": {
 		title: "Ön Bilgilendirme Formu",
@@ -20,7 +20,7 @@ const pages: Record<string, { title: string; body: string }> = {
 	},
 	iade: {
 		title: "İade ve Cayma Hakkı",
-		body: `Tüketici, malı teslim aldığı günden itibaren 14 gün içinde gerekçe göstermeksizin cayabilir. Cayma bildirimi iade@yuzdeiki.com adresine yazılır. İade kargo bedeli, ayıplı mal dışında tüketiciye ait olabilir. Basılı sınav kitabında kullanılmış veya çoğaltılmış nüshalar cayma dışında kalabilir. Bu sayfa taslaktır; avukat onayı olmadan yayına almayın.`,
+		body: `Tüketici, malı teslim aldığı günden itibaren 14 gün içinde gerekçe göstermeksizin cayabilir. Cayma bildirimi iade@yuzdeiki.com adresine yazılır. İade kargo bedeli, ayıplı mal dışında tüketiciye ait olabilir. Niteliği gereği iadesi uygun olmayan mallar yönetmelikteki istisnalara tabi olabilir. Bu sayfa taslaktır; avukat onayı olmadan yayına almayın.`,
 	},
 	satici: {
 		title: "Satıcı Sözleşmesi",
@@ -29,6 +29,7 @@ const pages: Record<string, { title: string; body: string }> = {
 };
 
 const key = Astro.params.sayfa ?? "";
+if (key === "satici-sozlesmesi") return Astro.redirect("/yasal/satici", 301);
 const page = pages[key];
 if (!page) return new Response("Sayfa yok", { status: 404 });
 ---

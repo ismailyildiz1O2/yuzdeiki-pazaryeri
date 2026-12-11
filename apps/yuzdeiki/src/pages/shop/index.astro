@@ -17,7 +17,7 @@ const categoryParam = Astro.url.searchParams.get("kategori") ?? "";
 
 const typeLabels: Record<string, string> = {
   all: "Tümü",
-  simple: "Basılı",
+  simple: "Standart",
   variable: "Varyasyonlu",
   subscription: "Abonelik",
   grouped: "Set",
@@ -138,7 +138,7 @@ const tabs = ["all", ...availableTypes];
                 <div class="pcard-view">Gör →</div>
               </div>
               <div class="pcard-body">
-                <span class="pcard-type">{c.label}</span>
+                {c.type !== "simple" && <span class="pcard-type">{c.label}</span>}
                 <h2 class="pcard-title">{c.title}</h2>
                 <span class={`pcard-price${!c.price ? " pcard-na" : ""}`}>
                   {c.price ?? "—"}

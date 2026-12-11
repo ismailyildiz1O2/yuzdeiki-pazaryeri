@@ -454,7 +454,7 @@
 					"label": "Yazar adı",
 					"type": "string",
 					"required": false,
-					"defaultValue": "Yayınevi",
+					"defaultValue": "Yüzde İki",
 					"help": "Yazar satırı. Gizlemek için boş bırakın."
 				},
 				{
@@ -1162,7 +1162,7 @@
 				{
 					"slug": "bestseller",
 					"label": "Çok satan",
-					"description": "Bu dönemin en çok çözülenleri."
+					"description": "Bu dönemin çok satanları."
 				},
 				{
 					"slug": "sale",
@@ -1172,7 +1172,7 @@
 				{
 					"slug": "limited-edition",
 					"label": "Sınırlı",
-					"description": "Kısa süreli baskılar."
+					"description": "Kısa süreli ürünler."
 				},
 				{
 					"slug": "eco-friendly",
@@ -1390,8 +1390,13 @@
 			"items": [
 				{
 					"type": "custom",
+					"label": "Sık sorulanlar",
+					"url": "/yasal/on-bilgilendirme"
+				},
+				{
+					"type": "custom",
 					"label": "Kargo",
-					"url": "/odeme"
+					"url": "/yasal/mesafeli-satis"
 				},
 				{
 					"type": "custom",
@@ -1416,13 +1421,28 @@
 				},
 				{
 					"type": "custom",
+					"label": "Çerezler",
+					"url": "/yasal/cerez"
+				},
+				{
+					"type": "custom",
 					"label": "Mesafeli satış",
 					"url": "/yasal/mesafeli-satis"
 				},
 				{
 					"type": "custom",
+					"label": "Ön bilgilendirme",
+					"url": "/yasal/on-bilgilendirme"
+				},
+				{
+					"type": "custom",
 					"label": "İade",
 					"url": "/yasal/iade"
+				},
+				{
+					"type": "custom",
+					"label": "Satıcı sözleşmesi",
+					"url": "/yasal/satici-sozlesmesi"
 				}
 			]
 		}
@@ -1431,10 +1451,10 @@
 		"products": [
 			{
 				"id": "yk-kitap",
-				"slug": "yuzde-iki-roman",
+				"slug": "cagdas-roman",
 				"status": "published",
 				"data": {
-					"title": "Yüzde İki Roman",
+					"title": "Çağdaş Roman",
 					"type": "simple",
 					"sku": "KIT-001",
 					"brand": "Yüzde İki",
@@ -1454,7 +1474,7 @@
 					"desi": 1,
 					"tax_class": "standard",
 					"shipping_class_slug": null,
-					"featured": true,
+					"featured": false,
 					"is_downloadable": false,
 					"is_virtual": false
 				},
@@ -1530,7 +1550,7 @@
 					"desi": 1,
 					"tax_class": "standard",
 					"shipping_class_slug": null,
-					"featured": false,
+					"featured": true,
 					"is_downloadable": false,
 					"is_virtual": false
 				},
@@ -1862,242 +1882,28 @@
 		],
 		"posts": [
 			{
-				"id": "post-craft-of-enamel",
-				"slug": "the-craft-of-enamel",
+				"id": "post-kategoriler",
+				"slug": "kategorilere-gore-alisveris",
 				"status": "published",
 				"data": {
-					"title": "LGS matematikte soru tipi nasıl seçilir",
-					"excerpt": "Yeni müfredata göre soru bankası kullanırken nelere bakılır.",
-					"cover_gradient": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
-					"author_name": "Yüzde İki Yayınları",
+					"title": "Kategoriye göre alışveriş",
+					"excerpt": "Kitaptan elektroniğe, marketten giyime aynı vitrin.",
+					"cover_gradient": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)",
+					"author_name": "Yüzde İki",
 					"published_date": "2026-03-12T09:00:00.000Z",
-					"reading_minutes": 5,
-					"body": [
-						{
-							"_type": "block",
-							"_key": "tr-0",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-0",
-									"marks": [],
-									"text": "LGS matematik kitabında önce kazanım, sonra soru tipi gelir. Aynı kazanımın kolay, orta ve zor bandı yan yana durursa öğrenci nerede tıkandığını görür."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-1",
-							"style": "h2",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-1",
-									"marks": [],
-									"text": "Banka nasıl kullanılır"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-2",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-2",
-									"marks": [],
-									"text": "Bir konuyu bitirince yalnızca o kazanımın sorularını çözün. Yanlışı kapatmadan sonraki bölüme geçmeyin. Deneme, konu bitince gelir."
-								}
-							]
-						}
-					]
-				},
-				"taxonomies": {
-					"post_category": [
-						"behind-the-scenes"
-					]
-				}
-			},
-			{
-				"id": "post-why-we-ship-monthly",
-				"slug": "why-we-ship-monthly-boxes",
-				"status": "published",
-				"data": {
-					"title": "Neden aylık yayın paketi",
-					"excerpt": "Her ay sınırlı sayıda kitap, dağınık katalog yerine.",
-					"cover_gradient": "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
-					"author_name": "Yüzde İki Yayınları",
-					"published_date": "2026-03-04T09:00:00.000Z",
-					"reading_minutes": 6,
-					"body": [
-						{
-							"_type": "block",
-							"_key": "tr-0",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-0",
-									"marks": [],
-									"text": "Aylık paket, o ayın kazanımlarına sıkışmış bir seçkidir. Rafın tamamını almak yerine o ay çözülecek işi seçer."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-1",
-							"style": "h2",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-1",
-									"marks": [],
-									"text": "Ne gelir"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-2",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-2",
-									"marks": [],
-									"text": "Bir deneme, bir konu fasikülü ve kısa bir çözüm notu. Takvim okul yılına göre kurulur."
-								}
-							]
-						}
-					]
-				},
-				"taxonomies": {
-					"post_category": [
-						"behind-the-scenes"
-					]
-				}
-			},
-			{
-				"id": "post-in-defense-of-the-logo-tee",
-				"slug": "in-defense-of-the-logo-tee",
-				"status": "published",
-				"data": {
-					"title": "Kapakta yayınevi adının durması",
-					"excerpt": "Küçük bir marka, kitabın hangi diziden geldiğini söyler.",
-					"cover_gradient": "linear-gradient(135deg, #1a0f00 0%, #0b0b0b 100%)",
-					"author_name": "Yüzde İki Yayınları",
-					"published_date": "2026-02-22T09:00:00.000Z",
-					"reading_minutes": 4,
-					"body": [
-						{
-							"_type": "block",
-							"_key": "tr-0",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-0",
-									"marks": [],
-									"text": "Kapaktaki ad, öğrencinin hangi çözüm dilini açtığını gösterir. Aynı dizideki kitaplar aynı terimleri kullanır."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-1",
-							"style": "h2",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-1",
-									"marks": [],
-									"text": "Ne işe yarar"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-2",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-2",
-									"marks": [],
-									"text": "Karışık kaynaktan çözmek yerine tek dizide kalmak, yanlışın nereden geldiğini takip etmeyi kolaylaştırır."
-								}
-							]
-						}
-					]
-				},
-				"taxonomies": {
-					"post_category": [
-						"product-stories"
-					]
-				}
-			},
-			{
-				"id": "post-how-to-pick-a-subscription",
-				"slug": "how-to-pick-a-subscription-box",
-				"status": "published",
-				"data": {
-					"title": "Aylık mı, dönemlik mi",
-					"excerpt": "Yayın paketi seçerken iki soru.",
-					"cover_gradient": "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
-					"author_name": "Yüzde İki Yayınları",
-					"published_date": "2026-02-14T09:00:00.000Z",
 					"reading_minutes": 3,
 					"body": [
 						{
 							"_type": "block",
-							"_key": "tr-0",
+							"_key": "b0",
 							"style": "normal",
 							"markDefs": [],
 							"children": [
 								{
 									"_type": "span",
-									"_key": "trs-0",
+									"_key": "s0",
 									"marks": [],
-									"text": "Her hafta düzenli çözülüyorsa aylık paket uyar. Ara ara çalışılıyorsa dönemlik deneme seti daha az birikir."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-1",
-							"style": "h2",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-1",
-									"marks": [],
-									"text": "Çıkış"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-2",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-2",
-									"marks": [],
-									"text": "İptal ve cayma koşulları siparişten önce iade sayfasında yazılıdır. Onay kutusu ödemede zorunludur."
+									"text": "Her ürün bir ana kategoridedir. Fiyatın içindeki KDV, ürüne ve kategoriye göre değişir. Basılı kitapta oran sıfır, genel ürünlerde yüzde yirmidir."
 								}
 							]
 						}
@@ -2110,118 +1916,28 @@
 				}
 			},
 			{
-				"id": "post-the-digital-download",
-				"slug": "the-quiet-return-of-the-digital-download",
+				"id": "post-kargo",
+				"slug": "kargo-nasil-hesaplanir",
 				"status": "published",
 				"data": {
-					"title": "Dijital özet neden duruyor",
-					"excerpt": "Basılı kitabın yanında anında açılan dosya.",
-					"cover_gradient": "linear-gradient(135deg, #00102a 0%, #0b0b0b 100%)",
-					"author_name": "Yüzde İki Yayınları",
-					"published_date": "2026-02-02T09:00:00.000Z",
-					"reading_minutes": 5,
+					"title": "Kargo nasıl hesaplanır",
+					"excerpt": "Ücret satıcı başına ve desiye göredir.",
+					"cover_gradient": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)",
+					"author_name": "Yüzde İki",
+					"published_date": "2026-03-12T09:00:00.000Z",
+					"reading_minutes": 3,
 					"body": [
 						{
 							"_type": "block",
-							"_key": "tr-0",
+							"_key": "b0",
 							"style": "normal",
 							"markDefs": [],
 							"children": [
 								{
 									"_type": "span",
-									"_key": "trs-0",
+									"_key": "s0",
 									"marks": [],
-									"text": "Dijital konu özeti, basılı bankanın yerine geçmez. Yolda tekrar ve eksik kazanım listesi içindir. Satın alınca indirme bağlantısı e-postayla gelir."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-1",
-							"style": "h2",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-1",
-									"marks": [],
-									"text": "KDV"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-2",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-2",
-									"marks": [],
-									"text": "E-kitap, basılı kitap için geçerli olan KDV istisnasının dışındadır. Bu vitrindeki basılı fiyatlar KDV dahildir ve basılı kitapta oran sıfırdır."
-								}
-							]
-						}
-					]
-				},
-				"taxonomies": {
-					"post_category": [
-						"product-stories"
-					]
-				}
-			},
-			{
-				"id": "post-gifting-guide",
-				"slug": "the-gifting-guide-for-people-who-dont-do-gifts",
-				"status": "published",
-				"data": {
-					"title": "Hangi kitap hangi öğrenciye",
-					"excerpt": "Hedef nete göre kısa bir seçim.",
-					"cover_gradient": "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
-					"author_name": "Yüzde İki Yayınları",
-					"published_date": "2026-01-20T09:00:00.000Z",
-					"reading_minutes": 4,
-					"body": [
-						{
-							"_type": "block",
-							"_key": "tr-0",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-0",
-									"marks": [],
-									"text": "Eksiği konu olan öğrenciye soru bankası, süre problemi olana deneme seti daha uygundur."
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-1",
-							"style": "h2",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-1",
-									"marks": [],
-									"text": "Set"
-								}
-							]
-						},
-						{
-							"_type": "block",
-							"_key": "tr-2",
-							"style": "normal",
-							"markDefs": [],
-							"children": [
-								{
-									"_type": "span",
-									"_key": "trs-2",
-									"marks": [],
-									"text": "Deneme seti, üç dersi aynı takvimde tutmak isteyenler içindir. Tek ders açığı varsa o dersin bankası yeter."
+									"text": "Sepette birden fazla satıcı varsa her satıcının gönderisi ayrı hesaplanır. Desi bandı yükseldikçe ücret artar. Bir satıcının ara toplamı eşiği geçerse o gönderi ücretsiz olur."
 								}
 							]
 						}
@@ -2230,6 +1946,40 @@
 				"taxonomies": {
 					"post_category": [
 						"buying-guides"
+					]
+				}
+			},
+			{
+				"id": "post-satici",
+				"slug": "satici-olmak",
+				"status": "published",
+				"data": {
+					"title": "Satıcı olmak",
+					"excerpt": "Başvuru, onay ve vitrin.",
+					"cover_gradient": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)",
+					"author_name": "Yüzde İki",
+					"published_date": "2026-03-12T09:00:00.000Z",
+					"reading_minutes": 3,
+					"body": [
+						{
+							"_type": "block",
+							"_key": "b0",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "s0",
+									"marks": [],
+									"text": "Satıcı başvurusu panelden yapılır. Yönetici onayından sonra ürünler taslak olarak kaydolur ve yayımlandığında vitrine çıkar. Hakediş, teslimattan sonra onaylanır."
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"post_category": [
+						"behind-the-scenes"
 					]
 				}
 			}
@@ -2309,9 +2059,9 @@
 				"slug": "instant-downloads",
 				"status": "published",
 				"data": {
-					"icon": "⬇",
-					"title": "Anında indirme",
-					"description": "Satın alınca hemen kullanılabilir",
+					"icon": "◈",
+					"title": "Çok satıcılı gönderi",
+					"description": "Her satıcının kargosu ayrı hesaplanır",
 					"sort_order": 40
 				}
 			}
@@ -2438,18 +2188,18 @@
 		"announcements": [
 			{
 				"id": "ann-shipping",
-				"slug": "free-shipping",
+				"slug": "kargo",
 				"status": "published",
 				"data": {
 					"message": "Kargo seçenekleri ve ücreti ödemede görünür",
-					"location": "both",
+					"location": "top_bar",
 					"enabled": true,
 					"sort_order": 10
 				}
 			},
 			{
 				"id": "ann-returns",
-				"slug": "thirty-day-returns",
+				"slug": "cayma",
 				"status": "published",
 				"data": {
 					"message": "14 gün içinde cayma hakkı",
@@ -2459,8 +2209,8 @@
 				}
 			},
 			{
-				"id": "ann-stripe",
-				"slug": "secure-checkout",
+				"id": "ann-pay",
+				"slug": "guvenli-odeme",
 				"status": "published",
 				"data": {
 					"message": "Güvenli ödeme",
@@ -2470,41 +2220,30 @@
 				}
 			},
 			{
-				"id": "ann-new",
-				"slug": "new-arrivals",
+				"id": "ann-kdv",
+				"slug": "kdv-dahil",
 				"status": "published",
 				"data": {
-					"message": "Her hafta yeni ürünler",
-					"location": "top_bar",
+					"message": "Fiyatlar KDV dahildir",
+					"location": "both",
 					"enabled": true,
 					"sort_order": 40
 				}
 			},
 			{
-				"id": "ann-digital",
-				"slug": "digital-instant",
+				"id": "ann-cat-0",
+				"slug": "m-0",
 				"status": "published",
 				"data": {
-					"message": "Dijital ürünler — anında erişim",
-					"location": "top_bar",
-					"enabled": true,
-					"sort_order": 50
-				}
-			},
-			{
-				"id": "ann-m-physical",
-				"slug": "m-physical",
-				"status": "published",
-				"data": {
-					"message": "Kitap",
+					"message": "Kitap & Kırtasiye",
 					"location": "marquee",
 					"enabled": true,
 					"sort_order": 100
 				}
 			},
 			{
-				"id": "ann-m-digital",
-				"slug": "m-digital",
+				"id": "ann-cat-1",
+				"slug": "m-1",
 				"status": "published",
 				"data": {
 					"message": "Elektronik",
@@ -2514,8 +2253,8 @@
 				}
 			},
 			{
-				"id": "ann-m-subs",
-				"slug": "m-subs",
+				"id": "ann-cat-2",
+				"slug": "m-2",
 				"status": "published",
 				"data": {
 					"message": "Moda",
@@ -2525,8 +2264,8 @@
 				}
 			},
 			{
-				"id": "ann-m-bundles",
-				"slug": "m-bundles",
+				"id": "ann-cat-3",
+				"slug": "m-3",
 				"status": "published",
 				"data": {
 					"message": "Ev & Yaşam",
@@ -2536,14 +2275,58 @@
 				}
 			},
 			{
-				"id": "ann-m-stripe",
-				"slug": "m-stripe",
+				"id": "ann-cat-4",
+				"slug": "m-4",
 				"status": "published",
 				"data": {
-					"message": "Güvenli ödeme",
+					"message": "Kozmetik",
 					"location": "marquee",
 					"enabled": true,
 					"sort_order": 140
+				}
+			},
+			{
+				"id": "ann-cat-5",
+				"slug": "m-5",
+				"status": "published",
+				"data": {
+					"message": "Anne & Bebek",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 150
+				}
+			},
+			{
+				"id": "ann-cat-6",
+				"slug": "m-6",
+				"status": "published",
+				"data": {
+					"message": "Spor",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 160
+				}
+			},
+			{
+				"id": "ann-cat-7",
+				"slug": "m-7",
+				"status": "published",
+				"data": {
+					"message": "Oyuncak",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 170
+				}
+			},
+			{
+				"id": "ann-cat-8",
+				"slug": "m-8",
+				"status": "published",
+				"data": {
+					"message": "Süpermarket",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 180
 				}
 			}
 		],
@@ -2568,7 +2351,7 @@
 				"slug": "homepage-bento",
 				"status": "published",
 				"data": {
-					"label": "Homepage · Bento (categories)",
+					"label": "Ana sayfa · Kategoriler",
 					"eyebrow": "Kategoriler",
 					"title": "Her kategoriden\ntek vitrin",
 					"subtitle": "Kitap, elektronik, giyim, ev, market ve daha fazlası.",
@@ -2585,7 +2368,7 @@
 				"slug": "homepage-products",
 				"status": "published",
 				"data": {
-					"label": "Homepage · Products (shop grid)",
+					"label": "Ana sayfa · Ürünler",
 					"eyebrow": "Seçki",
 					"title": "Bu dönem\nyeni gelenler",
 					"render_mode": "compact",
@@ -2600,7 +2383,7 @@
 				"slug": "homepage-journal",
 				"status": "published",
 				"data": {
-					"label": "Homepage · Journal (posts)",
+					"label": "Ana sayfa · Yazılar",
 					"eyebrow": "Yazılar",
 					"title": "Editörden",
 					"subtitle": "Ürün notları, alışveriş rehberleri ve pazaryerinden kısa yazılar.",

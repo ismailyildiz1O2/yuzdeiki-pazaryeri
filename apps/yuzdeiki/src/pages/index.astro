@@ -97,14 +97,14 @@ const recent   = products.slice(0, 8);
 const featuredPrice = featured ? fmt(featured.data.prices as PriceMap) : null;
 const featuredSlug  = featured ? `/shop/${featured.data.slug ?? featured.id}` : "/shop";
 const typeName: Record<string, string> = {
-  simple: "Basit",
-  variable: "Varyasyonlu",
-  grouped: "Grup",
+  simple: "",
+  variable: "Beden / renk",
+  grouped: "Set",
   external: "Dış bağlantı",
   subscription: "Abonelik",
-  product: "Ürün",
+  product: "",
 };
-const featuredType  = featured ? (typeName[String(featured.data.type ?? "product")] ?? "Ürün") : "Ürün";
+const featuredType  = featured ? (typeName[String(featured.data.type ?? "product")] ?? "") : "";
 const featuredTitle = featured ? String(featured.data.title ?? "") : "";
 const featuredGrad  = featured ? getGrad(String(featured.data.type)) : "";
 
@@ -457,7 +457,7 @@ const marqueeLoop = marqueeItems.length
                 <a href={featuredSlug} class="hero-product-card">
                   <div class="hero-product-img" style={`background: ${featuredGrad};`}></div>
                   <div class="hero-product-body">
-                    <span class="hero-product-type">{featuredType}</span>
+                    {featuredType && <span class="hero-product-type">{featuredType}</span>}
                     <strong class="hero-product-title">{featuredTitle}</strong>
                     <span class="hero-product-price">{featuredPrice ?? "—"}</span>
                   </div>
@@ -476,7 +476,7 @@ const marqueeLoop = marqueeItems.length
           class={`hero-dot${i === 0 ? " active" : ""}`}
           role="tab"
           aria-selected={i === 0}
-          aria-label={`Slide ${i + 1}`}
+          aria-label={`Slayt ${i + 1}`}
           data-slide={i}
         ></button>
       ))}
@@ -554,7 +554,7 @@ const marqueeLoop = marqueeItems.length
               <div class="product-card-img-overlay"></div>
             </div>
             <div class="product-card-body">
-              <span class="product-card-type">{c.type}</span>
+              {c.type && <span class="product-card-type">{c.type}</span>}
               <h3 class="product-card-title">{c.title}</h3>
               {c.price
                 ? <span class="product-card-price">{c.price}</span>
