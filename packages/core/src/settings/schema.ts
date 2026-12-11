@@ -47,6 +47,22 @@ function asPercent(v: unknown, key: string): Result<number> {
 	return asNumber(v, key, 0, 100);
 }
 
+function asRateMap(value: unknown, key: string): Result<Record<string, number>> {
+	if (value === null) return ok({});
+	if (!value || typeof value !== "object" || Array.isArray(value)) {
+		return bad(`${key} must be an object of category slug to percent`);
+	}
+	const out: Record<string, number> = {};
+	for (const [slug, rate] of Object.entries(value as Record<string, unknown>)) {
+		if (!/^[a-z0-9-]{1,64}$/.test(slug)) return bad(`${key}.${slug} is not a category slug`);
+		if (typeof rate !== "number" || !Number.isFinite(rate) || rate < 0 || rate > 100) {
+			return bad(`${key}.${slug} must be a percent from 0 to 100`);
+		}
+		out[slug] = rate;
+	}
+	return ok(out);
+}
+
 function asStringWithPrefix(v: unknown, key: string, prefixes: string[]): Result<string> {
 	if (typeof v !== "string" || v.trim() === "") {
 		return bad(`${key} must be a non-empty string`);
@@ -66,6 +82,8 @@ export const SETTINGS_KEYS = [
 	"flatTaxRatePercent",
 	"taxAppliesToShipping",
 	"taxInclusive",
+	"categoryKdvRates",
+	"categoryCommissionRates",
 	"reviewsRequireApproval",
 	"reviewsRequirePurchase",
 	"downloadTokenTtlHours",
@@ -159,6 +177,9 @@ export function validateSettingsKey(
 		case "flatTaxRatePercent":
 		case "connectPlatformFeePercent":
 			return asPercent(value, key);
+		case "categoryKdvRates":
+		case "categoryCommissionRates":
+			return asRateMap(value, key);
 		case "taxAppliesToShipping":
 		case "taxInclusive":
 		case "reviewsRequireApproval":

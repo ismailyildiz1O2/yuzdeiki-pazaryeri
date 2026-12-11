@@ -187,7 +187,7 @@ export default function CartDrawerIsland({
 				onClick={() => setOpen(!open)}
 				aria-label="Sepet"
 			>
-				Cart {itemCount > 0 && <span>({itemCount})</span>}
+				Sepet {itemCount > 0 && <span>({itemCount})</span>}
 			</button>
 			{open && (
 				<aside className="dc-cart-drawer" aria-label="Sepet">

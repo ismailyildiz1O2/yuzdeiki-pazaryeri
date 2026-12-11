@@ -5,21 +5,23 @@ Deneme `apps/yuzdeiki` üzerindedir. Yerelde `wrangler dev` (Miniflare) ile yeni
 ## Ne çalışıyor
 
 - Vitrin dili Türkçe: sepet, ödeme, teşekkür, yasal sayfalar, çerez şeridi, satıcı başvurusu ve paneli. Fiyatlar `tr-TR` ile **₺319,80** biçiminde. EmDash yönetim kabuğu `emdash-locale=tr` çereziyle Türkçe (Kontrol Paneli, Siparişler, Kullanıcılar). DashCommerce menü etiketleri de Türkçe (Siparişler, Satıcılar, Kargo, KDV, Ayarlar).
-- Para birimi TRY. KDV dahil. Varsayılan oran **%0**. Gerekçe: 3065 sayılı KDV Kanunu md. 13/n ve 22.2.2019 tarihinden beri geçerli tebliğ. Basılı kitap ve süreli yayının yurt içi teslimi KDV’den istisnadır. Poşetlenerek satılanlar ve e-kitap istisna dışındadır; e-kitapta genel oran %20’dir. Oran `settings:flatTaxRatePercent` ile değişir. %0 iken sipariş özetinde **KDV 0%** satırı durur. Oran yükselirse tutar fiyattan ayrıştırılır, üstüne eklenmez.
+- Para birimi TRY. Fiyatlar KDV dahil. Tek bir %0 varsayılanı yok. Ürünün kendi oranı, yoksa kategori oranı (basılı kitap %0, temel gıda %1, giyim %10, genel %20) uygulanır. Eşleme KDV sayfasında `categoryKdvRates` ile değişir. Sipariş özeti ve makbuz KDV’yi orana göre ayırır; tutar fiyattan ayrıştırılır, üstüne eklenmez.
+- Kategoriler ağaçtır (Kitap & Kırtasiye, Elektronik, Moda, Ev & Yaşam, Kozmetik, Anne & Bebek, Spor, Oyuncak, Süpermarket). Kategori sayfasında alt kategori, arama ve süzgeç vardır. Satıcı ürün eklerken kategori seçer. Marka alanı ve, giyimde, beden/renk varyantı (stok, fiyat, SKU, barkod) vardır.
 - Adres: 81 il ve ilçeleri, mahalle, açık adres, isteğe bağlı posta kodu, telefon +90. TCKN isteğe bağlı; boşsa iyzico alıcı kimliğine `11111111111` yazılır. Bireysel / kurumsal fatura, vergi dairesi ve vergi no alınır. Ödemede mesafeli satış ve ön bilgilendirme onayı zorunludur.
-- Kargo yalnız Türkiye. Yurtiçi, Aras, MNG, PTT, Sürat. Ücret satıcı başınadır; satıcı ara toplamı ₺1.500,00 ve üzerindeyse o gönderi ücretsizdir.
+- Kargo yalnız Türkiye. Yurtiçi, Aras, MNG, PTT, Sürat. Ücret satıcı başına ve desi bandınadır (0–3, 3–10, 10–30). Satıcı ara toplamı ₺1.500,00 ve üzerindeyse o gönderi ücretsizdir. Komisyon önce kategori oranıdır (`categoryCommissionRates`), yoksa satıcı oranı, o da yoksa mağaza varsayılanı. Defter bu payı yazar.
 - Yasal taslaklar `/yasal/*` altındadır ve avukat incelemesi gerektiği yazılır: KVKK, çerez, mesafeli satış, ön bilgilendirme, 14 gün cayma, satıcı sözleşmesi.
 - Satıcı `/satici/basvuru` ile başvurur. Yönetici onayı `admin/vendors/approve` ile hesabı aktifleştirir. iyzico anahtarı varsa alt üye işyeri (`PERSONAL`, `PRIVATE_COMPANY`, `LIMITED_OR_JOINT_STOCK_COMPANY`, IBAN) açılır. Satıcı şifreyle `/satici` paneline girer; passkey yönetici oturumundan ayrıdır.
-- Yerel doğrulama (deneme ödemesi, `DASHCOMMERCE_TEST_PAYMENT=1`): satıcı **Karaköy Yayınları** onaylandı, **LGS Fen Bilimleri Soru Bankası** (₺289,00) eklendi, müşteri İstanbul / ilçe adresi ve Yurtiçi Kargo (₺49,90) ile ödedi. Sipariş **#1002**, toplam **₺338,90**, KDV 0%. Defter:
-  - Hakediş ₺260,10 (yüzde 10 komisyon düşülmüş), durum `pending`
-  - Komisyon ₺28,90, durum `pending`
+- Yerel doğrulama (deneme ödemesi, `DASHCOMMERCE_TEST_PAYMENT=1`): iki satıcı, karışık sepet. **Karaköy Yayınları** kitabı **Yüzde İki Roman** (₺289,00, KDV %0, 1 desi, kategori komisyonu %8) ve **Kadıköy Elektronik** ürünü **Kablosuz Kulaklık** (₺500,00, KDV %20, 8 desi, kategori komisyonu %12). Yurtiçi Kargo iki gönderi: ₺49,90 + ₺89,90. Sipariş **#1003**, toplam **₺928,80**. Özet: **KDV 0% ₺0,00** ve **KDV 20% ₺83,33**. Defter:
+  - Kitap hakediş ₺265,88, komisyon ₺23,12
+  - Elektronik hakediş ₺440,00, komisyon ₺60,00
+  - İkisi de `pending`
 - iyzico sağlayıcısı çekirdekte kayıtlıdır (`iyzico`). İstek imzası IYZWSv2 ve HMAC-SHA256’dır (`crypto.subtle`, Node SDK yok). Checkout Form gövdesi sepet kalemine `subMerchantKey` ve `subMerchantPrice` koyar. İade ve kalem onayı (`/payment/iyzipos/item/approve`) fonksiyonları vardır. `admin/ledger/approve` hakedişi onaylar ve iyzico işlem kimliği varsa onayı çağırır. İmza ve gövde birim testten geçti. Herkese açık sandbox anahtarı olmadığı için canlı sandbox çağrısı yapılmadı.
 - Deneme sağlayıcısı üretim Wrangler ayarında kapalıdır. Yalnızca `DASHCOMMERCE_TEST_PAYMENT=1` iken yüklenir.
 
 ## Ne eksik
 
 - iyzico sandbox veya canlı anahtarla gerçek 3D ödeme ve alt üye oluşturma bu ortamda denenmedi. Anahtarlar `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` ile verilir.
-- Satıcının eklediği kitap EmDash eklenti API’sinde taslak kalır. `content.publish` bu bağlamda yok. Yönetici içerik ekranından yayımlar. Yerel doğrulamada satır `published` yapıldı ki müşteri kitabı görebilsin.
+- Satıcının eklediği ürün EmDash eklenti API’sinde taslak kalır. `content.publish` bu bağlamda yok. Yönetici içerik ekranından yayımlar. Yerel doğrulamada satır `published` yapıldı ki müşteri ürünü görebilsin.
 - DashCommerce form etiketleri, yardım metinleri, doğrulama hataları, e-posta konuları, boş durumlar ve duyuru şeridi Türkçedir. Yeni kurulum tohumu da Türkçedir. EmDash çekirdeğinin Türkçe kataloğunda karşılığı olmayan dizgeler (geçiş anahtarı, bazı sistem düğmeleri) ve tarayıcının geçiş anahtarı penceresi İngilizce kalır. Stripe veya iyzico’nun kendi ödeme sayfasının dili sağlayıcıya aittir; iyzico isteğine `locale: tr` gider.
 - Hakediş onayı yönetim API’sindedir; satıcı panelinde yalnızca liste vardır. iyzico `paymentTransactionId` deneme ödemesinde yoktur, bu yüzden onay yerelde durumu `approved` yapar, iyzico’ya gitmez.
 - Yasal metinler taslaktır.

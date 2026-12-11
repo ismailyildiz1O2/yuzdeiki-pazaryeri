@@ -2,7 +2,7 @@
 
 Bu depo, EmDash + DashCommerce ile çalışan çok satıcılı bir vitrindir. Çalışan site `apps/yuzdeiki` içindedir. Veri Cloudflare **D1**’de, dosyalar **R2**’dedir. Ayrıca EmDash yönetici oturumu için bir **KV** alanı gerekir; bu harici bir veritabanı değildir, Workers’ın kendi oturum deposudur.
 
-Vitrin, ödeme ve satıcı paneli Türkçedir. Para birimi TRY’dir. Basılı kitap KDV’si varsayılan %0’dır (KDV Kanunu md. 13/n) ve ayardan değiştirilir; fiyatlara KDV dahildir. Canlı tahsilat için ödeme sağlayıcısı **iyzico Pazaryeri**’dir. Kart çekmeyen deneme sağlayıcısı yalnızca `DASHCOMMERCE_TEST_PAYMENT=1` iken kayıt olur; üretim Wrangler dosyasında bu değişken yoktur. Ayrıntı `DEGERLENDIRME.md` içindedir.
+Vitrin, ödeme ve satıcı paneli Türkçedir. Para birimi TRY’dir. Bu genel bir pazaryeridir: kitap, elektronik, giyim, market ve diğer kategoriler. KDV ürüne ve kategoriye göredir (basılı kitap %0, temel gıda %1, giyim %10, genel %20) ve KDV sayfasından değiştirilir. Fiyatlara KDV dahildir. Kargo desi bandına ve satıcı başına hesaplanır. Komisyon önce kategori oranıdır. Canlı tahsilat için ödeme sağlayıcısı **iyzico Pazaryeri**’dir. Kart çekmeyen deneme sağlayıcısı yalnızca `DASHCOMMERCE_TEST_PAYMENT=1` iken kayıt olur; üretim Wrangler dosyasında bu değişken yoktur. Ayrıntı `DEGERLENDIRME.md` içindedir.
 
 Komutların hepsi depo kökünden değil, aksi belirtilmedikçe `apps/yuzdeiki` içinden çalışır. Paket kurulumu depo kökünden yapılır; EmDash yaması kök `package.json` içindeki `patchedDependencies` ile uygulanır.
 

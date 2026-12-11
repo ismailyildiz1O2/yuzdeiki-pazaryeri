@@ -2,6 +2,7 @@
 import { getEmDashCollection } from "emdash";
 import { Image } from "emdash/ui";
 import Shop from "../../layouts/Shop.astro";
+import { KATEGORILER, kategoriLabel } from "../../data/kategoriler";
 import { formatPrice, type PriceMap } from "../../lib/price";
 import { shopperCurrency } from "@dashcommerce/core/astro";
 
@@ -11,6 +12,8 @@ const { entries: allProducts, cacheHint } = await getEmDashCollection("products"
 if (cacheHint) Astro.cache.set(cacheHint);
 
 const filterParam = Astro.url.searchParams.get("type") ?? "all";
+const query = (Astro.url.searchParams.get("q") ?? "").trim().toLocaleLowerCase("tr");
+const categoryParam = Astro.url.searchParams.get("kategori") ?? "";
 
 const typeLabels: Record<string, string> = {
   all: "Tümü",
@@ -21,9 +24,15 @@ const typeLabels: Record<string, string> = {
   external: "Dış bağlantı",
 };
 
-const products = filterParam === "all"
-  ? allProducts
-  : allProducts.filter((p) => (p.data.type as string) === filterParam);
+const products = allProducts.filter((p) => {
+  if (filterParam !== "all" && (p.data.type as string) !== filterParam) return false;
+  if (categoryParam && String(p.data.category_slug ?? "") !== categoryParam) return false;
+  if (query) {
+    const hay = `${p.data.title ?? ""} ${p.data.brand ?? ""} ${p.data.sku ?? ""}`.toLocaleLowerCase("tr");
+    if (!hay.includes(query)) return false;
+  }
+  return true;
+});
 
 const currency = await shopperCurrency(Astro.cookies);
 const fmt = (priceMap?: PriceMap) => formatPrice(priceMap, currency);
@@ -59,15 +68,27 @@ const tabs = ["all", ...availableTypes];
 
 <Shop
   title="Mağaza"
-  description={`${allProducts.length} ürün. Fiyatlar KDV dahildir.`}
+  description={`${allProducts.length} ürün. Her kategoriden. Fiyatlar KDV dahildir.`}
 >
 
   <!-- Page header -->
   <div class="shop-hero">
     <div class="container">
-      <p class="shop-eyebrow">Tüm katalog</p>
-      <h1 class="shop-title">Hepsi,<br /><em>tek yerde</em></h1>
+      <p class="shop-eyebrow">Yüzde İki</p>
+      <h1 class="shop-title">Her kategoriden,<br /><em>tek pazaryeri</em></h1>
+      <form class="shop-search" action="/shop" method="get">
+        <input name="q" value={query} placeholder="Ürün, marka veya SKU ara" aria-label="Ara" />
+        <button type="submit">Ara</button>
+      </form>
     </div>
+  </div>
+  <div class="container">
+    <nav class="filter-tabs" aria-label="Kategoriler">
+      <a href="/shop" class={`filter-tab${categoryParam === "" ? " active" : ""}`}>Tüm kategoriler</a>
+      {KATEGORILER.filter((item) => !item.parent).map((item) => (
+        <a href={`/category/${item.slug}`} class="filter-tab">{item.label}</a>
+      ))}
+    </nav>
   </div>
 
   <div class="container shop-layout">
@@ -91,6 +112,7 @@ const tabs = ["all", ...availableTypes];
     <p class="result-count" aria-live="polite">
       {products.length} ürün
       {filterParam !== "all" && <span> · <a href="/shop">Süzgeci temizle ×</a></span>}
+      {categoryParam && <span> · {kategoriLabel(categoryParam)}</span>}
     </p>
 
     <!-- Grid -->

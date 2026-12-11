@@ -64,6 +64,30 @@ function cartWeightGrams(items: CartLineItem[]): number {
 	return total;
 }
 
+/** Chargeable desi: the higher of stated desi and kilograms, times quantity. */
+export function shipmentDesi(items: CartLineItem[]): number {
+	let total = 0;
+	for (const item of items) {
+		const fromWeight = (item.weightGrams ?? 0) / 1000;
+		const desi = Math.max(item.desi ?? 0, fromWeight);
+		total += desi * item.quantity;
+	}
+	return total;
+}
+
+function bandAmount(
+	bands: Array<{ maxDesi: number; amount: Money }>,
+	desi: number,
+	currency: string,
+): number | null {
+	const usable = bands
+		.filter((band) => band.amount.currency === currency && Number.isFinite(band.maxDesi))
+		.sort((a, b) => a.maxDesi - b.maxDesi);
+	if (usable.length === 0) return null;
+	const match = usable.find((band) => desi <= band.maxDesi) ?? usable[usable.length - 1];
+	return match?.amount.amount ?? null;
+}
+
 export interface CalculateRatesInput {
 	items: CartLineItem[];
 	currency: string;
@@ -107,7 +131,8 @@ export function calculateRates(input: CalculateRatesInput): ShippingRateOption[]
 				) {
 					continue;
 				}
-				totalMinor += cfg.amount.amount;
+				const fromBand = cfg.bands ? bandAmount(cfg.bands, shipmentDesi(group), input.currency) : null;
+				totalMinor += fromBand ?? cfg.amount.amount;
 			}
 			const label =
 				groups.length > 1 ? `${method.title} (${groups.length} satıcı)` : method.title;

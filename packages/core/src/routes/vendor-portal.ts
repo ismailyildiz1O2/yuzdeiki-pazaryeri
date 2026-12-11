@@ -7,6 +7,7 @@
  */
 
 import type { PluginContext, RouteContext, StorageCollection } from "emdash";
+import { putVariant } from "../products/variants";
 import { randomId } from "../util/ids";
 import type { Vendor } from "../types";
 import { approveLedgerEntry, listVendorLedger } from "../vendors/ledger";
@@ -202,13 +203,31 @@ export const vendorPortalRoutes = {
 				sku?: string;
 				priceMinor?: number;
 				stock?: number;
+				categorySlug?: string;
+				brand?: string;
+				kdvRate?: number | null;
+				weightGrams?: number;
+				desi?: number;
+				variants?: Array<{
+					sku?: string;
+					barcode?: string;
+					priceMinor?: number;
+					stock?: number;
+					attributes?: Record<string, string>;
+				}>;
 			};
 			const title = String(body.title ?? "").trim();
 			const sku = String(body.sku ?? "").trim();
 			const priceMinor = Number(body.priceMinor);
-			if (!title || !sku || !Number.isInteger(priceMinor) || priceMinor <= 0) {
-				return json({ error: "Başlık, SKU ve kuruş cinsinden fiyat gerekli" }, 400);
+			const categorySlug = String(body.categorySlug ?? "").trim();
+			if (!title || !sku || !categorySlug || !Number.isInteger(priceMinor) || priceMinor <= 0) {
+				return json({ error: "Başlık, SKU, kategori ve kuruş cinsinden fiyat gerekli" }, 400);
 			}
+			const variants = Array.isArray(body.variants) ? body.variants : [];
+			const kdvRate =
+				body.kdvRate === undefined || body.kdvRate === null || body.kdvRate === ("" as unknown)
+					? null
+					: Number(body.kdvRate);
 			if (!ctx.content || typeof ctx.content.create !== "function") {
 				return json({ error: "İçerik yazma bu ortamda yok" }, 500);
 			}
@@ -217,15 +236,19 @@ export const vendorPortalRoutes = {
 					"products",
 					{
 						title,
-						type: "simple",
+						type: variants.length > 0 ? "variable" : "simple",
 						sku,
 						prices: { TRY: { amount: priceMinor } },
 						manage_stock: true,
 						stock_quantity: Number.isInteger(body.stock) ? body.stock : 20,
 						stock_status: "instock",
 						backorders: "no",
-						weight_grams: 400,
+						weight_grams: Number.isInteger(body.weightGrams) ? body.weightGrams : 500,
+						desi: Number.isInteger(body.desi) ? body.desi : 1,
 						tax_class: "standard",
+						kdv_rate: Number.isFinite(kdvRate as number) ? kdvRate : null,
+						brand: String(body.brand ?? "").trim(),
+						category_slug: categorySlug,
 						featured: false,
 						is_downloadable: false,
 						is_virtual: false,
@@ -233,6 +256,27 @@ export const vendorPortalRoutes = {
 					},
 					{ locale: "tr" },
 				);
+				const now = new Date().toISOString();
+				for (const variant of variants) {
+					const variantSku = String(variant.sku ?? "").trim();
+					const variantPrice = Number(variant.priceMinor);
+					if (!variantSku || !Number.isInteger(variantPrice) || variantPrice <= 0) continue;
+					const attributes = { ...(variant.attributes ?? {}) };
+					if (variant.barcode) attributes.Barkod = String(variant.barcode);
+					await putVariant(ctx, {
+						id: randomId(),
+						productId: created.id,
+						sku: variantSku,
+						...(variant.barcode ? { barcode: String(variant.barcode) } : {}),
+						prices: { TRY: { amount: variantPrice } },
+						stockQuantity: Number.isInteger(variant.stock) ? Number(variant.stock) : 10,
+						weightGrams: null,
+						attributes,
+						isActive: true,
+						createdAt: now,
+						updatedAt: now,
+					});
+				}
 				const publish = (ctx.content as { publish?: (c: string, id: string) => Promise<unknown> }).publish;
 				if (typeof publish === "function") {
 					try {

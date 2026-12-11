@@ -7,12 +7,33 @@ export const prerender = false;
     <h1>Satıcı paneli</h1>
     <p id="durum">Yükleniyor…</p>
     <section>
-      <h2>Kitap ekle</h2>
+      <h2>Ürün ekle</h2>
       <form id="urun">
         <label>Başlık <input name="title" required /></label>
+        <label>Marka <input name="brand" /></label>
         <label>SKU <input name="sku" required /></label>
+        <label>Kategori
+          <select name="categorySlug" required>
+            <option value="kitap">Kitap (KDV %0)</option>
+            <option value="kirtasiye">Kırtasiye</option>
+            <option value="elektronik">Elektronik (KDV %20)</option>
+            <option value="giyim">Giyim (KDV %10)</option>
+            <option value="ev-yasam">Ev & Yaşam</option>
+            <option value="kozmetik">Kozmetik</option>
+            <option value="anne-bebek">Anne & Bebek</option>
+            <option value="spor">Spor</option>
+            <option value="oyuncak">Oyuncak</option>
+            <option value="temel-gida">Temel gıda (KDV %1)</option>
+          </select>
+        </label>
+        <label>KDV % (boşsa kategori) <input name="kdvRate" type="number" min="0" max="100" /></label>
         <label>Fiyat (kuruş, KDV dahil) <input name="priceMinor" type="number" min="1" required /></label>
         <label>Stok <input name="stock" type="number" value="30" /></label>
+        <label>Ağırlık (g) <input name="weightGrams" type="number" value="500" /></label>
+        <label>Desi <input name="desi" type="number" value="1" /></label>
+        <label>Varyantlar (isteğe bağlı, her satır: SKU, barkod, kuruş, stok, Beden, Renk)
+          <textarea name="variants" rows="3" placeholder="TSH-M-SYH, 8690000000001, 39900, 5, M, Siyah"></textarea>
+        </label>
         <button>Kaydet</button>
       </form>
       <p id="urun-sonuc"></p>
@@ -40,13 +61,28 @@ export const prerender = false;
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
     data.priceMinor = Number(data.priceMinor);
     data.stock = Number(data.stock);
+    data.weightGrams = Number(data.weightGrams);
+    data.desi = Number(data.desi);
+    if (data.kdvRate === "") delete data.kdvRate;
+    else data.kdvRate = Number(data.kdvRate);
+    const lines = String(data.variants ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+    delete data.variants;
+    if (lines.length) {
+      data.variants = lines.map((line) => {
+        const [sku, barcode, priceMinor, stock, beden, renk] = line.split(",").map((part) => part.trim());
+        return {
+          sku, barcode, priceMinor: Number(priceMinor), stock: Number(stock),
+          attributes: { ...(beden ? { Beden: beden } : {}), ...(renk ? { Renk: renk } : {}) },
+        };
+      });
+    }
     const res = await fetch("/_emdash/api/plugins/dashcommerce/vendor/products", {
       method: "POST", credentials: "include", headers: { "content-type": "application/json", "X-EmDash-Request": "1" },
       body: JSON.stringify(data),
     });
     const body = await res.json();
     document.getElementById("urun-sonuc").textContent = res.ok
-      ? "Kitap kaydedildi. Taslak kaldıysa yönetici yayımlar."
+      ? "Ürün kaydedildi. Taslak kaldıysa yönetici yayımlar."
       : (body.error || "Kaydedilemedi");
   });
 </script>

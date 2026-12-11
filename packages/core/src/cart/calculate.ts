@@ -23,6 +23,9 @@ export interface PricingPolicy {
 	 * again; `taxTotal` is the extracted amount (KDV) for the invoice.
 	 */
 	taxInclusive?: boolean;
+	/** Present when totals are recomputed from a cart. Enables per-line KDV. */
+	items?: CartLineItem[];
+	discount?: Money;
 	/** Called for "table" mode; returns tax lines given taxable base + context. */
 	taxResolver?: (args: {
 		base: Money;
@@ -52,6 +55,49 @@ export function computeShippingTotal(cart: Pick<CartState, "shippingMethod" | "c
 	return cart.shippingMethod?.amount ?? zero(cart.currency);
 }
 
+/**
+ * Inclusive (or exclusive) KDV grouped by the rate stamped on each line.
+ * Used when at least one line carries `taxRate`, including 0. Lines without
+ * a rate use the flat fallback. Returns null when no line has a rate so the
+ * single-rate path stays unchanged.
+ */
+function lineTaxFromPolicy(
+	policy: PricingPolicy & { items?: CartLineItem[]; discount?: Money },
+): { lines: TaxLine[]; total: Money } | null {
+	const items = policy.items ?? [];
+	if (!items.some((item) => typeof item.taxRate === "number")) return null;
+	const currency = items[0]?.lineSubtotal.currency ?? policy.discount?.currency ?? "TRY";
+	const gross = items.reduce((sum, item) => sum + item.lineSubtotal.amount, 0);
+	const discount = Math.min(policy.discount?.amount ?? 0, gross);
+	let discountLeft = discount;
+	const byRate = new Map<number, number>();
+	items.forEach((item, index) => {
+		const isLast = index === items.length - 1;
+		const share = gross <= 0 ? 0 : isLast
+			? discountLeft
+			: Math.round((discount * item.lineSubtotal.amount) / gross);
+		discountLeft -= share;
+		const base = Math.max(0, item.lineSubtotal.amount - share);
+		const rate = typeof item.taxRate === "number" ? item.taxRate : (policy.flatTaxPercent ?? 0);
+		const extracted = policy.taxInclusive
+			? rate <= 0
+				? 0
+				: Math.round((base * rate) / (100 + rate))
+			: Math.round((base * rate) / 100);
+		byRate.set(rate, (byRate.get(rate) ?? 0) + extracted);
+	});
+	const lines: TaxLine[] = [...byRate.entries()]
+		.sort((a, b) => a[0] - b[0])
+		.map(([rate, amount]) => ({
+			label: "KDV",
+			amount: money(currency, amount),
+			rate,
+		}));
+	if (policy.taxInclusive) return { lines, total: zero(currency) };
+	const total = lines.reduce((sum, line) => sum + line.amount.amount, 0);
+	return { lines, total: money(currency, total) };
+}
+
 export function computeTax(
 	taxableAmount: Money,
 	shipping: Money,
@@ -61,6 +107,9 @@ export function computeTax(
 		return { lines: [], total: zero(taxableAmount.currency) };
 	}
 	const base = policy.taxAppliesToShipping ? add(taxableAmount, shipping) : taxableAmount;
+	const lineTax = lineTaxFromPolicy(policy);
+	if (lineTax) return lineTax;
+
 	if (policy.taxMode === "flat") {
 		const rate = policy.flatTaxPercent ?? 0;
 		if (policy.taxInclusive) {
@@ -105,7 +154,11 @@ export function recalculate(cart: CartState, policy: PricingPolicy = { taxMode: 
 	const discountTotal = computeDiscountTotal(cart.coupons, cc);
 	const taxable = sub(subtotal, discountTotal);
 	const shippingTotal = computeShippingTotal(cart);
-	const { lines, total: taxTotal } = computeTax(taxable, shippingTotal, policy);
+	const { lines, total: taxTotal } = computeTax(taxable, shippingTotal, {
+		...policy,
+		items: cart.items,
+		discount: discountTotal,
+	});
 	const total = add(add(sub(subtotal, discountTotal), shippingTotal), taxTotal);
 	return {
 		...cart,

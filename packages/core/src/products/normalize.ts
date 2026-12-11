@@ -93,7 +93,9 @@ export function normalizeProductFields(raw: RawFields): ProductFields {
 		lowStockThreshold: readInt(raw.low_stock_threshold),
 		belowThresholdAt: readStr(raw.below_threshold_at),
 		weightGrams: readInt(raw.weight_grams),
+		desi: readInt(raw.desi),
 		taxClass: readStr(raw.tax_class) ?? "standard",
+		kdvRate: readInt(raw.kdv_rate),
 		shippingClassSlug: readStr(raw.shipping_class_slug),
 		featured: readBool(raw.featured),
 		isDownloadable: readBool(raw.is_downloadable),
@@ -107,6 +109,10 @@ export function normalizeProductFields(raw: RawFields): ProductFields {
 
 	const vendorId = readStr(raw.vendor_id);
 	if (vendorId) fields.vendorId = vendorId;
+	const brand = readStr(raw.brand);
+	if (brand) fields.brand = brand;
+	const categorySlug = readStr(raw.category_slug);
+	if (categorySlug) fields.categorySlug = categorySlug;
 
 	const subscriptionConfig = readSubscriptionConfig(raw.subscription_config);
 	if (subscriptionConfig) fields.subscriptionConfig = subscriptionConfig;

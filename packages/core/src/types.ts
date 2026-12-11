@@ -103,7 +103,14 @@ export interface ProductFields {
 	lowStockThreshold: number | null;
 	belowThresholdAt: IsoDateTime | null; // set when stock first crosses below threshold
 	weightGrams: number | null;
+	/** Volumetric weight. Shipping charges the higher of kilograms and desi. */
+	desi?: number | null;
 	taxClass: string; // references ShippingClass.slug
+	/** Shelf-price KDV percent. Null uses the category default. */
+	kdvRate?: number | null;
+	brand?: string;
+	/** Product category slug. Commission and the default KDV read this. */
+	categorySlug?: string;
 	shippingClassSlug: string | null;
 	featured: boolean;
 	isDownloadable: boolean;
@@ -126,10 +133,12 @@ export interface ProductVariant {
 	id: string;
 	productId: string;
 	sku: string;
+	/** Optional retail barcode. Also copied onto attributes.Barkod when set. */
+	barcode?: string;
 	prices: PriceMap;
 	stockQuantity: number | null;
 	weightGrams: number | null;
-	/** e.g. `{ size: "M", color: "red" }` */
+	/** e.g. `{ Beden: "M", Renk: "Siyah" }` */
 	attributes: Record<string, string>;
 	imageMediaId?: string;
 	isActive: boolean;
@@ -155,6 +164,12 @@ export interface CartLineItem {
 	subscriptionConfig?: SubscriptionConfig;
 	shippingClassSlug?: string | null;
 	weightGrams?: number | null;
+	/** Volumetric weight used for desi bands. Falls back to kilograms. */
+	desi?: number | null;
+	/** Inclusive KDV percent stamped when the line is added. */
+	taxRate?: number;
+	/** Category used for commission and the KDV default. */
+	categorySlug?: string;
 }
 
 export interface AppliedCoupon {
@@ -444,6 +459,12 @@ export type ShippingMethodConfig =
 			shippingClassRates?: Record<string, Money>;
 			/** Per-vendor subtotal at or above this amount ships free. */
 			freeOver?: Money;
+			/**
+			 * Per-vendor charge by volumetric weight. The first band whose
+			 * maxDesi is at least the shipment desi wins. Without bands the
+			 * flat amount is used.
+			 */
+			bands?: Array<{ maxDesi: number; amount: Money }>;
 	  }
 	| {
 			type: "free_shipping";

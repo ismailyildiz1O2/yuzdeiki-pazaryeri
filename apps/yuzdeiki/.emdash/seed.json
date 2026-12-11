@@ -3,12 +3,12 @@
 	"version": "1",
 	"meta": {
 		"name": "Yüzde İki",
-		"description": "Yüzde İki Yayınları için LGS deneme pazaryeri.",
+		"description": "Yüzde İki, her kategoriden ürünün satıldığı Türkiye pazaryeri.",
 		"author": "Yüzde İki"
 	},
 	"settings": {
-		"title": "Yüzde İki Yayınları",
-		"tagline": "LGS sınav kitapları. Fiyatlar KDV dahildir.",
+		"title": "Yüzde İki",
+		"tagline": "Her kategoriden ürün. Fiyatlar KDV dahildir.",
 		"postsPerPage": 9,
 		"social": {
 			"instagram": "https://instagram.com/",
@@ -245,6 +245,28 @@
 					"type": "string",
 					"widget": "dashcommerce:vendor-select",
 					"help": "Bu ürünün hakedişini alacak satıcı. Pazaryeri açıkken kullanılır."
+				},
+				{
+					"slug": "brand",
+					"label": "Marka",
+					"type": "string"
+				},
+				{
+					"slug": "category_slug",
+					"label": "Kategori",
+					"type": "string",
+					"help": "Kategori kısa adı. KDV ve komisyon buna göre düşer."
+				},
+				{
+					"slug": "kdv_rate",
+					"label": "KDV oranı",
+					"type": "integer",
+					"help": "Boşsa kategori varsayılanı. Fiyat KDV dahildir."
+				},
+				{
+					"slug": "desi",
+					"label": "Desi",
+					"type": "integer"
 				}
 			],
 			"taxonomies": [
@@ -1042,24 +1064,84 @@
 			],
 			"terms": [
 				{
-					"slug": "physical-goods",
-					"label": "Basılı kitaplar",
-					"description": "Kargoyla giden basılı kitaplar."
+					"slug": "kitap-kirtasiye",
+					"label": "Kitap & Kırtasiye",
+					"description": "Kitap ve kırtasiye."
 				},
 				{
-					"slug": "digital-downloads",
-					"label": "Dijital indirmeler",
-					"description": "Satın alınca indirilen dijital dosyalar."
+					"slug": "kitap",
+					"label": "Kitap",
+					"description": "Basılı kitap. KDV %0."
 				},
 				{
-					"slug": "subscriptions",
-					"label": "Abonelikler",
-					"description": "Düzenli aralıklarla yenilenen yayınlar."
+					"slug": "kirtasiye",
+					"label": "Kırtasiye",
+					"description": "Defter, kalem ve ofis."
 				},
 				{
-					"slug": "bundles",
-					"label": "Setler",
-					"description": "Birlikte satılan setler."
+					"slug": "elektronik",
+					"label": "Elektronik",
+					"description": "Elektronik. KDV %20."
+				},
+				{
+					"slug": "telefon",
+					"label": "Telefon",
+					"description": "Telefon ve aksesuar."
+				},
+				{
+					"slug": "bilgisayar",
+					"label": "Bilgisayar",
+					"description": "Bilgisayar ve çevre birimi."
+				},
+				{
+					"slug": "moda",
+					"label": "Moda / Giyim",
+					"description": "Giyim ve ayakkabı. KDV %10."
+				},
+				{
+					"slug": "giyim",
+					"label": "Giyim",
+					"description": "Beden ve renk seçenekli giyim."
+				},
+				{
+					"slug": "ayakkabi",
+					"label": "Ayakkabı",
+					"description": "Ayakkabı."
+				},
+				{
+					"slug": "ev-yasam",
+					"label": "Ev & Yaşam",
+					"description": "Ev ve yaşam."
+				},
+				{
+					"slug": "kozmetik",
+					"label": "Kozmetik",
+					"description": "Kozmetik. KDV %20."
+				},
+				{
+					"slug": "anne-bebek",
+					"label": "Anne & Bebek",
+					"description": "Anne ve bebek. KDV %10."
+				},
+				{
+					"slug": "spor",
+					"label": "Spor",
+					"description": "Spor ürünleri."
+				},
+				{
+					"slug": "oyuncak",
+					"label": "Oyuncak",
+					"description": "Oyuncak."
+				},
+				{
+					"slug": "super-market",
+					"label": "Süpermarket",
+					"description": "Market ürünleri."
+				},
+				{
+					"slug": "temel-gida",
+					"label": "Temel gıda",
+					"description": "Temel gıda. KDV %1."
 				}
 			]
 		},
@@ -1293,24 +1375,28 @@
 	"content": {
 		"products": [
 			{
-				"id": "enamel-mug",
-				"slug": "enamel-mug",
+				"id": "yk-kitap",
+				"slug": "yuzde-iki-roman",
 				"status": "published",
 				"data": {
-					"title": "LGS Matematik Soru Bankası",
+					"title": "Yüzde İki Roman",
 					"type": "simple",
-					"sku": "LGS-MAT-001",
+					"sku": "KIT-001",
+					"brand": "Yüzde İki",
+					"category_slug": "kitap",
+					"kdv_rate": 0,
 					"prices": {
 						"TRY": {
-							"amount": 31980
+							"amount": 28900
 						}
 					},
 					"manage_stock": true,
-					"stock_quantity": 25,
+					"stock_quantity": 40,
 					"stock_status": "instock",
 					"backorders": "no",
 					"low_stock_threshold": 5,
-					"weight_grams": 320,
+					"weight_grams": 420,
+					"desi": 1,
 					"tax_class": "standard",
 					"shipping_class_slug": null,
 					"featured": true,
@@ -1319,34 +1405,36 @@
 				},
 				"taxonomies": {
 					"product_category": [
-						"physical-goods"
+						"kitap"
 					],
 					"product_tag": [
-						"bestseller",
-						"eco-friendly",
-						"gift"
+						"new-arrival"
 					]
 				}
 			},
 			{
-				"id": "graphic-tee",
-				"slug": "graphic-tee",
+				"id": "yk-defter",
+				"slug": "kareli-defter",
 				"status": "published",
 				"data": {
-					"title": "LGS Türkçe Soru Bankası",
-					"type": "variable",
-					"sku": "LGS-TUR-001",
+					"title": "Kareli Defter 80 Yaprak",
+					"type": "simple",
+					"sku": "KRT-001",
+					"brand": "Mavi Çizgi",
+					"category_slug": "kirtasiye",
+					"kdv_rate": 20,
 					"prices": {
 						"TRY": {
-							"amount": 59980
+							"amount": 8900
 						}
 					},
-					"manage_stock": false,
-					"stock_quantity": null,
+					"manage_stock": true,
+					"stock_quantity": 40,
 					"stock_status": "instock",
 					"backorders": "no",
-					"low_stock_threshold": null,
+					"low_stock_threshold": 5,
 					"weight_grams": 180,
+					"desi": 1,
 					"tax_class": "standard",
 					"shipping_class_slug": null,
 					"featured": false,
@@ -1355,163 +1443,314 @@
 				},
 				"taxonomies": {
 					"product_category": [
-						"physical-goods"
+						"kirtasiye"
 					],
 					"product_tag": [
-						"new-arrival",
-						"gift"
+						"new-arrival"
 					]
 				}
 			},
 			{
-				"id": "starter-bundle",
-				"slug": "starter-bundle",
+				"id": "yk-kulaklik",
+				"slug": "kablosuz-kulaklik",
 				"status": "published",
 				"data": {
-					"title": "LGS Deneme Seti",
-					"type": "grouped",
-					"sku": "BUNDLE-001",
-					"prices": {
-						"TRY": {
-							"amount": 89980
-						}
-					},
-					"manage_stock": false,
-					"stock_quantity": null,
-					"stock_status": "instock",
-					"backorders": "no",
-					"low_stock_threshold": null,
-					"weight_grams": null,
-					"tax_class": "standard",
-					"shipping_class_slug": null,
-					"featured": false,
-					"is_downloadable": false,
-					"is_virtual": false,
-					"child_product_ids": [
-						"enamel-mug",
-						"graphic-tee"
-					]
-				},
-				"taxonomies": {
-					"product_category": [
-						"bundles"
-					],
-					"product_tag": [
-						"sale",
-						"gift",
-						"bestseller"
-					]
-				}
-			},
-			{
-				"id": "partner-good",
-				"slug": "partner-good",
-				"status": "published",
-				"data": {
-					"title": "Dış bağlantı örneği",
-					"type": "external",
-					"sku": "EXT-001",
-					"prices": {
-						"TRY": {
-							"amount": 198000
-						}
-					},
-					"manage_stock": false,
-					"stock_quantity": null,
-					"stock_status": "instock",
-					"backorders": "no",
-					"low_stock_threshold": null,
-					"weight_grams": null,
-					"tax_class": "standard",
-					"shipping_class_slug": null,
-					"featured": false,
-					"is_downloadable": false,
-					"is_virtual": false,
-					"product_url": "https://example.com/product",
-					"button_text": "Buy on partner site"
-				},
-				"taxonomies": {
-					"product_category": [
-						"physical-goods"
-					],
-					"product_tag": [
-						"limited-edition"
-					]
-				}
-			},
-			{
-				"id": "monthly-box",
-				"slug": "monthly-box",
-				"status": "published",
-				"data": {
-					"title": "Aylık yayın paketi",
-					"type": "subscription",
-					"sku": "SUB-001",
-					"prices": {
-						"TRY": {
-							"amount": 58000
-						}
-					},
-					"manage_stock": false,
-					"stock_quantity": null,
-					"stock_status": "instock",
-					"backorders": "no",
-					"low_stock_threshold": null,
-					"weight_grams": 600,
-					"tax_class": "standard",
-					"shipping_class_slug": null,
-					"featured": false,
-					"is_downloadable": false,
-					"is_virtual": false,
-					"subscription_config": {
-						"interval": "month",
-						"intervalCount": 1
-					}
-				},
-				"taxonomies": {
-					"product_category": [
-						"subscriptions"
-					],
-					"product_tag": [
-						"bestseller",
-						"new-arrival",
-						"gift"
-					]
-				}
-			},
-			{
-				"id": "design-templates",
-				"slug": "design-templates",
-				"status": "published",
-				"data": {
-					"title": "Dijital konu özeti",
+					"title": "Kablosuz Kulaklık",
 					"type": "simple",
-					"sku": "DIG-001",
+					"sku": "ELK-001",
+					"brand": "SesDalga",
+					"category_slug": "elektronik",
+					"kdv_rate": 20,
 					"prices": {
 						"TRY": {
-							"amount": 18000
+							"amount": 129900
 						}
 					},
-					"manage_stock": false,
-					"stock_quantity": null,
+					"manage_stock": true,
+					"stock_quantity": 40,
 					"stock_status": "instock",
 					"backorders": "no",
-					"low_stock_threshold": null,
-					"weight_grams": null,
+					"low_stock_threshold": 5,
+					"weight_grams": 220,
+					"desi": 1,
 					"tax_class": "standard",
 					"shipping_class_slug": null,
 					"featured": false,
-					"is_downloadable": true,
-					"is_virtual": true,
-					"downloadable_files": []
+					"is_downloadable": false,
+					"is_virtual": false
 				},
 				"taxonomies": {
 					"product_category": [
-						"digital-downloads"
+						"elektronik"
 					],
 					"product_tag": [
-						"new-arrival",
-						"sale"
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-sarj",
+				"slug": "hizli-sarj-aleti",
+				"status": "published",
+				"data": {
+					"title": "20W Hızlı Şarj Aleti",
+					"type": "simple",
+					"sku": "ELK-002",
+					"brand": "Akım",
+					"category_slug": "telefon",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 49900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 150,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"telefon"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-tisort",
+				"slug": "pamuklu-tisort",
+				"status": "published",
+				"data": {
+					"title": "Pamuklu Tişört",
+					"type": "simple",
+					"sku": "GYM-001",
+					"brand": "Atölye",
+					"category_slug": "giyim",
+					"kdv_rate": 10,
+					"prices": {
+						"TRY": {
+							"amount": 39900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 250,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"giyim"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-krem",
+				"slug": "nemlendirici-krem",
+				"status": "published",
+				"data": {
+					"title": "Nemlendirici Krem 50 ml",
+					"type": "simple",
+					"sku": "KOZ-001",
+					"brand": "İnci",
+					"category_slug": "kozmetik",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 34900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 120,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"kozmetik"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-bebek",
+				"slug": "bebek-battaniye",
+				"status": "published",
+				"data": {
+					"title": "Bebek Battaniyesi",
+					"type": "simple",
+					"sku": "BB-001",
+					"brand": "Yuva",
+					"category_slug": "anne-bebek",
+					"kdv_rate": 10,
+					"prices": {
+						"TRY": {
+							"amount": 45900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 600,
+					"desi": 2,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"anne-bebek"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-top",
+				"slug": "futbol-topu",
+				"status": "published",
+				"data": {
+					"title": "5 Numara Futbol Topu",
+					"type": "simple",
+					"sku": "SPR-001",
+					"brand": "Saha",
+					"category_slug": "spor",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 59900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 450,
+					"desi": 3,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"spor"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-oyuncak",
+				"slug": "ahsap-bloklar",
+				"status": "published",
+				"data": {
+					"title": "Ahşap Blok Seti",
+					"type": "simple",
+					"sku": "OYN-001",
+					"brand": "Odun",
+					"category_slug": "oyuncak",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 27900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 800,
+					"desi": 2,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"oyuncak"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-zeytin",
+				"slug": "sizma-zeytinyagi",
+				"status": "published",
+				"data": {
+					"title": "Sızma Zeytinyağı 1 L",
+					"type": "simple",
+					"sku": "GDA-001",
+					"brand": "Zeytinlik",
+					"category_slug": "temel-gida",
+					"kdv_rate": 1,
+					"prices": {
+						"TRY": {
+							"amount": 32900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 1100,
+					"desi": 2,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"temel-gida"
+					],
+					"product_tag": [
+						"new-arrival"
 					]
 				}
 			}
@@ -1522,9 +1761,9 @@
 				"slug": "slide-new-arrivals",
 				"status": "published",
 				"data": {
-					"eyebrow": "Yeni gelenler",
-					"headline": "Her dersten\nLGS kitabı",
-					"subtitle": "Basılı soru bankaları ve dijital özetler, tek vitrinde. Fiyatlar KDV dahildir.",
+					"eyebrow": "Yüzde İki",
+					"headline": "Her kategoriden\ntek pazaryeri",
+					"subtitle": "Kitaptan elektroniğe, giyimden markete. Fiyatlar KDV dahildir.",
 					"cta_label": "Alışverişe başla",
 					"cta_href": "/shop",
 					"bg_type": "gradient",
@@ -1538,11 +1777,11 @@
 				"slug": "slide-digital-goods",
 				"status": "published",
 				"data": {
-					"eyebrow": "Dijital yayınlar",
-					"headline": "Anında\nerişim",
-					"subtitle": "Satın alınca dijital konu özetine hemen erişin.",
-					"cta_label": "Dijital kitaplara bak",
-					"cta_href": "/category/digital-downloads",
+					"eyebrow": "Elektronik",
+					"headline": "Yeni\nürünler",
+					"subtitle": "Kulaklık, şarj aleti ve daha fazlası. KDV dahil.",
+					"cta_label": "Elektroniğe bak",
+					"cta_href": "/category/elektronik",
 					"bg_type": "gradient",
 					"bg_css": "radial-gradient(ellipse at 30% 60%, #00102a 0%, #0b0b0b 70%)",
 					"accent_css": "linear-gradient(90deg, #5b9bd5, #1a4a8a)",
@@ -1554,11 +1793,11 @@
 				"slug": "slide-subscriptions",
 				"status": "published",
 				"data": {
-					"eyebrow": "Abonelikler",
-					"headline": "Her ay\nseçilmiş yayın",
-					"subtitle": "Her ay kapınıza gelen seçilmiş yayın paketi.",
-					"cta_label": "Paketlere bak",
-					"cta_href": "/category/subscriptions",
+					"eyebrow": "Moda",
+					"headline": "Beden ve renk\nseçenekleriyle",
+					"subtitle": "Giyimde KDV %10. Kargo desiye göre, satıcı başına.",
+					"cta_label": "Giyime bak",
+					"cta_href": "/category/giyim",
 					"bg_type": "gradient",
 					"bg_css": "radial-gradient(ellipse at 60% 40%, #001a0a 0%, #0b0b0b 70%)",
 					"accent_css": "linear-gradient(90deg, #4caf78, #1a5c35)",

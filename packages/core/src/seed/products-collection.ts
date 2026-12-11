@@ -263,6 +263,30 @@ export function defineProductsCollection(
 			default: "Satın al",
 		},
 		{
+			slug: "brand",
+			label: "Marka",
+			type: "string",
+			help: "Ürünün markası. Vitrinde ve aramada görünür.",
+		},
+		{
+			slug: "category_slug",
+			label: "Kategori",
+			type: "string",
+			help: "Kategori kısa adı (ör. kitap, elektronik). KDV ve komisyon bu kategoriye göre düşer.",
+		},
+		{
+			slug: "kdv_rate",
+			label: "KDV oranı",
+			type: "integer",
+			help: "Boşsa kategori varsayılanı kullanılır. Basılı kitap 0, genel oran 20. Fiyat KDV dahildir.",
+		},
+		{
+			slug: "desi",
+			label: "Desi",
+			type: "integer",
+			help: "Hacimsel ağırlık. Kargo, desi ile kilogramdan büyük olanı kullanır.",
+		},
+		{
 			slug: "vendor_id",
 			label: "Satıcı",
 			type: "string",

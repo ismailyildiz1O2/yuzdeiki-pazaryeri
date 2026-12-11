@@ -48,6 +48,7 @@ import type {
 import { resolvePrice } from "../products/pricing";
 import { normalizeProductFields } from "../products/normalize";
 import { getVariant } from "../products/variants";
+import { resolveKdvPercent } from "../turkey/rates";
 import { isVariantOfProduct } from "../products/variant-guard";
 
 // Cart routes must return HTTP 4xx on failure — returning a plain
@@ -293,6 +294,9 @@ export const cartRoutes = {
 				);
 			} else {
 				const lineId = randomId();
+				const savedKdv = await ctx.kv.get<Record<string, number>>("settings:categoryKdvRates");
+				const taxRate = resolveKdvPercent(fields.kdvRate, fields.categorySlug, savedKdv);
+				const weightGrams = variant?.weightGrams ?? fields.weightGrams;
 				const newItem: CartLineItem = {
 					lineId,
 					productId,
@@ -303,7 +307,12 @@ export const cartRoutes = {
 						currency: priced.unit.currency,
 						amount: priced.unit.amount * qty,
 					},
-					title: fields.title,
+					title: variant
+						? `${fields.title} (${Object.entries(variant.attributes)
+								.filter(([key, value]) => key !== "Barkod" && value)
+								.map(([, value]) => value)
+								.join(" / ")})`
+						: fields.title,
 					isDigital: fields.isVirtual || fields.isDownloadable,
 					...(fields.vendorId ? { vendorId: fields.vendorId } : {}),
 					...(fields.subscriptionConfig
@@ -312,7 +321,10 @@ export const cartRoutes = {
 					...(fields.shippingClassSlug !== null
 						? { shippingClassSlug: fields.shippingClassSlug }
 						: {}),
-					...(fields.weightGrams !== null ? { weightGrams: fields.weightGrams } : {}),
+					...(weightGrams !== null ? { weightGrams } : {}),
+					...(fields.desi !== null && fields.desi !== undefined ? { desi: fields.desi } : {}),
+					taxRate,
+					...(fields.categorySlug ? { categorySlug: fields.categorySlug } : {}),
 				};
 				items = [...cart.items, newItem];
 			}

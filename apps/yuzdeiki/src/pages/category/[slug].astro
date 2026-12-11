@@ -1,6 +1,7 @@
 ---
-import { getEntriesByTerm, getTaxonomyTerms, getTerm } from "emdash";
+import { getEmDashCollection, getEntriesByTerm, getTaxonomyTerms, getTerm } from "emdash";
 import Shop from "../../layouts/Shop.astro";
+import { childrenOf, KATEGORILER, kategoriLabel } from "../../data/kategoriler";
 import { formatPrice, type PriceMap } from "../../lib/price";
 import { shopperCurrency } from "@dashcommerce/core/astro";
 
@@ -20,14 +21,29 @@ const categoryBg: Record<string, string> = {
   bundles:             "radial-gradient(ellipse at 40% 50%, #1a001f 0%, #0b0b0b 70%)",
 };
 
+const known = KATEGORILER.find((item) => item.slug === slug);
 const term = await getTerm("product_category", slug);
-if (!term) return Astro.redirect("/shop", 302);
+if (!term && !known) return Astro.redirect("/shop", 302);
+const termLabel = term?.label ?? known?.label ?? slug;
+const termDescription = term?.description ?? `${termLabel} ürünleri. Fiyatlar KDV dahildir.`;
 
 const bg =
   categoryBg[slug] ??
   "radial-gradient(ellipse at 50% 50%, #1a1a1a 0%, #0b0b0b 70%)";
 
-const products = await getEntriesByTerm("products", "product_category", slug);
+const query = (Astro.url.searchParams.get("q") ?? "").trim().toLocaleLowerCase("tr");
+const childSlugs = new Set([slug, ...childrenOf(slug).map((item) => item.slug)]);
+const byTerm = term ? await getEntriesByTerm("products", "product_category", slug) : [];
+const { entries: allProducts } = await getEmDashCollection("products");
+const byField = allProducts.filter((product) => childSlugs.has(String(product.data.category_slug ?? "")));
+const seen = new Set<string>();
+const products = [...byTerm, ...byField].filter((product) => {
+  if (seen.has(product.id)) return false;
+  seen.add(product.id);
+  if (!query) return true;
+  const hay = `${product.data.title ?? ""} ${product.data.brand ?? ""}`.toLocaleLowerCase("tr");
+  return hay.includes(query);
+});
 
 const currency = await shopperCurrency(Astro.cookies);
 const fmt = (priceMap?: PriceMap) => formatPrice(priceMap, currency);
@@ -51,21 +67,25 @@ const otherCategories = allTerms
 ---
 
 <Shop
-  title={term.label}
-  description={term.description ?? `Shop our ${term.label} collection.`}
+  title={termLabel}
+  description={termDescription}
 >
   <!-- Category hero -->
   <div class="cat-hero" style={`background: ${bg};`}>
     <div class="container cat-hero-inner">
       <nav class="cat-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
+        <a href="/">Ana sayfa</a>
         <span>›</span>
-        <a href="/shop">Shop</a>
+        <a href="/shop">Mağaza</a>
         <span>›</span>
-        <span aria-current="page">{term.label}</span>
+        <span aria-current="page">{termLabel}</span>
       </nav>
-      <h1 class="cat-title">{term.label}</h1>
-      {term.description && <p class="cat-desc">{term.description}</p>}
+      <h1 class="cat-title">{termLabel}</h1>
+      <p class="cat-desc">{termDescription}</p>
+      <form action={`/category/${slug}`} method="get">
+        <input name="q" value={query} placeholder="Bu kategoride ara" aria-label="Ara" />
+        <button type="submit">Ara</button>
+      </form>
       <div class="cat-meta">
         <span class="cat-count">
           {products.length} ürün
@@ -77,9 +97,12 @@ const otherCategories = allTerms
   <!-- Other categories nav -->
   <div class="cat-nav-strip">
     <div class="container cat-nav-inner">
-      <span class="cat-nav-label">Browse</span>
-      {otherCategories.map((c) => (
+      <span class="cat-nav-label">Kategoriler</span>
+      {childrenOf(slug).map((c) => (
         <a href={`/category/${c.slug}`} class="cat-nav-link">{c.label}</a>
+      ))}
+      {childrenOf(slug).length === 0 && otherCategories.slice(0, 8).map((c) => (
+        <a href={`/category/${c.slug}`} class="cat-nav-link">{kategoriLabel(c.slug) === c.slug ? c.label : kategoriLabel(c.slug)}</a>
       ))}
       <a href="/shop" class="cat-nav-link cat-nav-all">Tüm ürünler</a>
     </div>
@@ -92,7 +115,7 @@ const otherCategories = allTerms
         <div class="cat-empty-icon" aria-hidden="true">◈</div>
         <h2>Henüz ürün yok</h2>
         <p>
-          This category is empty for now.
+          Bu kategoride henüz ürün yok.
           <a href="/shop">Tüm ürünlere bak →</a>
         </p>
       </div>

@@ -93,6 +93,11 @@ async function ensureDefaultShippingZone(ctx: PluginContext): Promise<void> {
 				type: "flat_rate",
 				amount: { currency: "TRY", amount: carrier.amount },
 				freeOver: { currency: "TRY", amount: 150_000 },
+				bands: [
+					{ maxDesi: 3, amount: { currency: "TRY", amount: carrier.amount } },
+					{ maxDesi: 10, amount: { currency: "TRY", amount: carrier.amount + 4000 } },
+					{ maxDesi: 30, amount: { currency: "TRY", amount: carrier.amount + 10000 } },
+				],
 			},
 			order: carrier.order,
 			createdAt: now,
@@ -128,7 +133,7 @@ export async function onInstall(
 
 	// Tax.
 	await setIfMissing(ctx, "settings:taxMode", "flat");
-	await setIfMissing(ctx, "settings:flatTaxRatePercent", 0);
+	await setIfMissing(ctx, "settings:flatTaxRatePercent", 20);
 	await setIfMissing(ctx, "settings:taxAppliesToShipping", false);
 
 	// Inventory + review policy.

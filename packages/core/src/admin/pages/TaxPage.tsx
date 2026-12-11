@@ -37,6 +37,27 @@ interface TaxSettings {
 	taxMode: TaxMode;
 	flatTaxRatePercent: number;
 	taxAppliesToShipping: boolean;
+	categoryKdvRates: Record<string, number> | null;
+	categoryCommissionRates: Record<string, number> | null;
+}
+
+function mapToText(map: Record<string, number> | null): string {
+	if (!map) return "";
+	return Object.entries(map)
+		.map(([slug, rate]) => `${slug} ${rate}`)
+		.join("\n");
+}
+
+function textToMap(text: string): Record<string, number> {
+	const out: Record<string, number> = {};
+	for (const line of text.split("\n")) {
+		const trimmed = line.trim();
+		if (!trimmed || trimmed.startsWith("#")) continue;
+		const [slug, rate] = trimmed.split(/\s+/);
+		if (!slug || rate === undefined) continue;
+		out[slug] = Number(rate);
+	}
+	return out;
 }
 
 export function TaxPage() {
@@ -49,6 +70,9 @@ export function TaxPage() {
 		| { loading: false; ok: false; error: string }
 	>({ loading: true });
 	const [savingSetting, setSavingSetting] = useState<string | null>(null);
+	const [kdvText, setKdvText] = useState("");
+	const [feeText, setFeeText] = useState("");
+	const [mapsReady, setMapsReady] = useState(false);
 	const [editing, setEditing] = useState<TaxRate | null>(null);
 	const [creating, setCreating] = useState(false);
 
@@ -60,7 +84,15 @@ export function TaxPage() {
 		setSettings({
 			taxMode: (s.taxMode as TaxMode) ?? "flat",
 			flatTaxRatePercent:
-				typeof s.flatTaxRatePercent === "number" ? (s.flatTaxRatePercent as number) : 0,
+				typeof s.flatTaxRatePercent === "number" ? (s.flatTaxRatePercent as number) : 20,
+			categoryKdvRates:
+				s.categoryKdvRates && typeof s.categoryKdvRates === "object"
+					? (s.categoryKdvRates as Record<string, number>)
+					: null,
+			categoryCommissionRates:
+				s.categoryCommissionRates && typeof s.categoryCommissionRates === "object"
+					? (s.categoryCommissionRates as Record<string, number>)
+					: null,
 			taxAppliesToShipping: s.taxAppliesToShipping === true,
 		});
 		setRates(rs.items ?? []);
@@ -69,6 +101,13 @@ export function TaxPage() {
 	useEffect(() => {
 		reload();
 	}, [reload]);
+
+	useEffect(() => {
+		if (!settings || mapsReady) return;
+		setKdvText(mapToText(settings.categoryKdvRates));
+		setFeeText(mapToText(settings.categoryCommissionRates));
+		setMapsReady(true);
+	}, [settings, mapsReady]);
 
 	const checkStripeStatus = useCallback(async () => {
 		setStripeStatus({ loading: true });
@@ -154,7 +193,7 @@ export function TaxPage() {
 				{settings.taxMode === "flat" && (
 					<FormField
 						label="Flat rate"
-						description="Applied as a percentage to every taxable line item."
+						description="Üründe ve kategorisinde oran yoksa kullanılır. Genel oran %20’dir. Fiyatlar KDV dahildir."
 					>
 						<NumberInput
 							value={settings.flatTaxRatePercent}
@@ -177,6 +216,44 @@ export function TaxPage() {
 						/>
 					</FormField>
 				)}
+			</Card>
+			<Card title="Kategori KDV ve komisyon">
+				<p style={{ color: T.textMuted, marginTop: 0 }}>
+					Her satır: kısa ad ve yüzde. Örnek kitap 0, elektronik 20, giyim 10. Boş bırakılan kategori kodun varsayılanını kullanır. Komisyon, satıcı oranından ve mağaza varsayılanından önce gelir. Fiyatlar KDV dahildir.
+				</p>
+				<FormField label="Kategori KDV">
+					<textarea
+						value={kdvText}
+						onChange={(e) => setKdvText(e.currentTarget.value)}
+						rows={6}
+						style={{ width: "100%", fontFamily: "ui-monospace, monospace" }}
+					/>
+				</FormField>
+				<FormField label="Kategori komisyonu">
+					<textarea
+						value={feeText}
+						onChange={(e) => setFeeText(e.currentTarget.value)}
+						rows={6}
+						style={{ width: "100%", fontFamily: "ui-monospace, monospace" }}
+					/>
+				</FormField>
+				<Button
+					onClick={() => {
+						void (async () => {
+							try {
+								await api.post("admin/settings", {
+									categoryKdvRates: textToMap(kdvText),
+									categoryCommissionRates: textToMap(feeText),
+								});
+								toast.success("Kategori oranları kaydedildi");
+							} catch (err) {
+								toast.error("Kaydedilemedi", err instanceof Error ? err.message : undefined);
+							}
+						})();
+					}}
+				>
+					Oranları kaydet
+				</Button>
 			</Card>
 
 			{settings.taxMode === "flat" && (
