@@ -16,6 +16,8 @@ import {
 	createIyzicoSubmerchant,
 	iyzicoCredentialsFromEnv,
 } from "../payment-provider/iyzico";
+import { paytrCredentialsFromEnv, requestPaytrTransfer } from "../payment-provider/paytr";
+import type { Order } from "../types";
 import { loadPaymentProviderCredentials } from "../payment-provider/credentials";
 
 const COOKIE = "dc_vendor";
@@ -332,6 +334,15 @@ export const vendorPortalRoutes = {
 					updatedAt: new Date().toISOString(),
 				};
 			}
+			if (current.iban) {
+				paymentAccounts.paytr = {
+					accountReference: current.iban.replace(/\s/g, ""),
+					status: "active",
+					currency: "TRY",
+					country: "TR",
+					updatedAt: new Date().toISOString(),
+				};
+			}
 			if (testPayment) {
 				paymentAccounts.mock = {
 					accountReference: `LOCAL_${vendorId.slice(0, 12)}`,
@@ -356,8 +367,38 @@ export const vendorPortalRoutes = {
 		handler: async (routeCtx: RouteContext, ctx: PluginContext) => {
 			if (!isAdmin(routeCtx)) return json({ error: "Yalnızca yönetici" }, 403);
 			const body = (routeCtx.input ?? {}) as { id?: string };
+			const pending = (await (ctx.storage as unknown as { vendor_ledger: { get: (id: string) => Promise<unknown> } }).vendor_ledger.get(
+				String(body.id ?? ""),
+			)) as { providerId?: string; kind?: string; orderId?: string; amount?: { amount?: number }; vendorId?: string } | null;
+			if (pending?.providerId === "paytr" && pending.kind === "hakedis") {
+				const creds = paytrCredentialsFromEnv(await loadPaymentProviderCredentials(ctx.kv, "paytr"));
+				const order = (await (ctx.storage as unknown as { orders: { get: (id: string) => Promise<Order | null> } }).orders.get(
+					String(pending.orderId ?? ""),
+				)) as Order | null;
+				const vendor = pending.vendorId ? ((await vendors(ctx).get(pending.vendorId)) as Vendor | null) : null;
+				if (!creds || !order || !vendor?.iban) {
+					return json({ error: "PayTR transferi için anahtar, sipariş ve IBAN gerekli" }, 409);
+				}
+				const transfer = await requestPaytrTransfer(ctx, creds, {
+					merchantOid: order.paymentReference || order.id,
+					transId: String(body.id ?? ""),
+					submerchantAmountMinor: pending.amount?.amount ?? 0,
+					totalAmountMinor: order.total.amount,
+					transferName: vendor.companyTitle || vendor.name,
+					transferIban: vendor.iban,
+				});
+				if (!transfer.ok) return json({ error: transfer.error }, 502);
+			}
 			const entry = await approveLedgerEntry(ctx, String(body.id ?? ""));
 			if (!entry) return json({ error: "Kayıt yok" }, 404);
+			if (entry.providerId === "paytr") {
+				const withTransfer = { ...entry, paymentTransactionId: String(body.id ?? entry.id) };
+				await (
+					ctx.storage as unknown as {
+						vendor_ledger: { put: (id: string, row: unknown) => Promise<void> };
+					}
+				).vendor_ledger.put(entry.id, withTransfer);
+			}
 			if (entry.paymentTransactionId && entry.providerId === "iyzico") {
 				const creds = iyzicoCredentialsFromEnv(
 					await loadPaymentProviderCredentials(ctx.kv, "iyzico"),

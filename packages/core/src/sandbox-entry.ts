@@ -48,6 +48,7 @@ import {
 	getPaymentProvider,
 	registerPaymentProvider,
 	iyzicoPaymentProvider,
+	paytrPaymentProvider,
 } from "./payment-provider";
 import { adminApiRoutes } from "./routes/admin-api";
 import { cartRoutes } from "./routes/cart";
@@ -58,6 +59,7 @@ import { downloadsRoutes } from "./routes/downloads";
 import { ordersPublicRoutes } from "./routes/orders-public";
 import { reviewsPublicRoutes } from "./routes/reviews-public";
 import { subscriptionsPublicRoutes } from "./routes/subscriptions-public";
+import { paytrCallbackRoutes } from "./routes/paytr-callback";
 import { webhookRoutes } from "./routes/webhook";
 import { vendorPortalRoutes } from "./routes/vendor-portal";
 import { DASHCOMMERCE_STORAGE } from "./storage-collections";
@@ -71,7 +73,7 @@ const DEFAULT_CAPABILITIES: PluginCapability[] = [
 	"network:request",
 	"email:send",
 ];
-const DEFAULT_ALLOWED_HOSTS = ["api.stripe.com", "files.stripe.com"];
+const DEFAULT_ALLOWED_HOSTS = ["api.stripe.com", "files.stripe.com", "www.paytr.com"];
 
 /** Declared request policy (EmDash 1.1+). Omitted on routes that use legacy JSON parse. */
 type CommerceRouteRequestDecl = {
@@ -113,6 +115,7 @@ export const ROUTES = {
 	...reviewsPublicRoutes,
 	...subscriptionsPublicRoutes,
 	...webhookRoutes,
+	...paytrCallbackRoutes,
 	...adminApiRoutes,
 	...vendorPortalRoutes,
 } as unknown as Record<string, CommerceRouteEntry>;
@@ -298,6 +301,7 @@ export function createPlugin(options: CreatePluginOptions = {}) {
 	// Validate EmDash version compatibility before initializing the plugin
 	// The version is detected at build time in the descriptor and passed here
 	validateEmDashCompatibility(options.emdashVersion);
+	if (!getPaymentProvider("paytr")) registerPaymentProvider(paytrPaymentProvider);
 	if (!getPaymentProvider("iyzico")) registerPaymentProvider(iyzicoPaymentProvider);
 	if (typeof process !== "undefined" && process.env.DASHCOMMERCE_TEST_PAYMENT === "1") {
 		registerManualTestProvider();

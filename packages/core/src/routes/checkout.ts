@@ -842,11 +842,17 @@ export const checkoutRoutes = {
 				}
 			}
 
+			const forwarded = routeCtx.request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+			const userIp =
+				routeCtx.request.headers.get("cf-connecting-ip") ||
+				forwarded ||
+				"";
 			const metadata: Record<string, string> = {
 				orderDraftId,
 				sessionId,
 				siteUrl: ctx.site.url,
 				checkoutMode: "hosted",
+				...(userIp ? { userIp } : {}),
 				...(recalculated.buyer?.identityNumber
 					? { identityNumber: recalculated.buyer.identityNumber }
 					: {}),

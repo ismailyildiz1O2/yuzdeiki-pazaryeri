@@ -2,7 +2,7 @@
 
 Bu depo, EmDash + DashCommerce ile çalışan çok satıcılı bir vitrindir. Çalışan site `apps/yuzdeiki` içindedir. Veri Cloudflare **D1**’de, dosyalar **R2**’dedir. Ayrıca EmDash yönetici oturumu için bir **KV** alanı gerekir; bu harici bir veritabanı değildir, Workers’ın kendi oturum deposudur.
 
-Vitrin, ödeme ve satıcı paneli Türkçedir. Para birimi TRY’dir. Bu genel bir pazaryeridir: kitap, elektronik, giyim, market ve diğer kategoriler. KDV ürüne ve kategoriye göredir (basılı kitap %0, temel gıda %1, giyim %10, genel %20) ve KDV sayfasından değiştirilir. Fiyatlara KDV dahildir. Kargo desi bandına ve satıcı başına hesaplanır. Komisyon önce kategori oranıdır. Canlı tahsilat için ödeme sağlayıcısı **iyzico Pazaryeri**’dir. Kart çekmeyen deneme sağlayıcısı yalnızca `DASHCOMMERCE_TEST_PAYMENT=1` iken kayıt olur; üretim Wrangler dosyasında bu değişken yoktur. Ayrıntı `DEGERLENDIRME.md` içindedir.
+Vitrin, ödeme ve satıcı paneli Türkçedir. Para birimi TRY’dir. Bu genel bir pazaryeridir: kitap, elektronik, giyim, market ve diğer kategoriler. KDV ürüne ve kategoriye göredir (basılı kitap %0, temel gıda %1, giyim %10, genel %20) ve KDV sayfasından değiştirilir. Fiyatlara KDV dahildir. Kargo desi bandına ve satıcı başına hesaplanır. Komisyon önce kategori oranıdır. Varsayılan ödeme sağlayıcısı **PayTR Pazaryeri**’dir. iyzico kayıtlıdır ve Ayarlar’dan seçilebilir. Kart çekmeyen deneme sağlayıcısı yalnızca `DASHCOMMERCE_TEST_PAYMENT=1` iken yüklenir; üretim Wrangler dosyasında bu değişken yoktur. Ayrıntı `DEGERLENDIRME.md` içindedir.
 
 Komutların hepsi depo kökünden değil, aksi belirtilmedikçe `apps/yuzdeiki` içinden çalışır. Paket kurulumu depo kökünden yapılır; EmDash yaması kök `package.json` içindeki `patchedDependencies` ile uygulanır.
 
@@ -59,7 +59,24 @@ openssl rand -hex 32 | bunx wrangler secret put EMDASH_PREVIEW_SECRET
 
 `EMDASH_PREVIEW_SECRET` boş bırakılırsa EmDash ilk ihtiyaçta veritabanında bir tane üretir. Yine de deploy öncesi vermek daha öngörülebilirdir.
 
-iyzico pazaryeri (sandbox için `https://sandbox-api.iyzipay.com`):
+PayTR varsayılandır. Anahtarlar Mağaza Paneli → Destek & Kurulum → Entegrasyon Bilgileri’ndedir. `PAYTR_TEST_MODE=1` iFrame isteğine `test_mode=1` yazar.
+
+```sh
+bunx wrangler secret put PAYTR_MERCHANT_ID
+bunx wrangler secret put PAYTR_MERCHANT_KEY
+bunx wrangler secret put PAYTR_MERCHANT_SALT
+printf '%s' '1' | bunx wrangler secret put PAYTR_TEST_MODE
+```
+
+PayTR panelinde Bildirim URL şu olmalıdır (canlı alan adınızla):
+
+`https://<sizin-alan-adiniz>/_emdash/api/plugins/dashcommerce/checkout/paytr-callback`
+
+Bu adres `merchant_oid`, `status`, `total_amount` ve `hash` alanlarını form olarak alır, hash’i doğrular ve düz metin `OK` döner. Aynı `merchant_oid` tekrar gelirse yeniden sipariş açılmaz, yine `OK` döner. Başarılı dönüş `merchant_ok_url` teşekkür sayfasıdır; sipariş bildirimin `OK` almasıyla oluşur.
+
+Hakediş, teslimat onayından sonra `POST https://www.paytr.com/odeme/platform/transfer` ile gider. İade `POST https://www.paytr.com/odeme/iade` adresinedir. Aynı üç değeri DashCommerce Ayarlar’ındaki PayTR mağaza no, merchant_key ve merchant_salt alanlarına da yazabilirsiniz; ortam değişkeni doluysa o kazanır.
+
+iyzico isteğe bağlıdır. Sağlayıcıyı Ayarlar’dan `iyzico` yapın ve şunları verin:
 
 ```sh
 bunx wrangler secret put IYZICO_API_KEY
@@ -67,7 +84,7 @@ bunx wrangler secret put IYZICO_SECRET_KEY
 printf '%s' 'https://sandbox-api.iyzipay.com' | bunx wrangler secret put IYZICO_BASE_URL
 ```
 
-Canlıda taban adres `https://api.iyzipay.com` olur. Aynı üç değeri DashCommerce ayarlarındaki iyzico API anahtarı ve gizli anahtarına da yazabilirsiniz; ortam değişkeni doluysa o kazanır. `DASHCOMMERCE_TEST_PAYMENT` üretimde tanımlanmaz.
+Canlı iyzico tabanı `https://api.iyzipay.com` olur. `DASHCOMMERCE_TEST_PAYMENT` üretimde tanımlanmaz.
 
 Yerel `wrangler dev` için aynı değerleri `apps/yuzdeiki/.dev.vars` dosyasına yazın. Örnek iskelet `.dev.vars.example` dosyasındadır. `.dev.vars` depoya girmez.
 
@@ -124,20 +141,20 @@ bunx emdash migrate --from-config --d1 yuzdeiki --wrangler-config dist/server/wr
 
 ## 6. Para birimi, KDV ve kargo
 
-İlk kurulumda mağaza ülkesi TR, para birimi TRY, KDV %0 ve KDV dahil olur. KDV oranını **Eklentiler → Ayarlar** içinden değiştirin. Oran 0 iken bile sipariş özetinde `KDV 0%` satırı görünür. Basılı kitap istisnası KDV Kanunu md. 13/n’dir; e-kitap bu istisnanın dışındadır ve genel oran %20’dir.
+İlk kurulumda mağaza ülkesi TR, para birimi TRY, ödeme sağlayıcısı PayTR ve fiyatlar KDV dahil olur. KDV ürünün oranıdır; yoksa kategori (kitap %0, temel gıda %1, giyim %10, diğer %20). Eşlemeyi **KDV** sayfasından değiştirin. Sipariş özeti KDV’yi orana göre ayırır.
 
-Kargo yalnızca Türkiye bölgesidir. Ücretler TRY’dir: Yurtiçi ₺49,90, Aras ₺54,90, MNG ₺52,90, PTT ₺39,90, Sürat ₺45,90. Bir satıcının kendi ara toplamı ₺1.500,00 ve üzerine çıkarsa o satıcının gönderisi ücretsizdir. Birden fazla satıcının fiziksel ürünü sepetteyse ücret satıcı başı eklenir.
+Kargo yalnızca Türkiye bölgesidir. Taban ücretler: Yurtiçi ₺49,90, Aras ₺54,90, MNG ₺52,90, PTT ₺39,90, Sürat ₺45,90. Desi 3’ü aşınca bant yükselir. Bir satıcının kendi ara toplamı ₺1.500,00 ve üzerine çıkarsa o satıcının gönderisi ücretsizdir. Birden fazla satıcıda ücret satıcı başı eklenir.
 
 Yönetim arayüzünün EmDash kabuğu `emdash-locale=tr` çereziyle Türkçedir. Vitrin bu çerezi yazar.
 
 ## 7. Satıcı, ürün, sipariş
 
 1. Satıcı `/satici/basvuru` formunu doldurur (bireysel, şahıs şirketi veya limited/anonim, IBAN, TCKN).
-2. Yönetici `POST /_emdash/api/plugins/dashcommerce/admin/vendors/approve` ile başvuruyu onaylar. iyzico anahtarları varsa alt üye işyeri açılır ve `subMerchantKey` satıcıya yazılır.
-3. Satıcı `/satici/giris` ile girer, panelden kitap ekler. EmDash eklenti içerik API’si kaydı taslak açar; yönetici **İçerik → Products** ekranından yayımlar.
-4. Müşteri `/odeme` sayfasında il, ilçe, mahalle, açık adres, isteğe bağlı posta kodu ve +90 telefon girer. TCKN boşsa iyzico’ya `11111111111` gider. Bireysel veya kurumsal fatura seçilir. Mesafeli satış ve ön bilgilendirme kutuları zorunludur.
-5. Ödeme, seçili sağlayıcıya gider. Deneme modunda dönüş sayfası siparişi onaylar.
-6. `vendor_ledger` içine hakediş (`pending`) ve komisyon satırları yazılır. Teslimattan sonra `POST /_emdash/api/plugins/dashcommerce/admin/ledger/approve` hakedişi onaylar; iyzico `paymentTransactionId` varsa `/payment/iyzipos/item/approve` çağrılır.
+2. Yönetici `POST /_emdash/api/plugins/dashcommerce/admin/vendors/approve` ile başvuruyu onaylar. IBAN varsa PayTR hakediş hesabı açılır. iyzico anahtarları ve sağlayıcı iyzico ise alt üye işyeri de açılır.
+3. Satıcı `/satici/giris` ile girer, panelden ürün ekler (kategori, marka, isteğe bağlı beden/renk). Kayıt taslak açılır; yönetici **İçerik → Ürünler** ekranından yayımlar.
+4. Müşteri `/odeme` sayfasında il, ilçe, mahalle, açık adres, isteğe bağlı posta kodu ve +90 telefon girer. Bireysel veya kurumsal fatura seçilir. Mesafeli satış ve ön bilgilendirme kutuları zorunludur.
+5. PayTR iFrame’i açılır. Bildirim URL siparişi yazar. Deneme sağlayıcısı seçiliyse dönüş sayfası siparişi onaylar.
+6. `vendor_ledger` içine hakediş (`pending`) ve komisyon satırları yazılır. Teslimattan sonra `POST /_emdash/api/plugins/dashcommerce/admin/ledger/approve` hakedişi onaylar ve PayTR’da `platform/transfer` çağırır. Sağlayıcı iyzico ise ve `paymentTransactionId` varsa kalem onayı gider.
 
 Yerel denemede `DASHCOMMERCE_TEST_PAYMENT=1` iken onay, bölünmüş ödemenin mock hesabını da açar. Bu, sandbox anahtarı olmadan hakediş satırını görmek içindir.
 
@@ -162,7 +179,7 @@ Yerel D1, Miniflare’in `.wrangler` durumundadır. `wrangler d1 execute yuzdeik
 
 ## 9. Sonraki turda değiştirilecekler
 
-- `SITE_URL` gerçek alan adı ve iyzico canlı anahtarları
-- Satıcı kitabının eklenti API’sinden doğrudan yayımlanması (bugün taslak kalır, yönetici yayımlar)
-- DashCommerce yönetim sayfalarının gövde metinlerinin tamamı (menü ve EmDash kabuğu Türkçe; bazı form etiketleri hâlâ İngilizce)
+- `SITE_URL` gerçek alan adı, PayTR panelindeki Bildirim URL ve canlı `PAYTR_*` anahtarları (`PAYTR_TEST_MODE` kaldırılır)
+- Satıcı ürününün eklenti API’sinden doğrudan yayımlanması (bugün taslak kalır, yönetici yayımlar)
+- PayTR canlı mağaza anahtarıyla gerçek iFrame ve transfer denemesi (hash ve gövde birim testte)
 - Passkey’i kaybederseniz yeni yöneticiyi `users` / `credentials` tabloları üzerinden kurtarın; yedek parola yoktur

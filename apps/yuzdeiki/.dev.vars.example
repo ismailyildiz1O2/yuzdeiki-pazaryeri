@@ -11,7 +11,12 @@ EMDASH_PREVIEW_SECRET=replace-with-openssl-rand-hex-32
 SITE_URL=http://localhost:8787
 # Yerel deneme ödemesi. Üretimde tanımlamayın.
 DASHCOMMERCE_TEST_PAYMENT=1
-# iyzico sandbox. Üretimde wrangler secret put ile verin.
+# PayTR. Üretimde wrangler secret put ile verin. PAYTR_TEST_MODE=1 test işlemdir.
+# PAYTR_MERCHANT_ID=
+# PAYTR_MERCHANT_KEY=
+# PAYTR_MERCHANT_SALT=
+# PAYTR_TEST_MODE=1
+# iyzico isteğe bağlıdır. Ayarlar’dan sağlayıcı iyzico seçilince kullanılır.
 # IYZICO_API_KEY=
 # IYZICO_SECRET_KEY=
 # IYZICO_BASE_URL=https://sandbox-api.iyzipay.com

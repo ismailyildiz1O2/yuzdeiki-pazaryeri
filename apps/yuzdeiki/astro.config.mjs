@@ -87,7 +87,7 @@ export default defineConfig({
 				edition === "native"
 					? [
 							dashcommerce({
-								allowedHosts: ["sandbox-api.iyzipay.com", "api.iyzipay.com"],
+								allowedHosts: ["sandbox-api.iyzipay.com", "api.iyzipay.com", "www.paytr.com"],
 							}),
 						]
 					: [],

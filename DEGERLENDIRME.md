@@ -15,7 +15,8 @@ Deneme `apps/yuzdeiki` üzerindedir. Yerelde `wrangler dev` (Miniflare) ile yeni
   - Kitap hakediş ₺265,88, komisyon ₺23,12
   - Elektronik hakediş ₺440,00, komisyon ₺60,00
   - İkisi de `pending`
-- iyzico sağlayıcısı çekirdekte kayıtlıdır (`iyzico`). İstek imzası IYZWSv2 ve HMAC-SHA256’dır (`crypto.subtle`, Node SDK yok). Checkout Form gövdesi sepet kalemine `subMerchantKey` ve `subMerchantPrice` koyar. İade ve kalem onayı (`/payment/iyzipos/item/approve`) fonksiyonları vardır. `admin/ledger/approve` hakedişi onaylar ve iyzico işlem kimliği varsa onayı çağırır. İmza ve gövde birim testten geçti. Herkese açık sandbox anahtarı olmadığı için canlı sandbox çağrısı yapılmadı.
+- Varsayılan sağlayıcı PayTR’dır (`paytr`). iFrame token `https://www.paytr.com/odeme/api/get-token`, hash HMAC-SHA256 ve Web Crypto. Bildirim URL `checkout/paytr-callback` hash’i doğrular, aynı `merchant_oid` için ikinci sipariş açmaz ve `OK` döner. Teslimat onayı `https://www.paytr.com/odeme/platform/transfer` çağırır. İade `https://www.paytr.com/odeme/iade` adresinedir. Hash birim testten geçti. Canlı PayTR mağazası bu ortamda yoktur.
+- iyzico (`iyzico`) duruyor ve Ayarlar’dan seçilir. İmzası IYZWSv2’dir. Hakediş onayı, sağlayıcı iyzico ve `paymentTransactionId` varsa kalem onayı çağırır.
 - Deneme sağlayıcısı üretim Wrangler ayarında kapalıdır. Yalnızca `DASHCOMMERCE_TEST_PAYMENT=1` iken yüklenir.
 
 ## Ne eksik

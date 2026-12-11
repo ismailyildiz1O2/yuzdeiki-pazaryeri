@@ -1056,7 +1056,7 @@ function duplicateChargeResponse(): Response {
 	return Response.json({ received: true, duplicate: true });
 }
 
-async function handleNormalizedChargeSucceeded(
+export async function handleNormalizedChargeSucceeded(
 	ctx: PluginContext,
 	event: Extract<NormalizedPaymentEvent, { type: "charge.succeeded" }>,
 ): Promise<Response> {
@@ -1311,7 +1311,7 @@ async function handleNormalizedChargeSucceeded(
 	);
 }
 
-async function handleNormalizedChargeFailed(
+export async function handleNormalizedChargeFailed(
 	ctx: PluginContext,
 	event: Extract<NormalizedPaymentEvent, { type: "charge.failed" }>,
 ): Promise<Response> {

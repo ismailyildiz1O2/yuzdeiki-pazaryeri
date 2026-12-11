@@ -126,6 +126,7 @@ export async function onInstall(
 	ctx: PluginContext,
 ): Promise<void> {
 	// Store + currency defaults. This fork sells in Turkey.
+	await setIfMissing(ctx, "settings:paymentProvider", "paytr");
 	await setIfMissing(ctx, "settings:defaultCurrency", "TRY");
 	await setIfMissing(ctx, "settings:enabledCurrencies", ["TRY"]);
 	await setIfMissing(ctx, "settings:storeCountry", "TR");
