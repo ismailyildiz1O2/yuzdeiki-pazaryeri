@@ -1,5 +1,6 @@
 ---
 import { getEmDashCollection, getEntriesByTerm, getTaxonomyTerms, getTerm } from "emdash";
+import ProductCard from "../../components/ProductCard.astro";
 import Shop from "../../layouts/Shop.astro";
 import { childrenOf, KATEGORILER, kategoriLabel } from "../../data/kategoriler";
 import { formatPrice, type PriceMap } from "../../lib/price";
@@ -70,88 +71,87 @@ const otherCategories = allTerms
   title={termLabel}
   description={termDescription}
 >
-  <!-- Category hero -->
-  <div class="cat-hero" style={`background: ${bg};`}>
-    <div class="container cat-hero-inner">
-      <nav class="cat-breadcrumb" aria-label="Konum">
-        <a href="/">Ana sayfa</a>
-        <span>›</span>
-        <a href="/shop">Mağaza</a>
-        <span>›</span>
-        <span aria-current="page">{termLabel}</span>
-      </nav>
-      <h1 class="cat-title">{termLabel}</h1>
-      <p class="cat-desc">{termDescription}</p>
+  <div class="container cat-page">
+    <aside class="filters">
+      <h1>{termLabel}</h1>
+      <p>{products.length} ürün</p>
       <form action={`/category/${slug}`} method="get">
-        <input name="q" value={query} placeholder="Bu kategoride ara" aria-label="Ara" />
-        <button type="submit">Ara</button>
+        <label>Ara<input name="q" value={query} /></label>
+        <button type="submit">Uygula</button>
       </form>
-      <div class="cat-meta">
-        <span class="cat-count">
-          {products.length} ürün
-        </span>
+      <label>Sırala
+        <select data-sort>
+          <option value="varsayilan">Önerilen</option>
+          <option value="artan">Fiyat artan</option>
+          <option value="azalan">Fiyat azalan</option>
+        </select>
+      </label>
+      <label>En yüksek fiyat (₺)<input type="number" min="0" data-max placeholder="Sınırsız" /></label>
+      <p class="filter-note">Puan ve kargo seçenekleri ürün kartında görünür.</p>
+      <div class="subcats">
+        {childrenOf(slug).map((c) => <a href={`/category/${c.slug}`}>{c.label}</a>)}
       </div>
+    </aside>
+    <div>
+      {products.length === 0 ? (
+        <p>Bu kategoride henüz ürün yok. <a href="/shop">Tüm ürünler</a></p>
+      ) : (
+        <ul class="hb-grid" data-grid>
+          {products.map((p) => {
+            const prices = p.data.prices as PriceMap;
+            const amount = Number(prices?.TRY?.amount ?? Object.values(prices ?? {})[0]?.amount ?? 0);
+            return (
+              <li data-price={amount} data-brand={String(p.data.brand ?? "")}>
+                <ProductCard
+                  href={`/shop/${p.data.slug ?? p.id}`}
+                  title={String(p.data.title ?? "")}
+                  prices={prices}
+                  currency={currency}
+                  brand={typeof p.data.brand === "string" ? p.data.brand : ""}
+                  productId={String(p.data.id ?? p.id)}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   </div>
-
-  <!-- Other categories nav -->
-  <div class="cat-nav-strip">
-    <div class="container cat-nav-inner">
-      <span class="cat-nav-label">Kategoriler</span>
-      {childrenOf(slug).map((c) => (
-        <a href={`/category/${c.slug}`} class="cat-nav-link">{c.label}</a>
-      ))}
-      {childrenOf(slug).length === 0 && otherCategories.slice(0, 8).map((c) => (
-        <a href={`/category/${c.slug}`} class="cat-nav-link">{kategoriLabel(c.slug) === c.slug ? c.label : kategoriLabel(c.slug)}</a>
-      ))}
-      <a href="/shop" class="cat-nav-link cat-nav-all">Tüm ürünler</a>
-    </div>
-  </div>
-
-  <!-- Product grid -->
-  <div class="container cat-body">
-    {products.length === 0 ? (
-      <div class="cat-empty">
-        <div class="cat-empty-icon" aria-hidden="true">◈</div>
-        <h2>Henüz ürün yok</h2>
-        <p>
-          Bu kategoride henüz ürün yok.
-          <a href="/shop">Tüm ürünlere bak →</a>
-        </p>
-      </div>
-    ) : (
-      <ul class="cat-grid" role="list">
-        {products.map((p) => {
-          const price = fmt(p.data.prices as PriceMap);
-          const type  = String(p.data.type ?? "simple");
-          const grad  = getGrad(type);
-          const href  = `/shop/${p.data.slug ?? p.id}`;
-          const isOut = p.data.stock_status === "outofstock";
-          const isFeat = Boolean(p.data.featured);
-          return (
-            <li>
-              <a href={href} class="cat-card" aria-label={`${p.data.title}${price ? ` — ${price}` : ""}`}>
-                <div class="cat-card-img" style={`background: ${grad};`}>
-                  {isOut  && <span class="cat-badge cat-badge-out">Tükendi</span>}
-                  {isFeat && <span class="cat-badge cat-badge-feat">Öne çıkan</span>}
-                  <div class="cat-card-view">Gör →</div>
-                </div>
-                <div class="cat-card-body">
-                  <h2 class="cat-card-title">{p.data.title}</h2>
-                  <span class={`cat-card-price${!price ? " cat-na" : ""}`}>
-                    {price ?? "—"}
-                  </span>
-                </div>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    )}
-  </div>
+  <script>
+    const grid = document.querySelector("[data-grid]");
+    const sort = document.querySelector("[data-sort]");
+    const max = document.querySelector("[data-max]");
+    const apply = () => {
+      if (!grid) return;
+      const cap = Number((max as HTMLInputElement | null)?.value || 0);
+      const items = [...grid.querySelectorAll("li")];
+      for (const item of items) {
+        const price = Number(item.getAttribute("data-price") || 0) / 100;
+        item.hidden = cap > 0 && price > cap;
+      }
+      const mode = (sort as HTMLSelectElement | null)?.value;
+      if (mode === "artan" || mode === "azalan") {
+        items.sort((a, b) => Number(a.getAttribute("data-price")) - Number(b.getAttribute("data-price")));
+        if (mode === "azalan") items.reverse();
+        for (const item of items) grid.append(item);
+      }
+    };
+    sort?.addEventListener("change", apply);
+    max?.addEventListener("input", apply);
+  </script>
 
 </Shop>
 
+<style>
+  .cat-page { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin: 1rem auto; }
+  .filters { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem; height: fit-content; display: grid; gap: 0.55rem; }
+  .filters input, .filters select, .filters button { width: 100%; padding: 0.45rem; border: 1px solid var(--border); border-radius: 8px; }
+  .filters button { background: var(--orange); color: #fff; border: 0; font-weight: 700; }
+  .filter-note { color: var(--text-muted); font-size: 0.75rem; }
+  .subcats { display: grid; gap: 0.25rem; }
+  .subcats a { color: var(--orange); font-weight: 700; }
+  @media (max-width: 800px) { .cat-page { grid-template-columns: 1fr; } }
+</style>
 <style>
   /* Hero */
   .cat-hero {

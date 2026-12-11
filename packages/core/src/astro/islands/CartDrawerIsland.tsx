@@ -187,7 +187,7 @@ export default function CartDrawerIsland({
 				onClick={() => setOpen(!open)}
 				aria-label="Sepet"
 			>
-				Sepet {itemCount > 0 && <span>({itemCount})</span>}
+				Sepetim {itemCount > 0 && <span className="dc-cart-badge">{itemCount}</span>}
 			</button>
 			{open && (
 				<aside className="dc-cart-drawer" aria-label="Sepet">
@@ -265,11 +265,11 @@ export default function CartDrawerIsland({
 									<strong>{formatMoney(cart.total)}</strong>
 								</div>
 								<a className="dc-checkout-button" href={checkoutHref}>
-									Checkout
+									Ödemeye geç
 								</a>
 								<div className="dc-cart-secondary">
 									<a href={cartHref} className="dc-view-cart">
-										View cart →
+										Sepete git
 									</a>
 									<button
 										type="button"
@@ -278,7 +278,7 @@ export default function CartDrawerIsland({
 										disabled={pending}
 										aria-label="Sepeti boşalt"
 									>
-										Clear cart
+										Sepeti boşalt
 									</button>
 								</div>
 							</footer>
@@ -291,7 +291,7 @@ export default function CartDrawerIsland({
 								className="dc-checkout-button"
 								onClick={() => setOpen(false)}
 							>
-								Continue shopping
+								Alışverişe devam
 							</a>
 						</div>
 					)}

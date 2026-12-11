@@ -163,7 +163,7 @@ export default function AddToCartIsland({
 			)}
 			<div className="dc-qty-row">
 				<label>
-					Qty{" "}
+					Adet{" "}
 					<input
 						type="number"
 						min={1}

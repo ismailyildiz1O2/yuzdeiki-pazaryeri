@@ -181,6 +181,14 @@ const { instagram, twitter, pinterest } = meta.social;
 
   </div>
 
+  <div class="container trust-row">
+    <span>Güvenli alışveriş</span>
+    <span>KDV dahil fiyat</span>
+    <span>14 gün cayma</span>
+    <span class="store-badge">App Store</span>
+    <span class="store-badge">Google Play</span>
+  </div>
+
   <!-- Bottom bar -->
   <div class="footer-bottom">
     <div class="container footer-bottom-row">
@@ -197,12 +205,13 @@ const { instagram, twitter, pinterest } = meta.social;
 </footer>
 
 <style>
+  .trust-row { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 1rem 1.2rem; color: var(--text-mid); font-size: 0.78rem; font-weight: 700; }
+  .store-badge { border: 1px solid var(--border-mid); border-radius: 6px; padding: 0.15rem 0.45rem; background: #fff; }
   .site-footer {
     margin-top: 6rem;
     border-top: 1px solid rgba(255,255,255,0.07);
     border-top: 1px solid var(--border);
-    background: #111111;
-    background: var(--bg-2);
+    background: #fff;
   }
 
   .footer-inner {

@@ -71,11 +71,10 @@ Astro.cookies.set("emdash-locale", "tr", { path: "/", sameSite: "lax", maxAge: 6
       <link rel="icon" href={meta.favicon.url} />
     )}
 
-    <!-- Fonts: Fraunces (display) · DM Sans (body) · DM Mono (prices) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -100,6 +99,12 @@ Astro.cookies.set("emdash-locale", "tr", { path: "/", sameSite: "lax", maxAge: 6
       <slot />
     </main>
     {!noFooter && <Footer />}
+    <nav class="mobile-tabbar" aria-label="Mobil menü">
+      <a href="/" aria-current={Astro.url.pathname === "/" ? "page" : undefined}>Anasayfa</a>
+      <a href="/shop" aria-current={Astro.url.pathname.startsWith("/category") || Astro.url.pathname.startsWith("/shop") ? "page" : undefined}>Kategoriler</a>
+      <a href="/cart" aria-current={Astro.url.pathname.startsWith("/cart") ? "page" : undefined}>Sepetim</a>
+      <a href="/account" aria-current={Astro.url.pathname.startsWith("/account") ? "page" : undefined}>Hesabım</a>
+    </nav>
     <div id="cerez" class="cerez" hidden>
       <p>Çerezler, siteyi çalıştırmak ve sepeti hatırlamak için kullanılır. Ayrıntı: <a href="/yasal/cerez">Çerez Politikası</a>.</p>
       <button type="button" id="cerez-ok">Kabul et</button>

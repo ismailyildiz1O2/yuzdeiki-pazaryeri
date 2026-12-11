@@ -119,7 +119,7 @@ const jsonLd = JSON.stringify({
 const descStr = typeof d.description === "string" ? d.description : "";
 const metaDescription = descStr.length > 0
   ? descStr.slice(0, 155)
-  : `${d.title} — available from ${Astro.url.host}.`;
+  : `${d.title} — Yüzde İki.`;
 ---
 
 <Shop
@@ -229,10 +229,38 @@ const metaDescription = descStr.length > 0
       {SANDBOXED ? (
         <SandboxedProductInfo id={productDbId} data={d as unknown as Record<string, unknown>} />
       ) : (
-        <ProductDetails product={record as unknown as ProductDetailsProduct} currency={currency} />
+        <div class="seller-box">
+          <p>Satıcı</p>
+          <strong>{String(d.brand ?? "Yüzde İki")}</strong>
+          <a href={`/shop?q=${encodeURIComponent(String(d.brand ?? ""))}`}>Satıcıya git</a>
+          <p class="ship-note">Kargo satıcıya ve desiye göre hesaplanır. ₺1.500 ve üzeri satıcı gönderisinde kargo bedava.</p>
+          <p class="ship-note">Taksit seçenekleri ödeme adımında görünür.</p>
+        </div>
+        <ProductDetails product={record as unknown as ProductDetailsProduct} currency={currency} locale="tr-TR" />
       )}
     </div>
   </div>
+
+  <section class="container pdp-tabs">
+    <div class="tab-bar" role="tablist">
+      <button type="button" data-tab="aciklama" aria-selected="true">Ürün açıklaması</button>
+      <button type="button" data-tab="yorum">Değerlendirmeler</button>
+      <button type="button" data-tab="soru">Soru-cevap</button>
+      <button type="button" data-tab="iade">İade koşulları</button>
+    </div>
+    <div class="tab-panel" data-panel="aciklama">
+      <p>{descStr || "Bu ürün için ayrıntılı açıklama henüz eklenmedi."}</p>
+    </div>
+    <div class="tab-panel" data-panel="yorum" hidden>
+      <p>Henüz değerlendirme yok.</p>
+    </div>
+    <div class="tab-panel" data-panel="soru" hidden>
+      <p>Bu ürün için soru-cevap henüz yok.</p>
+    </div>
+    <div class="tab-panel" data-panel="iade" hidden>
+      <p>Cayma hakkı 14 gündür. Ayrıntı <a href="/yasal/iade">iade sayfasında</a>.</p>
+    </div>
+  </section>
 
   <!-- Related products -->
   {related.length > 0 && (
@@ -274,10 +302,17 @@ const metaDescription = descStr.length > 0
   .breadcrumb [aria-current] { color: var(--text-mid); }
 
   /* PDP layout */
+  .seller-box { background: #fff7f2; border: 1px solid #ffd7bf; border-radius: 12px; padding: 0.8rem; margin-bottom: 0.8rem; }
+  .seller-box a { color: var(--orange); font-weight: 800; }
+  .ship-note { color: var(--text-muted); font-size: 0.8rem; }
+  .pdp-tabs { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; }
+  .tab-bar { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .tab-bar button { border: 1px solid var(--border); background: #fff; border-radius: 8px; padding: 0.4rem 0.6rem; font-weight: 700; }
+  .tab-bar button[aria-selected="true"] { background: var(--orange); color: #fff; border-color: var(--orange); }
   .pdp-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 5rem;
+    gap: 1.5rem;
     align-items: start;
     padding-bottom: 6rem;
   }
@@ -489,4 +524,13 @@ const metaDescription = descStr.length > 0
       t.addEventListener("click", () => activate(Number(t.dataset.pdpThumb)));
     });
   })();
+  document.querySelectorAll("[data-tab]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const name = button.getAttribute("data-tab");
+      document.querySelectorAll("[data-tab]").forEach((el) => el.setAttribute("aria-selected", el === button ? "true" : "false"));
+      document.querySelectorAll("[data-panel]").forEach((panel) => {
+        panel.toggleAttribute("hidden", panel.getAttribute("data-panel") !== name);
+      });
+    });
+  });
 </script>

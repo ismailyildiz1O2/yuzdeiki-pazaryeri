@@ -1,6 +1,6 @@
 ---
 import { getEmDashCollection } from "emdash";
-import { Image } from "emdash/ui";
+import ProductCard from "../../components/ProductCard.astro";
 import Shop from "../../layouts/Shop.astro";
 import { KATEGORILER, kategoriLabel } from "../../data/kategoriler";
 import { formatPrice, type PriceMap } from "../../lib/price";
@@ -127,24 +127,17 @@ const tabs = ["all", ...availableTypes];
         </p>
       </div>
     ) : (
-      <ul class="product-grid" role="list">
-        {productCards.map((c) => (
+      <ul class="hb-grid" role="list">
+        {products.map((p) => (
           <li>
-            <a href={c.href} class="pcard" aria-label={`${c.title}${c.price ? ` — ${c.price}` : ""}`}>
-              <div class="pcard-img" style={`background: ${c.grad};`}>
-                {c.image && <Image image={c.image} alt={c.title} />}
-                {c.isOut  && <span class="pcard-badge pcard-badge-out">Tükendi</span>}
-                {c.isFeat && <span class="pcard-badge pcard-badge-feat">Öne çıkan</span>}
-                <div class="pcard-view">Gör →</div>
-              </div>
-              <div class="pcard-body">
-                {c.type !== "simple" && <span class="pcard-type">{c.label}</span>}
-                <h2 class="pcard-title">{c.title}</h2>
-                <span class={`pcard-price${!c.price ? " pcard-na" : ""}`}>
-                  {c.price ?? "—"}
-                </span>
-              </div>
-            </a>
+            <ProductCard
+              href={`/shop/${p.data.slug ?? p.id}`}
+              title={String(p.data.title ?? "")}
+              prices={p.data.prices as PriceMap}
+              currency={currency}
+              brand={typeof p.data.brand === "string" ? p.data.brand : ""}
+              productId={String(p.data.id ?? p.id)}
+            />
           </li>
         ))}
       </ul>
