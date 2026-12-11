@@ -40,14 +40,14 @@ interface ReviewsFilters {
 }
 
 const QUEUE_OPTIONS: { value: ReviewStatus; label: string }[] = [
-	{ value: "pending", label: "Pending" },
-	{ value: "approved", label: "Approved" },
-	{ value: "rejected", label: "Rejected" },
-	{ value: "spam", label: "Spam" },
+	{ value: "pending", label: "Beklemede" },
+	{ value: "approved", label: "Onaylandı" },
+	{ value: "rejected", label: "Reddedildi" },
+	{ value: "spam", label: "İstenmeyen" },
 ];
 
 const RATING_OPTIONS: { value: ReviewsFilters["rating"]; label: string }[] = [
-	{ value: "", label: "Any rating" },
+	{ value: "", label: "Tüm puanlar" },
 	{ value: "5", label: "★★★★★" },
 	{ value: "4", label: "★★★★" },
 	{ value: "3", label: "★★★" },
@@ -118,7 +118,7 @@ export function ReviewsPage() {
 				await reload();
 			} catch (err) {
 				toast.error(
-					"Moderation failed",
+					"Denetim başarısız",
 					err instanceof Error ? err.message : undefined,
 				);
 			} finally {
@@ -166,7 +166,7 @@ export function ReviewsPage() {
 					);
 				} else {
 					toast.warning(
-						"Some moderations failed",
+						"Bazı denetimler başarısız",
 						`${results.length - failed} succeeded, ${failed} failed.`,
 					);
 				}
@@ -193,7 +193,7 @@ export function ReviewsPage() {
 	const body = listBody({ itemCount: items.length, loading, error });
 
 	return (
-		<Card title="Reviews">
+		<Card title="Yorumlar">
 			<div
 				style={{
 					display: "grid",
@@ -203,7 +203,7 @@ export function ReviewsPage() {
 				}}
 			>
 				<Select
-					label="Queue"
+					label="Kuyruk"
 					value={filters.queue}
 					options={QUEUE_OPTIONS}
 					onChange={(e) =>
@@ -211,13 +211,13 @@ export function ReviewsPage() {
 					}
 				/>
 				<Input
-					label="Product id"
+					label="Ürün kimliği"
 					value={filters.productId}
 					onChange={(e) => setFilter("productId", e.currentTarget.value)}
 					placeholder="ULID or slug"
 				/>
 				<Select
-					label="Rating"
+					label="Puan"
 					value={filters.rating}
 					options={RATING_OPTIONS}
 					onChange={(e) =>
@@ -228,7 +228,7 @@ export function ReviewsPage() {
 					}
 				/>
 				<Input
-					label="From"
+					label="Başlangıç"
 					type="date"
 					value={filters.from}
 					onChange={(e) => setFilter("from", e.currentTarget.value)}
@@ -241,7 +241,7 @@ export function ReviewsPage() {
 				/>
 				<div style={{ alignSelf: "flex-end" }}>
 					<Toggle
-						label="Verified purchases only"
+						label="Yalnızca doğrulanmış alışverişler"
 						checked={filters.verifiedOnly}
 						onChange={(v) => setFilter("verifiedOnly", v)}
 					/>
@@ -315,7 +315,7 @@ export function ReviewsPage() {
 			)}
 
 			{error && (
-				<Alert type="error" title="Could not load reviews">
+				<Alert type="error" title="Yorumlar yüklenemedi">
 					{error}
 				</Alert>
 			)}
@@ -325,8 +325,8 @@ export function ReviewsPage() {
 					title={`No ${filters.queue} reviews`}
 					description={
 						filters.queue === "pending"
-							? "New reviews will appear here for moderation."
-							: "Check other queues or come back later."
+							? "Yeni yorumlar denetim için burada görünür."
+							: "Diğer kuyruklara bakın veya sonra yeniden gelin."
 					}
 				/>
 			) : (
@@ -340,7 +340,7 @@ export function ReviewsPage() {
 								header: (
 									<input
 										type="checkbox"
-										aria-label="Select all"
+										aria-label="Tümünü seç"
 										checked={allSelected}
 										onChange={(e) => {
 											if (e.currentTarget.checked) {
@@ -370,12 +370,12 @@ export function ReviewsPage() {
 							},
 							{
 								key: "stars",
-								header: "Rating",
+								header: "Puan",
 								render: (r) => "★".repeat(r.rating) + "☆".repeat(5 - r.rating),
 							},
 							{
 								key: "who",
-								header: "Reviewer",
+								header: "Yorumcu",
 								render: (r) => (
 									<div>
 										<div>{r.customerName}</div>
@@ -387,7 +387,7 @@ export function ReviewsPage() {
 							},
 							{
 								key: "body",
-								header: "Review",
+								header: "Yorum",
 								render: (r) => (
 									<div>
 										{r.title && <strong>{r.title}: </strong>}
@@ -398,12 +398,12 @@ export function ReviewsPage() {
 							},
 							{
 								key: "verified",
-								header: "Verified",
+								header: "Doğrulandı",
 								render: (r) => (r.verifiedPurchase ? "✓" : "—"),
 							},
 							{
 								key: "status",
-								header: "Status",
+								header: "Durum",
 								render: (r) => <StatusBadge status={r.status} />,
 							},
 							{
@@ -427,7 +427,7 @@ export function ReviewsPage() {
 												disabled={!!pending[r.id]}
 												onClick={async () => {
 													const ok = await confirm({
-														title: "Reject this review?",
+														title: "Bu yorum reddedilsin mi?",
 														description:
 															"Rejected reviews stay in your records but aren't shown to shoppers.",
 														confirmLabel: "Reject",

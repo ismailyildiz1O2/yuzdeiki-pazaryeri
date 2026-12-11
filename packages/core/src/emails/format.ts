@@ -24,7 +24,6 @@ export function formatAddress(a: Address): string {
 	return lines.join("\n");
 }
 
-export function greet(firstName?: string, turkish = false): string {
-	if (turkish) return firstName ? `Merhaba ${firstName},` : "Merhaba,";
-	return firstName ? `Hi ${firstName},` : "Hi,";
+export function greet(firstName?: string, _turkish = true): string {
+	return firstName ? `Merhaba ${firstName},` : "Merhaba,";
 }

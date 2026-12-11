@@ -8,7 +8,7 @@ export interface CurrencySwitcherIslandProps {
 	 */
 	currencies?: string[];
 	current?: string;
-	/** Shown as the ARIA label. Defaults to "Currency". */
+	/** Shown as the ARIA label. Defaults to "Para birimi". */
 	label?: string;
 	/**
 	 * `auto-reload` (default) refreshes the page on a successful switch so
@@ -20,7 +20,7 @@ export interface CurrencySwitcherIslandProps {
 }
 
 /** Why the picker is disabled: the cart route won't switch a cart with items in it. */
-export const CURRENCY_LOCKED_HINT = "Empty your cart to change currency.";
+export const CURRENCY_LOCKED_HINT = "Para birimini değiştirmek için sepeti boşaltın.";
 
 interface ConfigCheck {
 	defaultCurrency: string | null;
@@ -34,7 +34,7 @@ interface CartResponse {
 export default function CurrencySwitcherIsland({
 	currencies: initialCurrencies,
 	current: initialCurrent,
-	label = "Currency",
+	label = "Para birimi",
 	afterChange = "auto-reload",
 }: CurrencySwitcherIslandProps) {
 	const [currencies, setCurrencies] = useState<string[]>(
@@ -84,7 +84,7 @@ export default function CurrencySwitcherIsland({
 				);
 			} catch (err) {
 				if (!alive) return;
-				setError(err instanceof Error ? err.message : "Could not load currencies");
+				setError(err instanceof Error ? err.message : "Para birimleri yüklenemedi");
 			}
 		}
 		boot();
@@ -126,7 +126,7 @@ export default function CurrencySwitcherIsland({
 			);
 			const body = (await res.json().catch(() => ({}))) as { error?: string };
 			if (!res.ok) {
-				setError(body.error ?? "Could not switch currency");
+				setError(body.error ?? "Para birimi değiştirilemedi");
 				setPending(false);
 				return;
 			}
@@ -141,7 +141,7 @@ export default function CurrencySwitcherIsland({
 				setPending(false);
 			}
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 			setPending(false);
 		}
 	}
@@ -152,7 +152,7 @@ export default function CurrencySwitcherIsland({
 
 	// The cart route refuses to change the currency of a cart with items in
 	// it, so say so where shoppers can see it, not only in a tooltip.
-	const title = cartHasItems ? CURRENCY_LOCKED_HINT : "Change display currency";
+	const title = cartHasItems ? CURRENCY_LOCKED_HINT : "Görünen para birimini değiştir";
 
 	return (
 		<label className="dc-currency-switcher" title={title}>

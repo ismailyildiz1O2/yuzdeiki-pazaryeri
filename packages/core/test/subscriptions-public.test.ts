@@ -160,7 +160,7 @@ describe("subscription mutation routes", () => {
 			);
 			expect(res.status).toBe(500);
 			const body = (await res.json()) as Record<string, unknown>;
-			expect(body.error).toMatch(/Stripe not configured/i);
+			expect(body.error).toMatch(/Stripe yapılandırılmadı/i);
 			expect(body).not.toHaveProperty("stripeSubscriptionId");
 			expect(body).not.toHaveProperty("subscription");
 			const raw = JSON.stringify(body);
@@ -184,7 +184,7 @@ describe("subscription mutation routes", () => {
 		);
 		expect(res.status).toBe(400);
 		const body = (await res.json()) as { error?: string };
-		expect(body.error).toMatch(/managed by its payment provider/i);
+		expect(body.error).toMatch(/ödeme sağlayıcısı yönetir/i);
 	});
 
 	it("cancel without a token is 400", async () => {

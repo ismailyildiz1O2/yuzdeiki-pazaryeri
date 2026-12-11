@@ -134,45 +134,45 @@ export function dashcommerce(options: DashCommerceOptions = {}): PluginDescripto
 		fieldWidgets: [
 			{
 				name: "vendor-select",
-				label: "Vendor picker",
+				label: "Satıcı seçici",
 				fieldTypes: ["string"],
 			},
 			{
 				name: "price-map",
-				label: "Price map (multi-currency)",
+				label: "Fiyat haritası (çoklu para birimi)",
 				fieldTypes: ["json"],
 			},
 		],
 		portableTextBlocks: [
 			{
 				type: "product-embed",
-				label: "Embed Product",
+				label: "Ürün göm",
 				icon: "package",
-				description: "Embed a single product card inline.",
+				description: "Metin içine tek bir ürün kartı yerleştirir.",
 				fields: [
 					{
 						type: "text_input",
 						action_id: "product_slug",
-						label: "Product slug",
-						placeholder: "my-awesome-mug",
+						label: "Ürün kısa adı",
+						placeholder: "lgs-matematik",
 					},
 				],
 			},
 			{
 				type: "product-grid",
-				label: "Product Grid",
+				label: "Ürün ızgarası",
 				icon: "grid",
-				description: "Grid of products from a category.",
+				description: "Bir kategorideki ürünlerin ızgarası.",
 				fields: [
 					{
 						type: "text_input",
 						action_id: "category_slug",
-						label: "Category slug",
+						label: "Kategori kısa adı",
 					},
 					{
 						type: "number_input",
 						action_id: "limit",
-						label: "Max items",
+						label: "En fazla ürün",
 						initial_value: 6,
 						min: 1,
 						max: 24,
@@ -181,14 +181,14 @@ export function dashcommerce(options: DashCommerceOptions = {}): PluginDescripto
 			},
 			{
 				type: "review-quote",
-				label: "Review Quote",
+				label: "Yorum alıntısı",
 				icon: "message-circle",
-				description: "Inline quote from an approved review.",
+				description: "Onaylı bir yorumdan alıntı.",
 				fields: [
 					{
 						type: "text_input",
 						action_id: "review_id",
-						label: "Review id",
+						label: "Yorum kimliği",
 					},
 				],
 			},

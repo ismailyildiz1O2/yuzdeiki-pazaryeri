@@ -8,7 +8,7 @@
  *   - total range in minor units (post-fetch predicate)
  *   - created date range (indexed range filter)
  *
- * Cursor-based pagination: "Load more" appends the next page without
+ * Cursor-based pagination: "Daha fazla" appends the next page without
  * dropping what's already rendered so operators can keep scrolling
  * during triage.
  */
@@ -54,27 +54,27 @@ interface OrdersFilters {
 }
 
 const ORDER_STATUS_OPTIONS: { value: OrdersFilters["status"]; label: string }[] = [
-	{ value: "", label: "Any status" },
-	{ value: "pending", label: "Pending" },
-	{ value: "processing", label: "Processing" },
-	{ value: "on-hold", label: "On hold" },
-	{ value: "completed", label: "Completed" },
-	{ value: "cancelled", label: "Cancelled" },
-	{ value: "refunded", label: "Refunded" },
-	{ value: "partially-refunded", label: "Partially refunded" },
-	{ value: "failed", label: "Failed" },
+	{ value: "", label: "Tüm durumlar" },
+	{ value: "pending", label: "Beklemede" },
+	{ value: "processing", label: "Hazırlanıyor" },
+	{ value: "on-hold", label: "Bekletildi" },
+	{ value: "completed", label: "Tamamlandı" },
+	{ value: "cancelled", label: "İptal" },
+	{ value: "refunded", label: "İade edildi" },
+	{ value: "partially-refunded", label: "Kısmi iade" },
+	{ value: "failed", label: "Başarısız" },
 ];
 
 const PAYMENT_STATUS_OPTIONS: {
 	value: OrdersFilters["paymentStatus"];
 	label: string;
 }[] = [
-	{ value: "", label: "Any payment" },
-	{ value: "pending", label: "Pending" },
-	{ value: "paid", label: "Paid" },
-	{ value: "failed", label: "Failed" },
-	{ value: "refunded", label: "Refunded" },
-	{ value: "partially-refunded", label: "Partially refunded" },
+	{ value: "", label: "Tüm ödemeler" },
+	{ value: "pending", label: "Beklemede" },
+	{ value: "paid", label: "Ödendi" },
+	{ value: "failed", label: "Başarısız" },
+	{ value: "refunded", label: "İade edildi" },
+	{ value: "partially-refunded", label: "Kısmi iade" },
 ];
 
 const INITIAL: OrdersFilters = {
@@ -145,7 +145,7 @@ function OrdersList() {
 	const body = listBody({ itemCount: items.length, loading, error });
 
 	return (
-		<Card title="Orders">
+		<Card title="Siparişler">
 			<div
 				style={{
 					display: "grid",
@@ -155,7 +155,7 @@ function OrdersList() {
 				}}
 			>
 				<Select
-					label="Order status"
+					label="Sipariş durumu"
 					value={filters.status}
 					options={ORDER_STATUS_OPTIONS}
 					onChange={(e) =>
@@ -163,7 +163,7 @@ function OrdersList() {
 					}
 				/>
 				<Select
-					label="Payment status"
+					label="Ödeme durumu"
 					value={filters.paymentStatus}
 					options={PAYMENT_STATUS_OPTIONS}
 					onChange={(e) =>
@@ -174,12 +174,12 @@ function OrdersList() {
 					}
 				/>
 				<Input
-					label="Customer email"
+					label="Müşteri e-postası"
 					value={filters.email}
 					onChange={(e) => setFilter("email", e.currentTarget.value)}
-					placeholder="e.g. alice@"
+					placeholder="ör. ayse@"
 				/>
-				<FormField label="Total min">
+				<FormField label="En düşük toplam">
 					<NumberInput
 						value={filters.minTotalMajor}
 						onChange={(v) => setFilter("minTotalMajor", v)}
@@ -188,7 +188,7 @@ function OrdersList() {
 						placeholder="0.00"
 					/>
 				</FormField>
-				<FormField label="Total max">
+				<FormField label="En yüksek toplam">
 					<NumberInput
 						value={filters.maxTotalMajor}
 						onChange={(v) => setFilter("maxTotalMajor", v)}
@@ -198,7 +198,7 @@ function OrdersList() {
 					/>
 				</FormField>
 				<Input
-					label="From"
+					label="Başlangıç"
 					type="date"
 					value={filters.from}
 					onChange={(e) => setFilter("from", e.currentTarget.value)}
@@ -229,7 +229,7 @@ function OrdersList() {
 			)}
 
 			{error && (
-				<Alert type="error" title="Could not load orders">
+				<Alert type="error" title="Siparişler yüklenemedi">
 					{error}
 				</Alert>
 			)}
@@ -237,12 +237,12 @@ function OrdersList() {
 			{body === "none" ? null : body === "empty" ? (
 				<EmptyState
 					title={
-						activeFilterCount > 0 ? "No orders match" : "No orders yet"
+						activeFilterCount > 0 ? "Eşleşen sipariş yok" : "Henüz sipariş yok"
 					}
 					description={
 						activeFilterCount > 0
-							? "Try widening your filters."
-							: "Orders will appear here after your first checkout."
+							? "Süzgeçleri genişletin."
+							: "İlk ödemeden sonra siparişler burada görünür."
 					}
 				/>
 			) : (
@@ -254,10 +254,10 @@ function OrdersList() {
 							window.location.hash = `/orders/${o.id}`;
 						}}
 						columns={[
-							{ key: "num", header: "Order", render: (o) => o.orderNumber },
+							{ key: "num", header: "Sipariş", render: (o) => o.orderNumber },
 							{
 								key: "status",
-								header: "Status",
+								header: "Durum",
 								render: (o) => (
 									<div
 										style={{ display: "flex", gap: 4, flexWrap: "wrap" }}
@@ -269,17 +269,17 @@ function OrdersList() {
 							},
 							{
 								key: "email",
-								header: "Customer",
+								header: "Müşteri",
 								render: (o) => o.customerEmail,
 							},
 							{
 								key: "total",
-								header: "Total",
+								header: "Toplam",
 								render: (o) => <MoneyDisplay value={o.total} />,
 							},
 							{
 								key: "date",
-								header: "Placed",
+								header: "Tarih",
 								render: (o) => new Date(o.createdAt).toLocaleString(),
 							},
 						]}
@@ -292,7 +292,7 @@ function OrdersList() {
 						}}
 					>
 						{loading ? (
-							<Loading label="Loading…" />
+							<Loading label="Yükleniyor…" />
 						) : hasMore ? (
 							<Button variant="secondary" onClick={loadMore}>
 								Load more

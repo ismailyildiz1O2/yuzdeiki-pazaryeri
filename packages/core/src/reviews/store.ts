@@ -88,13 +88,13 @@ export async function submitReview(
 ): Promise<Review> {
 	const rating = Math.round(input.rating);
 	if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
-		throw new ReviewValidationError("Rating must be an integer between 1 and 5.");
+		throw new ReviewValidationError("Puan 1 ile 5 arasında bir tam sayı olmalıdır.");
 	}
 	if (!input.body || input.body.trim().length < 3) {
 		throw new ReviewValidationError("Review body is too short.");
 	}
 	if (!input.customerEmail.includes("@")) {
-		throw new ReviewValidationError("A valid email is required.");
+		throw new ReviewValidationError("Geçerli bir e-posta gerekli.");
 	}
 	if (!input.customerName.trim()) {
 		throw new ReviewValidationError("Name is required.");
@@ -107,7 +107,7 @@ export async function submitReview(
 	);
 	if ((await readRequirePurchase(ctx)) && !verified) {
 		throw new ReviewValidationError(
-			"Reviews on this site are limited to verified purchasers.",
+			"Yorum yazmak için ürünü satın almış olmak gerekir.",
 		);
 	}
 

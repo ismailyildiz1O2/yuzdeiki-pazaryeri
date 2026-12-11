@@ -62,11 +62,11 @@ export function VendorSelect(props: VendorSelectProps) {
 						const res = await api.get<{ items: Vendor[] }>("admin/vendors");
 						if (alive) setVendors(res.items ?? []);
 					} catch (err) {
-						if (alive) setError(err instanceof Error ? err.message : "Could not load vendors");
+						if (alive) setError(err instanceof Error ? err.message : "Satıcılar yüklenemedi");
 					}
 				}
 			} catch (err) {
-				if (alive) setError(err instanceof Error ? err.message : "Could not load settings");
+				if (alive) setError(err instanceof Error ? err.message : "Ayarlar yüklenemedi");
 			}
 		}
 		load();
@@ -84,10 +84,10 @@ export function VendorSelect(props: VendorSelectProps) {
 			);
 			const ready = stripeReady || providerReady;
 			const statusHint = ready
-				? "Active"
+				? "Aktif"
 				: v.onboardingStatus === "restricted"
-					? "Restricted"
-					: "Pending";
+					? "Kısıtlı"
+					: "Beklemede";
 			return {
 				value: v.id,
 				label: `${v.name} · ${v.email}`,
@@ -98,10 +98,10 @@ export function VendorSelect(props: VendorSelectProps) {
 	}, [vendors, connectEnabled, splitsProviders]);
 
 	const { value, onChange, field, readOnly } = props;
-	const label = field?.label ?? "Vendor";
+	const label = field?.label ?? "Satıcı";
 
 	if (marketplaceEnabled === null) {
-		return <Loading label="Loading vendor options…" />;
+		return <Loading label="Satıcı seçenekleri yükleniyor…" />;
 	}
 
 	if (!marketplaceEnabled) {
@@ -111,7 +111,7 @@ export function VendorSelect(props: VendorSelectProps) {
 				description={field?.help}
 				{...(field?.required ? { required: true } : {})}
 			>
-				<Alert type="info" title="Multi-vendor marketplace is off">
+				<Alert type="info" title="Çok satıcılı pazaryeri kapalı">
 					Enable it in Settings, or install a payment provider that supports split payments, to
 					assign products to vendors. Leave this field blank for now.
 				</Alert>
@@ -122,7 +122,7 @@ export function VendorSelect(props: VendorSelectProps) {
 	if (error) {
 		return (
 			<FormField label={label}>
-				<Alert type="error" title="Could not load vendors">
+				<Alert type="error" title="Satıcılar yüklenemedi">
 					{error}
 				</Alert>
 			</FormField>
@@ -144,8 +144,8 @@ export function VendorSelect(props: VendorSelectProps) {
 			description={
 				field?.help ??
 				(readyCount === 0
-					? "No vendors have an active payout account yet. Add one in Vendors first."
-					: "Pick the vendor who should be paid for this product.")
+					? "Aktif hakediş hesabı olan satıcı yok. Önce Satıcılar’dan ekleyin."
+					: "Bu ürünün hakedişini alacak satıcıyı seçin.")
 			}
 			{...(field?.required ? { required: true } : {})}
 		>
@@ -153,7 +153,7 @@ export function VendorSelect(props: VendorSelectProps) {
 				value={value ?? null}
 				onChange={(next) => onChange?.(next)}
 				options={options}
-				placeholder={readyCount === 0 ? "No vendors available" : "Select a vendor…"}
+				placeholder={readyCount === 0 ? "Satıcı yok" : "Satıcı seçin…"}
 				{...(readyCount === 0 || readOnly ? { disabled: true } : {})}
 				allowClear
 			/>

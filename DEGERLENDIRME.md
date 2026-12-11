@@ -20,8 +20,7 @@ Deneme `apps/yuzdeiki` üzerindedir. Yerelde `wrangler dev` (Miniflare) ile yeni
 
 - iyzico sandbox veya canlı anahtarla gerçek 3D ödeme ve alt üye oluşturma bu ortamda denenmedi. Anahtarlar `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_BASE_URL` ile verilir.
 - Satıcının eklediği kitap EmDash eklenti API’sinde taslak kalır. `content.publish` bu bağlamda yok. Yönetici içerik ekranından yayımlar. Yerel doğrulamada satır `published` yapıldı ki müşteri kitabı görebilsin.
-- DashCommerce form gövdelerinin bir kısmı (kupon kutusu, bazı ayar açıklamaları, koleksiyon adları Announcements / Products) hâlâ İngilizce. EmDash kabuğu ve müşteri yolu Türkçe.
-- Duyuru şeridi tohum içeriğinden geliyor; bir kısmı İngilizce cümle. Menü etiketleri (Mağaza, Yeni, Dergi, Hakkımızda) Türkçe.
+- DashCommerce form etiketleri, yardım metinleri, doğrulama hataları, e-posta konuları, boş durumlar ve duyuru şeridi Türkçedir. Yeni kurulum tohumu da Türkçedir. EmDash çekirdeğinin Türkçe kataloğunda karşılığı olmayan dizgeler (geçiş anahtarı, bazı sistem düğmeleri) ve tarayıcının geçiş anahtarı penceresi İngilizce kalır. Stripe veya iyzico’nun kendi ödeme sayfasının dili sağlayıcıya aittir; iyzico isteğine `locale: tr` gider.
 - Hakediş onayı yönetim API’sindedir; satıcı panelinde yalnızca liste vardır. iyzico `paymentTransactionId` deneme ödemesinde yoktur, bu yüzden onay yerelde durumu `approved` yapar, iyzico’ya gitmez.
 - Yasal metinler taslaktır.
 

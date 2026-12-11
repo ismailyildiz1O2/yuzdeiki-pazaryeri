@@ -2,12 +2,12 @@
  * PriceMapInput — custom field widget for product `prices` (and variant
  * prices in the future). Replaces the bare JSON textarea that forces
  * operators to type `{"USD": {"amount": 1999}}` by hand — the source of
- * the "Product not priced in GBP" errors when they seed in one currency
+ * the "Ürünün bu para biriminde fiyatı yok" errors when they seed in one currency
  * and switch the cart to another.
  *
  * Renders one row per currency enabled in store Settings, each with a
  * minor-unit amount (cents/pence) and optional strikethrough compare-at.
- * Inactive rows represent "not sold in this currency"; removing a row
+ * Inactive rows represent "bu para biriminde satılmıyor"; removing a row
  * deletes its entry from the PriceMap.
  *
  * The widget writes back a plain `Record<CurrencyCode, { amount, compareAtAmount? }>`
@@ -96,7 +96,7 @@ export function PriceMapInput(props: PriceMapInputProps) {
 			})
 			.catch((err) => {
 				if (!alive) return;
-				setError(err instanceof Error ? err.message : "Could not load settings");
+				setError(err instanceof Error ? err.message : "Ayarlar yüklenemedi");
 				// Fail open: still let the operator edit prices even if settings
 				// fetch failed. USD is a safe fallback since the server default
 				// currency is USD when unset.
@@ -108,7 +108,7 @@ export function PriceMapInput(props: PriceMapInputProps) {
 	}, [api]);
 
 	if (enabledCurrencies === null) {
-		return <Loading label="Loading price editor…" />;
+		return <Loading label="Fiyat düzenleyici yükleniyor…" />;
 	}
 
 	return (
@@ -216,16 +216,16 @@ function PriceMapEditor({
 
 	return (
 		<FormField
-			label={field?.label ?? "Prices"}
+			label={field?.label ?? "Fiyatlar"}
 			description={
 				field?.help ??
-				"Set an amount for each currency you accept. Amounts are in minor units (e.g. 1999 = $19.99)."
+				"Kabul ettiğiniz her para birimine tutar girin. Tutarlar kuruştur (ör. 1999 = ₺19,99)."
 			}
 			{...(field?.required ? { required: true } : {})}
 		>
 			{settingsError && (
 				<div style={{ marginBottom: 8 }}>
-					<Alert type="info" title="Using default currency list">
+					<Alert type="info" title="Varsayılan para birimi listesi">
 						Could not reach settings ({settingsError}). Showing USD only — save
 						and refresh once Settings is reachable to see your full list.
 					</Alert>
@@ -242,7 +242,7 @@ function PriceMapEditor({
 			)}
 			{!missingDefault && unsetEnabled.length > 0 && (
 				<div style={{ marginBottom: 8 }}>
-					<Alert type="info" title="Some currencies have no price">
+					<Alert type="info" title="Bazı para birimlerinde fiyat yok">
 						{unsetEnabled.join(", ")} — customers whose cart is set to these
 						currencies won't be able to buy this product.
 					</Alert>
@@ -259,7 +259,7 @@ function PriceMapEditor({
 				}}
 			>
 				<Toggle
-					label="Show compare-at (sale) prices"
+					label="Karşılaştırma (indirimli) fiyatı göster"
 					checked={showCompareAt}
 					onChange={setShowCompareAt}
 					disabled={readOnly}
@@ -320,7 +320,7 @@ function PriceMapEditor({
 								value={null}
 								onChange={addRow}
 								options={addableOptions}
-								placeholder="Pick a currency to add…"
+								placeholder="Eklenecek para birimini seçin…"
 							/>
 						</div>
 					</details>
@@ -380,7 +380,7 @@ function PriceRow({
 			<div style={{ flex: "1 1 140px", minWidth: 0 }}>
 				<strong style={{ fontFamily: "var(--font-mono)" }}>{code}</strong>
 				<div style={{ fontSize: "0.75em", color: T.textMuted }}>
-					{info?.name ?? "Unknown currency"}
+					{info?.name ?? "Bilinmeyen para birimi"}
 					{isDefault && (
 						<span
 							style={{
@@ -416,7 +416,7 @@ function PriceRow({
 					min={0}
 					step={1}
 					prefix={symbol}
-					placeholder={active ? "0" : "Not sold in this currency"}
+					placeholder={active ? "0" : "Bu para biriminde satılmıyor"}
 					aria-label={`${code} price`}
 					disabled={readOnly}
 				/>
@@ -429,7 +429,7 @@ function PriceRow({
 						min={0}
 						step={1}
 						prefix={symbol}
-						placeholder="Compare-at (optional)"
+						placeholder="Karşılaştırma fiyatı (isteğe bağlı)"
 						aria-label={`${code} compare-at price`}
 						disabled={readOnly || !active}
 					/>

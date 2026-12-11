@@ -191,8 +191,8 @@ const ADMIN_PAGES: PluginAdminPage[] = [
 ];
 
 const ADMIN_WIDGETS: NonNullable<PluginAdminConfig["widgets"]> = [
-	{ id: "revenue-snapshot", title: "Revenue", size: "half" },
-	{ id: "low-stock-alerts", title: "Low Stock", size: "half" },
+	{ id: "revenue-snapshot", title: "Ciro", size: "half" },
+	{ id: "low-stock-alerts", title: "Düşük stok", size: "half" },
 	{ id: "recent-orders", title: "Recent Orders", size: "full" },
 	{ id: "pending-reviews", title: "Pending Reviews", size: "third" },
 	{ id: "failed-subscriptions", title: "Failed Renewals", size: "third" },
@@ -204,12 +204,12 @@ const ADMIN_WIDGETS: NonNullable<PluginAdminConfig["widgets"]> = [
 const FIELD_WIDGETS: FieldWidgetConfig[] = [
 	{
 		name: "vendor-select",
-		label: "Vendor picker",
+		label: "Satıcı seçici",
 		fieldTypes: ["string"],
 	},
 	{
 		name: "price-map",
-		label: "Price map (multi-currency)",
+		label: "Fiyat haritası (çoklu para birimi)",
 		fieldTypes: ["json"],
 	},
 ];
@@ -217,21 +217,21 @@ const FIELD_WIDGETS: FieldWidgetConfig[] = [
 const PORTABLE_TEXT_BLOCKS: PortableTextBlockConfig[] = [
 	{
 		type: "product-embed",
-		label: "Embed Product",
+		label: "Ürün göm",
 		icon: "package",
-		description: "Embed a single product card inline.",
+		description: "Metin içine tek bir ürün kartı yerleştirir.",
 	},
 	{
 		type: "product-grid",
-		label: "Product Grid",
+		label: "Ürün ızgarası",
 		icon: "grid",
-		description: "Grid of products from a category.",
+		description: "Bir kategorideki ürünlerin ızgarası.",
 	},
 	{
 		type: "review-quote",
-		label: "Review Quote",
+		label: "Yorum alıntısı",
 		icon: "message-circle",
-		description: "Inline quote from an approved review.",
+		description: "Onaylı bir yorumdan alıntı.",
 	},
 ];
 
@@ -256,19 +256,19 @@ function registerManualTestProvider(): void {
 	});
 	registerPaymentProvider({
 		...base,
-		label: "Test payment (manual)",
+		label: "Deneme ödemesi (elle)",
 		description:
-			"No card is charged. The return page confirms the payment. Webhook secret must be test-secret.",
+			"Karttan çekim yapılmaz. Dönüş sayfası ödemeyi onaylar. Webhook sırrı test-secret olmalıdır.",
 		brandColour: "#0f6b4c",
 		credentialFields: {
 			secretKey: {
-				label: "Test secret key",
-				help: "Any non-empty value. The trial uses mock-secret.",
+				label: "Deneme gizli anahtarı",
+				help: "Boş olmayan herhangi bir değer. Deneme mock-secret kullanır.",
 			},
 			webhookSecret: {
-				label: "Webhook secret",
+				label: "Webhook sırrı",
 				prefixes: ["test-secret"],
-				help: "Must be exactly test-secret. The return page relies on that check.",
+				help: "Aynen test-secret olmalıdır. Dönüş sayfası bu denetime bakar.",
 			},
 		},
 		async initCheckout(ctx, input: InitCheckoutInput, credentials: PaymentProviderCredentials) {

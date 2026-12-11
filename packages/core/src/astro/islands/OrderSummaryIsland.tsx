@@ -62,7 +62,7 @@ export default function OrderSummaryIsland({
 		async function confirmMockPayment(): Promise<void> {
 			const params = new URLSearchParams(window.location.search);
 			if (params.get("mock") !== "1") return;
-			setMockNote(tr ? "Deneme ödemesi onaylanıyor…" : "Confirming the test payment…");
+			setMockNote("Deneme ödemesi onaylanıyor…");
 			const amount = Number(params.get("mock_amount"));
 			const currency = (params.get("mock_currency") ?? "USD").toUpperCase();
 			const email = params.get("mock_email") ?? "";
@@ -99,7 +99,7 @@ export default function OrderSummaryIsland({
 				throw new Error(text || `Test payment confirmation failed (${res.status})`);
 			}
 			setMockNote(
-				tr ? "Deneme ödemesi onaylandı. Kart çekilmedi." : "Test payment confirmed. No card was charged.",
+				"Deneme ödemesi onaylandı. Kart çekilmedi.",
 			);
 		}
 
@@ -148,7 +148,7 @@ export default function OrderSummaryIsland({
 		}
 		confirmMockPayment()
 			.catch((err: unknown) => {
-				setMockNote(err instanceof Error ? err.message : "Test payment confirmation failed");
+				setMockNote(err instanceof Error ? err.message : "Deneme ödemesi onaylanamadı");
 			})
 			.finally(() => {
 				poll();
@@ -161,10 +161,10 @@ export default function OrderSummaryIsland({
 	if (timedOut) {
 		return (
 			<div role="alert">
-				<h2>Processing your payment</h2>
+				<h2>Ödemeniz işleniyor</h2>
 				<p>
-					Your payment is still being confirmed. You'll receive a receipt email shortly. If you have
-					any concern, contact support with reference <code>{orderDraftId}</code>.
+					Ödemeniz hâlâ doğrulanıyor. Makbuz e-postası kısa sürede gelir. Sorunuz olursa
+					destek ekibine <code>{orderDraftId}</code> numarasını iletin.
 				</p>
 			</div>
 		);
@@ -173,8 +173,8 @@ export default function OrderSummaryIsland({
 	if (!result || result.status === "pending") {
 		return (
 			<div>
-				<h2>Confirming your order…</h2>
-				<p>{mockNote ?? "Hold on, we're finalizing your payment."}</p>
+				<h2>Siparişiniz doğrulanıyor…</h2>
+				<p>{mockNote ?? "Ödemeniz tamamlanıyor."}</p>
 			</div>
 		);
 	}
@@ -182,9 +182,9 @@ export default function OrderSummaryIsland({
 	if (result.status === "failed") {
 		return (
 			<div role="alert">
-				<h2>We couldn't confirm your payment</h2>
+				<h2>Ödemeniz doğrulanamadı</h2>
 				<p>
-					If you were charged, please contact support with reference <code>{orderDraftId}</code>.
+					Kartınızdan çekim olduysa destek ekibine <code>{orderDraftId}</code> numarasını iletin.
 				</p>
 			</div>
 		);
@@ -193,9 +193,9 @@ export default function OrderSummaryIsland({
 	const { order, items } = result;
 	return (
 		<section className="dc-order-summary">
-				<h2>{tr ? `Siparişiniz alındı, #${order.orderNumber}` : `Thanks for your order, #${order.orderNumber}`}</h2>
+				<h2>{`Siparişiniz alındı, #${order.orderNumber}`}</h2>
 			<p>
-				{tr ? "Makbuz gönderildi: " : "A receipt has been sent to "}
+				{"Makbuz gönderildi: "}
 				<strong>{order.customerEmail}</strong>.
 			</p>
 			{mockNote ? <p>{mockNote}</p> : null}
@@ -212,7 +212,7 @@ export default function OrderSummaryIsland({
 				</p>
 			))}
 			<p className="dc-total">
-				<strong>{tr ? "Toplam (KDV dahil):" : "Total:"}</strong> {formatMoney(order.total, tr ? "tr-TR" : locale)}
+				<strong>Toplam (KDV dahil):</strong> {formatMoney(order.total, tr ? "tr-TR" : locale)}
 			</p>
 			<style>{`
         .dc-order-summary {

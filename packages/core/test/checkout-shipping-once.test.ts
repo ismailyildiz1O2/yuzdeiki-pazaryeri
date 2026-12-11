@@ -32,21 +32,21 @@ describe("which summary lists shipping options", () => {
 describe("the summary's shipping row", () => {
 	it("names the chosen option when the picker is off", () => {
 		expect(shippingTotalRow(false, { label: "Standard shipping" }, kes(500), format)).toEqual({
-			label: "Shipping · Standard shipping",
+			label: "Kargo · Standard shipping",
 			value: "KES 5.00",
 		});
 	});
 
 	it("reads Free for a zero-priced option such as free pickup", () => {
 		expect(shippingTotalRow(false, { label: "Store pickup" }, kes(0), format)).toEqual({
-			label: "Shipping · Store pickup",
-			value: "Free",
+			label: "Kargo · Store pickup",
+			value: "Ücretsiz",
 		});
 	});
 
 	it("keeps the plain row with the picker on, as before", () => {
 		expect(shippingTotalRow(true, { label: "Standard shipping" }, kes(500), format)).toEqual({
-			label: "Shipping",
+			label: "Kargo",
 			value: "KES 5.00",
 		});
 		expect(shippingTotalRow(true, { label: "Store pickup" }, kes(0), format)).toBeNull();
@@ -95,7 +95,7 @@ describe("through the cart routes", () => {
 		const { cart } = (await res.json()) as { cart: CartState };
 
 		expect(shippingTotalRow(false, cart.shippingMethod, cart.shippingTotal, format)).toEqual({
-			label: "Shipping · Standard delivery",
+			label: "Kargo · Standard delivery",
 			value: "KES 300.00",
 		});
 	});

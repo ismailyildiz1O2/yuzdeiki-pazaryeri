@@ -404,7 +404,7 @@ export function Table<T>({
 	columns,
 	data,
 	getRowKey,
-	emptyMessage = "No data",
+	emptyMessage = "Veri yok",
 	onRowClick,
 }: TableProps<T>) {
 	if (data.length === 0) {
@@ -476,7 +476,7 @@ export function Table<T>({
 	);
 }
 
-export function Loading({ label = "Loading…" }: { label?: string }) {
+export function Loading({ label = "Yükleniyor…" }: { label?: string }) {
 	return (
 		<div
 			style={{
@@ -718,7 +718,7 @@ export function NumberInput({
 				onChange={(e) => setBuffer(e.currentTarget.value)}
 				onBlur={(e) => commit(e.currentTarget.value)}
 				onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-					if (e.key === "Enter") commit(e.currentTarget.value);
+					if (e.key === "Girin") commit(e.currentTarget.value);
 				}}
 				{...(min !== undefined ? { min } : {})}
 				{...(max !== undefined ? { max } : {})}
@@ -781,7 +781,7 @@ export function Combobox({
 	value,
 	onChange,
 	options,
-	placeholder = "Select…",
+	placeholder = "Seçin…",
 	disabled,
 	allowClear = false,
 	invalid,
@@ -888,10 +888,10 @@ export function Combobox({
 						<input
 							autoFocus
 							value={query}
-							placeholder="Search…"
+							placeholder="Ara…"
 							onChange={(e) => setQuery(e.currentTarget.value)}
 							onKeyDown={(e) => {
-								if (e.key === "Enter" && filtered[0]) {
+								if (e.key === "Girin" && filtered[0]) {
 									e.preventDefault();
 									choose(filtered[0]);
 								}
@@ -1016,7 +1016,7 @@ export function MultiSelect({
 	value,
 	onChange,
 	options,
-	placeholder = "Add…",
+	placeholder = "Ekle…",
 	disabled,
 	invalid,
 	id,
@@ -1307,7 +1307,7 @@ const DATE_PRESETS: Array<{
 }> = [
 	{
 		id: "7d",
-		label: "Last 7 days",
+		label: "Son 7 gün",
 		range: () => ({
 			from: new Date(Date.now() - 6 * 86_400_000).toISOString().slice(0, 10),
 			to: new Date().toISOString().slice(0, 10),
@@ -1315,7 +1315,7 @@ const DATE_PRESETS: Array<{
 	},
 	{
 		id: "30d",
-		label: "Last 30 days",
+		label: "Son 30 gün",
 		range: () => ({
 			from: new Date(Date.now() - 29 * 86_400_000).toISOString().slice(0, 10),
 			to: new Date().toISOString().slice(0, 10),
@@ -1323,7 +1323,7 @@ const DATE_PRESETS: Array<{
 	},
 	{
 		id: "90d",
-		label: "Last 90 days",
+		label: "Son 90 gün",
 		range: () => ({
 			from: new Date(Date.now() - 89 * 86_400_000).toISOString().slice(0, 10),
 			to: new Date().toISOString().slice(0, 10),
@@ -1331,7 +1331,7 @@ const DATE_PRESETS: Array<{
 	},
 	{
 		id: "mtd",
-		label: "This month",
+		label: "Bu ay",
 		range: () => {
 			const now = new Date();
 			const first = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -1343,7 +1343,7 @@ const DATE_PRESETS: Array<{
 	},
 	{
 		id: "ytd",
-		label: "Year to date",
+		label: "Yılbaşından beri",
 		range: () => {
 			const now = new Date();
 			const first = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
@@ -1389,7 +1389,7 @@ export function DateRangePicker({ value, onChange, presets = true }: DateRangePi
 					background: T.inputBg,
 					color: T.inputFg,
 				}}
-				aria-label="Start date"
+				aria-label="Başlangıç tarihi"
 			/>
 			<span aria-hidden style={{ color: T.text }}>→</span>
 			<input
@@ -1405,7 +1405,7 @@ export function DateRangePicker({ value, onChange, presets = true }: DateRangePi
 					background: T.inputBg,
 					color: T.inputFg,
 				}}
-				aria-label="End date"
+				aria-label="Bitiş tarihi"
 			/>
 			{presets &&
 				DATE_PRESETS.map((p) => (

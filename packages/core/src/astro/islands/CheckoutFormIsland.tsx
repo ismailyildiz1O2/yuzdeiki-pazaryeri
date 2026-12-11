@@ -93,13 +93,13 @@ export default function CheckoutFormIsland({
 			if (!res.ok) {
 				// Let the customer retry once they fix whatever's missing.
 				startedRef.current = false;
-				setError(("error" in body && body.error) || "Could not start checkout");
+				setError(("error" in body && body.error) || "Ödeme başlatılamadı");
 				return;
 			}
 			setIntent(body as IntentResponse);
 		} catch (err) {
 			startedRef.current = false;
-			setError(err instanceof Error ? err.message : "Could not start checkout");
+			setError(err instanceof Error ? err.message : "Ödeme başlatılamadı");
 		}
 	}, [publishableKey]);
 
@@ -165,7 +165,7 @@ function InnerForm({
 			confirmParams: { return_url: returnUrl },
 		});
 		if (error) {
-			setError(error.message ?? "Payment failed");
+			setError(error.message ?? "Ödeme başarısız");
 		}
 		setSubmitting(false);
 	}

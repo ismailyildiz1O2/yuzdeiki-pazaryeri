@@ -105,12 +105,12 @@ const outOfStock = d.stock_status === "outofstock";
 			)}
 		</p>
 	) : (
-		<p class="dc-unavailable">Not available in {cc}.</p>
+		<p class="dc-unavailable">{cc} ile satılmıyor.</p>
 	)}
 
 	<div class="dc-product-meta">
 		<p><strong>SKU:</strong> {d.sku}</p>
-		{outOfStock && <p class="dc-outofstock">Out of stock</p>}
+		{outOfStock && <p class="dc-outofstock">Stokta yok</p>}
 	</div>
 
 	<slot name="description" />

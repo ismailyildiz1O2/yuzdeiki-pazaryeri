@@ -115,7 +115,7 @@ describe("checkout/create-session with a shipped cart", () => {
 			shippedCart(`sess_${Math.random()}`, { ...kenyanAddress, country: "" }),
 		);
 		expect(res.status).toBe(409);
-		expect(String(res.body.error)).toMatch(/country/i);
+		expect(String(res.body.error)).toMatch(/ülke/i);
 	});
 });
 

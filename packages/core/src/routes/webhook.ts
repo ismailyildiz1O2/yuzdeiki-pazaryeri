@@ -256,7 +256,7 @@ async function handlePaymentIntentSucceeded(
 	const snapshot = await ctx.kv.get<CheckoutDraftSnapshot>(draftKey(orderDraftId));
 	if (!snapshot) {
 		ctx.log.error("No cart snapshot for orderDraftId", { orderDraftId, piId: pi.id });
-		return new Response(JSON.stringify({ error: "Missing draft snapshot" }), {
+		return new Response(JSON.stringify({ error: "Taslak kaydı eksik" }), {
 			status: 500,
 			headers: { "Content-Type": "application/json" },
 		});
@@ -527,7 +527,7 @@ async function handlePaidSubscriptionSession(
 				orderDraftId,
 				sessionId: session.id,
 			});
-			return new Response(JSON.stringify({ error: "Missing draft snapshot" }), {
+			return new Response(JSON.stringify({ error: "Taslak kaydı eksik" }), {
 				status: 500,
 				headers: { "Content-Type": "application/json" },
 			});
@@ -761,7 +761,7 @@ async function handleCheckoutSessionCompleted(
 			orderDraftId,
 			sessionId: session.id,
 		});
-		return new Response(JSON.stringify({ error: "Missing draft snapshot" }), {
+		return new Response(JSON.stringify({ error: "Taslak kaydı eksik" }), {
 			status: 500,
 			headers: { "Content-Type": "application/json" },
 		});
@@ -786,7 +786,7 @@ async function handleCheckoutSessionCompleted(
 	// fields it reads (amount_received, latest_charge, status, etc.).
 	const client = await loadStripeClient(ctx);
 	if (!client) {
-		return new Response(JSON.stringify({ error: "Stripe not configured" }), {
+		return new Response(JSON.stringify({ error: "Stripe yapılandırılmadı" }), {
 			status: 500,
 			headers: { "Content-Type": "application/json" },
 		});
@@ -1213,7 +1213,7 @@ async function handleNormalizedChargeSucceeded(
 			orderDraftId: event.orderDraftId,
 			paymentReference: event.paymentReference,
 		});
-		return new Response(JSON.stringify({ error: "Missing draft snapshot" }), {
+		return new Response(JSON.stringify({ error: "Taslak kaydı eksik" }), {
 			status: 500,
 			headers: { "Content-Type": "application/json" },
 		});
@@ -1368,7 +1368,7 @@ export const webhookRoutes = {
 			const creds = await loadPaymentProviderCredentials(ctx.kv, provider.id);
 			const secret = creds?.webhookSecret;
 			if (!secret) {
-				return new Response(JSON.stringify({ error: "Webhook secret not configured" }), {
+				return new Response(JSON.stringify({ error: "Webhook sırrı yok" }), {
 					status: 500,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -1416,7 +1416,7 @@ export const webhookRoutes = {
 				normalized.type === "unhandled" &&
 				normalized.providerEventType === "unparseable"
 			) {
-				return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+				return new Response(JSON.stringify({ error: "Geçersiz JSON" }), {
 					status: 400,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -1553,7 +1553,7 @@ export const webhookRoutes = {
 			try {
 				event = JSON.parse(payload);
 			} catch {
-				return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+				return new Response(JSON.stringify({ error: "Geçersiz JSON" }), {
 					status: 400,
 					headers: { "Content-Type": "application/json" },
 				});

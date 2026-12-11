@@ -37,44 +37,38 @@ export interface ComposedEmail {
 export function composeOrderReceipt(input: ComposeReceiptInput): ComposedEmail {
 	const { order, items, siteName, viewOrderUrl, downloads = [] } = input;
 
-	const tr = order.currency === "TRY";
-	const subject = tr
-		? `${siteName} siparişiniz ${order.orderNumber}`
-		: `Your order ${order.orderNumber} from ${siteName}`;
+	const tr = true;
+	const subject = `${siteName} siparişiniz ${order.orderNumber}`;
 
 	const textLines = [
 		greet(order.billingAddress.firstName, tr),
 		"",
-		tr
-			? "Siparişiniz alındı. Ödeme tahsil edildi. Kargoya verildiğinde yeniden yazacağız."
-			: "Thanks for your order. Payment received — we'll email again when it ships.",
+		"Siparişiniz alındı. Ödeme tahsil edildi. Kargoya verildiğinde yeniden yazacağız.",
 		"",
-		tr ? `Sipariş: ${order.orderNumber}` : `Order: ${order.orderNumber}`,
+		`Sipariş: ${order.orderNumber}`,
 		...items.map((it) => `  ${it.quantity} × ${it.name} — ${formatMoney(it.total)}`),
 		"",
-		tr ? `Ara toplam: ${formatMoney(order.subtotal)}` : `Subtotal: ${formatMoney(order.subtotal)}`,
+		`Ara toplam: ${formatMoney(order.subtotal)}`,
 	];
 	if (order.discountTotal.amount > 0) {
 		textLines.push(
-			tr
-				? `İndirim: -${formatMoney(order.discountTotal)}`
-				: `Discount: -${formatMoney(order.discountTotal)}`,
+			`İndirim: -${formatMoney(order.discountTotal)}`,
 		);
 	}
 	if (order.shippingTotal.amount > 0) {
 		textLines.push(
-			tr ? `Kargo: ${formatMoney(order.shippingTotal)}` : `Shipping: ${formatMoney(order.shippingTotal)}`,
+			`Kargo: ${formatMoney(order.shippingTotal)}`,
 		);
 	}
 	for (const row of taxRows(order.taxLines, order.taxTotal)) {
 		textLines.push(`${row.label}: ${formatMoney(row.amount)}`);
 	}
-	textLines.push(tr ? `Toplam (KDV dahil): ${formatMoney(order.total)}` : `Total: ${formatMoney(order.total)}`);
+	textLines.push(`Toplam (KDV dahil): ${formatMoney(order.total)}`);
 	if (viewOrderUrl) {
-		textLines.push("", tr ? `Siparişiniz: ${viewOrderUrl}` : `View your order: ${viewOrderUrl}`);
+		textLines.push("", `Siparişiniz: ${viewOrderUrl}`);
 	}
 	if (downloads.length) {
-		textLines.push("", "Downloads", ...downloads.map(({ name, url }) => `${name}: ${url}`));
+		textLines.push("", "İndirmeler", ...downloads.map(({ name, url }) => `${name}: ${url}`));
 	}
 	textLines.push("", `— ${siteName}`);
 
@@ -90,16 +84,16 @@ export function composeOrderReceipt(input: ComposeReceiptInput): ComposedEmail {
 		.join("");
 
 	const totalRows: string[] = [
-		`<tr><td>${tr ? "Ara toplam" : "Subtotal"}</td><td class="amt">${escapeHtml(formatMoney(order.subtotal))}</td></tr>`,
+		`<tr><td>Ara toplam</td><td class="amt">${escapeHtml(formatMoney(order.subtotal))}</td></tr>`,
 	];
 	if (order.discountTotal.amount > 0) {
 		totalRows.push(
-			`<tr><td>${tr ? "İndirim" : "Discount"}</td><td class="amt">−${escapeHtml(formatMoney(order.discountTotal))}</td></tr>`,
+			`<tr><td>İndirim</td><td class="amt">−${escapeHtml(formatMoney(order.discountTotal))}</td></tr>`,
 		);
 	}
 	if (order.shippingTotal.amount > 0) {
 		totalRows.push(
-			`<tr><td>${tr ? "Kargo" : "Shipping"}</td><td class="amt">${escapeHtml(formatMoney(order.shippingTotal))}</td></tr>`,
+			`<tr><td>Kargo</td><td class="amt">${escapeHtml(formatMoney(order.shippingTotal))}</td></tr>`,
 		);
 	}
 	for (const row of taxRows(order.taxLines, order.taxTotal)) {
@@ -108,15 +102,15 @@ export function composeOrderReceipt(input: ComposeReceiptInput): ComposedEmail {
 		);
 	}
 	totalRows.push(
-		`<tr class="grand"><td>${tr ? "Toplam (KDV dahil)" : "Total"}</td><td class="amt">${escapeHtml(formatMoney(order.total))}</td></tr>`,
+		`<tr class="grand"><td>Toplam (KDV dahil)</td><td class="amt">${escapeHtml(formatMoney(order.total))}</td></tr>`,
 	);
 
 	const button = viewOrderUrl
-		? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(viewOrderUrl)}">${tr ? "Siparişi gör" : "View order"}</a></p>`
+		? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(viewOrderUrl)}">Siparişi gör</a></p>`
 		: "";
 
 	const downloadLinks = downloads.length
-		? `<h2>Downloads</h2><ul>${downloads
+		? `<h2>İndirmeler</h2><ul>${downloads
 				.map(
 					({ name, url }) =>
 						`<li><a href="${escapeHtml(url)}" rel="noreferrer">${escapeHtml(name)}</a></li>`,
@@ -124,8 +118,7 @@ export function composeOrderReceipt(input: ComposeReceiptInput): ComposedEmail {
 				.join("")}</ul>`
 		: "";
 
-	const body = tr
-		? `
+	const body = `
 	<h1>Sipariş ${escapeHtml(order.orderNumber)} alındı</h1>
 	<p>${escapeHtml(greet(order.billingAddress.firstName, true))}</p>
 	<p>Ödemeniz <strong>${escapeHtml(formatMoney(order.total))}</strong> olarak alındı. Kargoya verildiğinde yeniden yazacağız. Fiyatlar KDV dahildir.</p>
@@ -135,27 +128,14 @@ export function composeOrderReceipt(input: ComposeReceiptInput): ComposedEmail {
 	<table class="totals" role="presentation">${totalRows.join("")}</table>
 ${button}
 ${downloadLinks}
-	<p class="muted" style="margin-top:24px;">Sorunuz olursa bu e-postayı yanıtlayın.</p>`
-		: `
-	<h1>Order ${escapeHtml(order.orderNumber)} confirmed</h1>
-	<p>${escapeHtml(greet(order.billingAddress.firstName))}</p>
-	<p>Thanks for your order. Your payment of <strong>${escapeHtml(formatMoney(order.total))}</strong> has been received — we'll email again when it ships.</p>
-
-	<h2>Items</h2>
-	<table class="lines" role="presentation">${itemsRows}</table>
-
-	<h2>Summary</h2>
-	<table class="totals" role="presentation">${totalRows.join("")}</table>
-${button}
-${downloadLinks}
-	<p class="muted" style="margin-top:24px;">Questions? Just reply to this email.</p>`;
+	<p class="muted" style="margin-top:24px;">Sorunuz olursa bu e-postayı yanıtlayın.</p>`;
 
 	return {
 		subject,
 		text: textLines.join("\n"),
 		html: renderHtml({
 			siteName,
-			preheader: `Order ${order.orderNumber} — ${formatMoney(order.total)}`,
+			preheader: `Sipariş ${order.orderNumber} — ${formatMoney(order.total)}`,
 			body,
 		}),
 	};

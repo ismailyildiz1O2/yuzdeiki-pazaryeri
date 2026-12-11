@@ -76,7 +76,7 @@ export async function computeProviderSplit(
 ): Promise<ProviderSplitPlan> {
 	const currency = cart.currency.trim().toUpperCase();
 	if (!/^[A-Z]{3}$/u.test(currency)) {
-		throw new Error("Cart currency must be an ISO 4217 code");
+		throw new Error("Sepet para birimi ISO 4217 kodu olmalıdır");
 	}
 	if (cart.total.currency.toUpperCase() !== currency) {
 		throw new Error("Cart total currency does not match the cart currency");

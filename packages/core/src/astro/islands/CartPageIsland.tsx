@@ -84,21 +84,21 @@ export default function CartPageIsland({
 				confirmClear: "Sepetteki her şey silinsin mi?",
 			}
 		: {
-				loading: "Loading cart…",
-				retry: "Retry",
-				empty: "Your cart is empty",
-				continue: "← Continue shopping",
-				item: "Item",
-				qty: "Qty",
-				line: "Line total",
-				each: "each",
-				subtotal: "Subtotal",
-				discount: "Discount",
-				shipping: "Shipping",
-				total: "Total",
-				clear: "Clear cart",
-				checkout: "Checkout →",
-				confirmClear: "Remove everything from your cart?",
+				loading: "Sepet yükleniyor…",
+				retry: "Yeniden dene",
+				empty: "Sepetiniz boş",
+				continue: "← Alışverişe devam",
+				item: "Ürün",
+				qty: "Adet",
+				line: "Tutar",
+				each: "adet",
+				subtotal: "Ara toplam",
+				discount: "İndirim",
+				shipping: "Kargo",
+				total: "Toplam (KDV dahil)",
+				clear: "Sepeti boşalt",
+				checkout: "Ödeme →",
+				confirmClear: "Sepetteki her şey silinsin mi?",
 			};
 	const [cart, setCart] = useState<CartState | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -108,14 +108,14 @@ export default function CartPageIsland({
 		try {
 			const res = await fetch(`${API}/cart`, { credentials: "include" });
 			if (!res.ok) {
-				setError(`Failed to load cart (${res.status})`);
+				setError(`Sepet yüklenemedi (${res.status})`);
 				return;
 			}
 			const body = (await res.json()) as { cart: CartState };
 			setCart(body.cart);
 			setError(null);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		}
 	}, []);
 
@@ -149,7 +149,7 @@ export default function CartPageIsland({
 			const body = (await res.json()) as { cart: CartState };
 			setCart(body.cart);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setPending(false);
 		}
@@ -171,7 +171,7 @@ export default function CartPageIsland({
 			const body = (await res.json()) as { cart: CartState };
 			setCart(body.cart);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setPending(false);
 		}
@@ -197,7 +197,7 @@ export default function CartPageIsland({
 			}
 			if (body.cart) setCart(body.cart);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setPending(false);
 		}
@@ -235,7 +235,7 @@ export default function CartPageIsland({
 						<th scope="col" className="dc-th-item">{L.item}</th>
 						<th scope="col" className="dc-th-qty">{L.qty}</th>
 						<th scope="col" className="dc-th-total">{L.line}</th>
-						<th scope="col"><span className="dc-sr-only">Remove</span></th>
+						<th scope="col"><span className="dc-sr-only">Kaldır</span></th>
 					</tr>
 				</thead>
 				<tbody>

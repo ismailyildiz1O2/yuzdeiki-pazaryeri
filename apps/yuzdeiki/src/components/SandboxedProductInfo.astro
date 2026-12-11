@@ -42,7 +42,7 @@ const description = typeof data.short_description === "string"
 	)}
 	{description && <p class="sbx-desc">{description}</p>}
 	{!sellable ? (
-		<p class="sbx-note">This product type cannot be bought in this store.</p>
+		<p class="sbx-note">Bu ürün türü bu mağazada satılmaz.</p>
 	) : outOfStock ? (
 		<p class="sbx-note">Out of stock</p>
 	) : (

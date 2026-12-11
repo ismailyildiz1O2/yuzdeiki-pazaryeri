@@ -96,14 +96,22 @@ const recent   = products.slice(0, 8);
 // Pre-compute to avoid TS generics in JSX expressions
 const featuredPrice = featured ? fmt(featured.data.prices as PriceMap) : null;
 const featuredSlug  = featured ? `/shop/${featured.data.slug ?? featured.id}` : "/shop";
-const featuredType  = featured ? String(featured.data.type ?? "product") : "product";
+const typeName: Record<string, string> = {
+  simple: "Basit",
+  variable: "Varyasyonlu",
+  grouped: "Grup",
+  external: "Dış bağlantı",
+  subscription: "Abonelik",
+  product: "Ürün",
+};
+const featuredType  = featured ? (typeName[String(featured.data.type ?? "product")] ?? "Ürün") : "Ürün";
 const featuredTitle = featured ? String(featured.data.title ?? "") : "";
 const featuredGrad  = featured ? getGrad(String(featured.data.type)) : "";
 
 const recentCards = recent.map((p) => ({
   href:   `/shop/${p.data.slug ?? p.id}`,
   title:  String(p.data.title ?? ""),
-  type:   String(p.data.type ?? "simple"),
+  type:   typeName[String(p.data.type ?? "simple")] ?? "Ürün",
   price:  fmt(p.data.prices as PriceMap),
   grad:   getGrad(String(p.data.type)),
   isOut:  p.data.stock_status === "outofstock",
@@ -436,7 +444,7 @@ const marqueeLoop = marqueeItems.length
             <p class="hero-sub">{slide.sub}</p>
             <div class="hero-cta-row">
               <a href={slide.cta.href} class="btn-primary">{slide.cta.label}</a>
-              <a href="/shop" class="btn-ghost">View all</a>
+              <a href="/shop" class="btn-ghost">Tümünü gör</a>
             </div>
           </div>
 
@@ -533,7 +541,7 @@ const marqueeLoop = marqueeItems.length
         slug="homepage-products"
         fallbackEyebrow="The selection"
         fallbackTitle={`New in\nthis season`}
-        ctaLabelOverride={`View all ${products.length} products`}
+        ctaLabelOverride={`Tüm ürünler (${products.length})`}
         fallbackCtaHref="/shop"
       />
 
@@ -541,8 +549,8 @@ const marqueeLoop = marqueeItems.length
         {recentCards.map((c) => (
           <a href={c.href} class="product-card" aria-label={`${c.title}${c.price ? ` — ${c.price}` : ""}`}>
             <div class="product-card-img" style={`background: ${c.grad};`}>
-              {c.isOut  && <span class="product-badge-out">Sold out</span>}
-              {c.isFeat && <span class="product-badge-feat">Featured</span>}
+              {c.isOut  && <span class="product-badge-out">Tükendi</span>}
+              {c.isFeat && <span class="product-badge-feat">Öne çıkan</span>}
               <div class="product-card-img-overlay"></div>
             </div>
             <div class="product-card-body">
@@ -554,7 +562,7 @@ const marqueeLoop = marqueeItems.length
               }
             </div>
             <div class="product-card-hover">
-              <span>View product →</span>
+              <span>Ürünü gör →</span>
             </div>
           </a>
         ))}
@@ -583,7 +591,7 @@ const marqueeLoop = marqueeItems.length
           fallbackEyebrow="The Journal"
           fallbackTitle="From the editors"
           fallbackSubtitle="Product stories, buying guides, and notes from the workshop."
-          fallbackCtaLabel="View all posts"
+          fallbackCtaLabel="Tüm yazılar"
           fallbackCtaHref="/blog"
         />
 

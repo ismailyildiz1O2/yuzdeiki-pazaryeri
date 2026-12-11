@@ -121,7 +121,7 @@ export const ordersPublicRoutes = {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = (_c ?? (routeCtx as unknown as PluginContext)) as PluginContext;
 			const orderDraftId = parseDraftId(routeCtx.request);
-			if (!orderDraftId) return json({ error: "Missing orderDraftId" }, 400);
+			if (!orderDraftId) return json({ error: "Sipariş taslağı eksik" }, 400);
 
 			// Query by metadata.orderDraftId — not a first-class index, so we
 			// scan the most recent 200 orders (enough for any realistic race

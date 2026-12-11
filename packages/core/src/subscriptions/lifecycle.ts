@@ -154,7 +154,7 @@ function isProviderManaged(sub: Subscription): boolean {
 }
 
 function requireStripeClient(client: StripeClientOptions | undefined): StripeClientOptions {
-	if (!client) throw new Error("Stripe not configured");
+	if (!client) throw new Error("Stripe yapılandırılmadı");
 	return client;
 }
 

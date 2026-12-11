@@ -14,7 +14,8 @@ export function formatPrice(prices: PriceMap | undefined, currency?: string): st
 	const code = currency ?? Object.keys(prices)[0];
 	const price = code ? prices[code] : undefined;
 	if (!code || !price) return null;
-	return new Intl.NumberFormat("en-US", { style: "currency", currency: code }).format(
+	const locale = code.toUpperCase() === "TRY" ? "tr-TR" : "en-US";
+	return new Intl.NumberFormat(locale, { style: "currency", currency: code }).format(
 		price.amount / 100,
 	);
 }

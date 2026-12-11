@@ -114,7 +114,7 @@ export function toCreateCheckoutSessionInput(input: InitCheckoutInput): CreateCh
 			mapped.lineItems.push({
 				amount: chosen.amount,
 				currency: chosen.currency.toLowerCase(),
-				name: `Shipping · ${chosen.label}`,
+				name: `Kargo · ${chosen.label}`,
 				quantity: 1,
 				metadata: { kind: "shipping", ...chosen.metadata },
 				...(recurring ? { recurring } : {}),

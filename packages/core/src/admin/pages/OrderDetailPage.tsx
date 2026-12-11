@@ -69,14 +69,14 @@ const DESTRUCTIVE_STATUSES: ReadonlySet<OrderStatus> = new Set([
 ]);
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
-	pending: "Pending",
-	processing: "Processing",
-	"on-hold": "On hold",
-	completed: "Completed",
-	cancelled: "Cancelled",
-	refunded: "Refunded",
-	"partially-refunded": "Partially refunded",
-	failed: "Failed",
+	pending: "Beklemede",
+	processing: "Hazırlanıyor",
+	"on-hold": "Bekletildi",
+	completed: "Tamamlandı",
+	cancelled: "İptal",
+	refunded: "İade edildi",
+	"partially-refunded": "Kısmi iade",
+	failed: "Başarısız",
 };
 
 function currentOrderId(): string | null {
@@ -129,13 +129,13 @@ export function OrderDetailPage() {
 	}, [id, reload]);
 
 	if (!id) {
-		return <Alert type="warning" title="No order selected" />;
+		return <Alert type="warning" title="Sipariş seçilmedi" />;
 	}
 	if (loading) return <Loading />;
 	if (loadError || !data) {
 		return (
-			<Alert type="error" title="Could not load order">
-				{loadError ?? "Not found."}
+			<Alert type="error" title="Sipariş yüklenemedi">
+				{loadError ?? "Bulunamadı."}
 			</Alert>
 		);
 	}
@@ -149,8 +149,8 @@ export function OrderDetailPage() {
 			<ItemsCard items={items} />
 			<SplitSettlementCard order={order} />
 			{canRefund === false ? (
-				<Card title="Issue refund">
-					<Alert type="info" title="Admins only">
+				<Card title="İade yap">
+					<Alert type="info" title="Yalnızca yöneticiler">
 						Only an admin can issue refunds.
 					</Alert>
 				</Card>
@@ -204,10 +204,10 @@ function OrderHeader({
 				title: `Mark order ${order.orderNumber} as ${STATUS_LABEL[next].toLowerCase()}?`,
 				description:
 					next === "cancelled"
-						? "Cancelling a paid order does not refund the customer. Issue a refund separately if required."
+						? "Ödenmiş siparişi iptal etmek parayı iade etmez. Gerekirse ayrıca iade yapın."
 						: next === "refunded"
-							? "This only updates the order status. Use the refund panel below to actually return funds."
-							: "Marking failed is final for the customer facing status.",
+							? "Bu yalnızca sipariş durumunu değiştirir. Parayı iade paneliyle geri verin."
+							: "Başarısız işaretlemek müşterinin gördüğü durumu kapatır.",
 				confirmLabel: STATUS_LABEL[next],
 				destructive: true,
 			});
@@ -220,7 +220,7 @@ function OrderHeader({
 			await onChanged();
 		} catch (err) {
 			toast.error(
-				"Could not update order",
+				"Sipariş güncellenemedi",
 				err instanceof Error ? err.message : String(err),
 			);
 		} finally {
@@ -247,26 +247,26 @@ function OrderHeader({
 				</div>
 				<div style={rowStyle}>
 					<span>
-						<strong>Customer:</strong> {order.customerEmail}
+						<strong>Müşteri:</strong> {order.customerEmail}
 					</span>
 					<span>
-						<strong>Total:</strong> <MoneyDisplay value={order.total} />
+						<strong>Toplam:</strong> <MoneyDisplay value={order.total} />
 					</span>
 					<span>
-						<strong>Paid:</strong> <MoneyDisplay value={order.paidTotal} />
+						<strong>Ödenen:</strong> <MoneyDisplay value={order.paidTotal} />
 					</span>
 					<span>
-						<strong>Refunded:</strong>{" "}
+						<strong>İade:</strong>{" "}
 						<MoneyDisplay value={order.refundedTotal} />
 					</span>
 				</div>
 				<div style={{ fontSize: 13, color: T.text }}>
-					<strong>Ship to:</strong>{" "}
+					<strong>Teslimat:</strong>{" "}
 					{`${order.shippingAddress.line1}, ${order.shippingAddress.city}, ${order.shippingAddress.country}`}
 				</div>
 				{targets.length > 0 && (
 					<div style={{ ...rowStyle, marginTop: 4 }}>
-						<span style={{ fontSize: 13, color: T.text }}>Move to:</span>
+						<span style={{ fontSize: 13, color: T.text }}>Taşı:</span>
 						{targets.map((t) => (
 							<Button
 								key={t}
@@ -275,7 +275,7 @@ function OrderHeader({
 								disabled={pending !== null}
 								onClick={() => transition(t)}
 							>
-								{pending === t ? "Working…" : STATUS_LABEL[t]}
+								{pending === t ? "İşleniyor…" : STATUS_LABEL[t]}
 							</Button>
 						))}
 					</div>
@@ -291,9 +291,9 @@ function OrderHeader({
 
 function ItemsCard({ items }: { items: OrderItem[] }) {
 	return (
-		<Card title="Items">
+		<Card title="Kalemler">
 			{items.length === 0 ? (
-				<EmptyState title="No items on this order" />
+				<EmptyState title="Bu siparişte kalem yok" />
 			) : (
 				<Table<OrderItem>
 					data={items}
@@ -301,7 +301,7 @@ function ItemsCard({ items }: { items: OrderItem[] }) {
 					columns={[
 						{
 							key: "name",
-							header: "Item",
+							header: "Ürün",
 							render: (i) => (
 								<>
 									<div>{i.name}</div>
@@ -313,17 +313,17 @@ function ItemsCard({ items }: { items: OrderItem[] }) {
 						},
 						{
 							key: "qty",
-							header: "Qty",
+							header: "Adet",
 							render: (i) => i.quantity,
 						},
 						{
 							key: "unit",
-							header: "Unit",
+							header: "Birim",
 							render: (i) => <MoneyDisplay value={i.unitPrice} />,
 						},
 						{
 							key: "total",
-							header: "Total",
+							header: "Toplam",
 							render: (i) => <MoneyDisplay value={i.total} />,
 						},
 					]}
@@ -341,13 +341,13 @@ function SplitSettlementCard({ order }: { order: Order }) {
 	const split = order.providerSplits;
 	if (!split) return null;
 	return (
-		<Card title="Split settlement">
+		<Card title="Bölünmüş tahsilat">
 			<p style={{ color: T.textMuted, marginTop: 0 }}>
 				Reported by {split.providerId} when the payment was captured. This records what the
 				provider says each account earned; it does not change the shares DashCommerce
 				computed.
 			</p>
-			<Alert type="warning" title="Refunds on split payments">
+			<Alert type="warning" title="Bölünmüş ödemede iade">
 				A refund comes out of the platform balance; vendor shares are not recovered
 				automatically. If the provider cannot refund a split payment from DashCommerce, use
 				its dashboard.
@@ -358,30 +358,30 @@ function SplitSettlementCard({ order }: { order: Order }) {
 				columns={[
 					{
 						key: "vendor",
-						header: "Vendor",
-						render: (a) => a.vendorId ?? "Unmatched account",
+						header: "Satıcı",
+						render: (a) => a.vendorId ?? "Eşleşmeyen hesap",
 					},
 					{
 						key: "account",
-						header: "Account",
+						header: "Hesap",
 						render: (a) => a.accountReference,
 					},
 					{
 						key: "amount",
-						header: "Settled",
+						header: "Aktarılan",
 						render: (a) => <MoneyDisplay value={a.amount} />,
 					},
 				]}
 			/>
 			{split.platformRemainder && (
 				<p style={{ marginBottom: 4 }}>
-					<strong>Platform remainder:</strong>{" "}
+					<strong>Platform kalanı:</strong>{" "}
 					<MoneyDisplay value={split.platformRemainder} />
 				</p>
 			)}
 			{split.providerFee && (
 				<p style={{ marginBottom: 0 }}>
-					<strong>Provider fee:</strong> <MoneyDisplay value={split.providerFee} />
+					<strong>Sağlayıcı kesintisi:</strong> <MoneyDisplay value={split.providerFee} />
 				</p>
 			)}
 		</Card>
@@ -430,13 +430,13 @@ function RefundCard({
 		if (submitting.current) return;
 		const amount = attempt?.request.amount ?? Math.round((amountMajor ?? 0) * factor);
 		if (!Number.isSafeInteger(amount) || amount <= 0) {
-			toast.error("Enter a positive refund amount");
+			toast.error("Pozitif bir iade tutarı girin");
 			return;
 		}
 		if (!attempt && amount > remainingMinor) {
 			toast.error(
-				"Refund exceeds refundable balance",
-				"Reduce the amount to the remaining balance.",
+				"İade, iade edilebilir bakiyeyi aşıyor",
+				"Tutarı kalan bakiyeye indirin.",
 			);
 			return;
 		}
@@ -448,9 +448,9 @@ function RefundCard({
 			if (!activeAttempt) {
 				const fullRefund = amount === remainingMinor;
 				const ok = await confirm({
-					title: fullRefund ? "Refund the remaining balance?" : "Issue partial refund?",
+					title: fullRefund ? "Kalan bakiye iade edilsin mi?" : "Kısmi iade yapılsın mı?",
 					description: `The payment provider will refund ${formatMoney({ amount, currency: order.currency })} to the customer. This cannot be undone.`,
-					confirmLabel: "Issue refund",
+					confirmLabel: "İade yap",
 					destructive: true,
 				});
 				if (!ok) return;
@@ -473,21 +473,21 @@ function RefundCard({
 			);
 			if (result.refund?.status === "pending") {
 				setAttempt({ ...activeAttempt, providerPending: true });
-				toast.info("Refund is pending", "Check its status again for the provider’s final result.");
+				toast.info("İade beklemede", "Sağlayıcının son sonucu için durumu yeniden kontrol edin.");
 				return;
 			}
 			if (result.refund?.status === "failed") {
 				toast.error(
-					"Refund failed at the provider",
-					"The order was not changed. Start a new attempt when you are ready.",
+					"Sağlayıcı iadeyi reddetti",
+					"Sipariş değişmedi. Hazır olunca yeni deneme başlatın.",
 				);
 			} else if (result.refund?.status === "succeeded") {
 				toast.success(
-					"Refund issued",
+					"İade yapıldı",
 					`${formatMoney(result.refund.amount)} returned to customer.`,
 				);
 			} else {
-				throw new Error("The refund response did not include a recognized status.");
+				throw new Error("İade yanıtında tanınan bir durum yok.");
 			}
 			setAmountMajor(undefined);
 			setReason("");
@@ -495,7 +495,7 @@ function RefundCard({
 			setAttempt(null);
 			await onRefunded();
 		} catch (err) {
-			toast.error("Refund status unavailable", err instanceof Error ? err.message : String(err));
+			toast.error("İade durumu alınamadı", err instanceof Error ? err.message : String(err));
 		} finally {
 			submitting.current = false;
 			setPending(false);
@@ -503,9 +503,9 @@ function RefundCard({
 	}
 
 	return (
-		<Card title="Issue refund">
+		<Card title="İade yap">
 			{remainingMinor <= 0 && !attempt ? (
-				<Alert type="info" title="No refundable balance">
+				<Alert type="info" title="İade edilebilir bakiye yok">
 					This order has already been fully refunded or never captured
 					payment.
 				</Alert>
@@ -514,11 +514,11 @@ function RefundCard({
 					{attempt && !pending && (
 						<Alert
 							type="info"
-							title={attempt.providerPending ? "Refund pending" : "Refund status unavailable"}
+							title={attempt.providerPending ? "İade beklemede" : "İade durumu alınamadı"}
 						>
 							{attempt.providerPending
-								? "Check again for the provider’s final result."
-								: "Retry to check or submit the original refund with the same details."}
+								? "Sağlayıcının son sonucu için yeniden kontrol edin."
+								: "Aynı bilgilerle iadeyi yeniden kontrol edin veya gönderin."}
 						</Alert>
 					)}
 					<div style={{ fontSize: 13, color: T.text }}>
@@ -543,18 +543,18 @@ function RefundCard({
 								disabled={fieldsLocked}
 							/>
 						</FormField>
-						<FormField label="Reason" description="Optional, shown in refund history.">
+						<FormField label="Gerekçe" description="İsteğe bağlı, iade geçmişinde görünür.">
 							<Input
 								value={reason}
 								onChange={(e) => setReason(e.currentTarget.value)}
-								placeholder="e.g. Damaged on arrival"
+								placeholder="ör. Teslimatta hasarlı"
 								disabled={fieldsLocked}
 							/>
 						</FormField>
 					</div>
 					{items.some((i) => !i.isDigital) && (
 						<Toggle
-							label="Restock items"
+							label="Stoka geri al"
 							checked={restock}
 							onChange={setRestock}
 							disabled={fieldsLocked}
@@ -567,12 +567,12 @@ function RefundCard({
 							onClick={issueRefund}
 						>
 							{pending
-								? "Checking refund…"
+								? "İade kontrol ediliyor…"
 								: attempt?.providerPending
-									? "Check refund status"
+									? "İade durumunu kontrol et"
 									: attempt
-										? "Retry refund"
-										: "Issue refund"}
+										? "İadeyi yeniden dene"
+										: "İade yap"}
 						</Button>
 						<Button
 							variant="secondary"
@@ -594,9 +594,9 @@ function RefundCard({
 
 function RefundHistoryCard({ refunds }: { refunds: Refund[] }) {
 	return (
-		<Card title="Refund history">
+		<Card title="İade geçmişi">
 			{refunds.length === 0 ? (
-				<EmptyState title="No refunds issued yet" />
+				<EmptyState title="Henüz iade yok" />
 			) : (
 				<Table<Refund>
 					data={refunds}
@@ -604,22 +604,22 @@ function RefundHistoryCard({ refunds }: { refunds: Refund[] }) {
 					columns={[
 						{
 							key: "amt",
-							header: "Amount",
+							header: "Tutar",
 							render: (r) => <MoneyDisplay value={r.amount} />,
 						},
 						{
 							key: "reason",
-							header: "Reason",
+							header: "Gerekçe",
 							render: (r) => r.reason ?? "—",
 						},
 						{
 							key: "status",
-							header: "Status",
+							header: "Durum",
 							render: (r) => <StatusBadge status={r.status} />,
 						},
 						{
 							key: "when",
-							header: "When",
+							header: "Ne zaman",
 							render: (r) => new Date(r.createdAt).toLocaleString(),
 						},
 					]}

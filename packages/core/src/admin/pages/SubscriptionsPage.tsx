@@ -46,13 +46,13 @@ const STATUS_FILTERS: {
 	value: SubscriptionsFilters["status"];
 	label: string;
 }[] = [
-	{ value: "", label: "Any status" },
-	{ value: "active", label: "Active" },
-	{ value: "trialing", label: "Trialing" },
-	{ value: "past_due", label: "Past due" },
-	{ value: "paused", label: "Paused" },
-	{ value: "canceled", label: "Canceled" },
-	{ value: "unpaid", label: "Unpaid" },
+	{ value: "", label: "Tüm durumlar" },
+	{ value: "active", label: "Aktif" },
+	{ value: "trialing", label: "Deneme" },
+	{ value: "past_due", label: "Gecikmiş" },
+	{ value: "paused", label: "Duraklatıldı" },
+	{ value: "canceled", label: "İptal edildi" },
+	{ value: "unpaid", label: "Ödenmedi" },
 ];
 
 const INITIAL: SubscriptionsFilters = {
@@ -110,18 +110,18 @@ export function SubscriptionsPage() {
 			if (action === "cancel-now" || action === "cancel-eop") {
 				const immediate = action === "cancel-now";
 				const ok = await confirm({
-					title: immediate ? "Cancel subscription now?" : "Cancel at period end?",
+					title: immediate ? "Abonelik hemen iptal edilsin mi?" : "Dönem sonunda iptal edilsin mi?",
 					description: immediate
-						? "The customer loses access immediately. Any remaining time in the current period is not refunded automatically."
+						? "Müşteri erişimini hemen kaybeder. Kalan süre kendiliğinden iade edilmez."
 						: `Access continues until ${new Date(sub.currentPeriodEnd).toLocaleDateString()}, then the payment provider will cancel the subscription.`,
-					confirmLabel: immediate ? "Cancel now" : "Cancel at period end",
+					confirmLabel: immediate ? "Hemen iptal et" : "Dönem sonunda iptal",
 					destructive: true,
 				});
 				if (!ok) return;
 			}
 			if (action === "pause") {
 				const ok = await confirm({
-					title: "Pause subscription?",
+					title: "Abonelik duraklatılsın mı?",
 					description:
 						"The payment provider stops generating invoices until the subscription is resumed. The customer keeps their record but won't be billed.",
 					confirmLabel: "Pause",
@@ -135,22 +135,22 @@ export function SubscriptionsPage() {
 					await api.post(`${actionBase}&action=cancel`, {
 						mode: "at_period_end",
 					});
-					toast.success("Cancelling at period end");
+					toast.success("Dönem sonunda iptal edilecek");
 				} else if (action === "cancel-now") {
 					await api.post(`${actionBase}&action=cancel`, {
 						mode: "immediate",
 					});
-					toast.success("Subscription cancelled");
+					toast.success("Abonelik iptal edildi");
 				} else if (action === "pause") {
 					await api.post(`${actionBase}&action=pause`, {});
-					toast.success("Subscription paused");
+					toast.success("Abonelik duraklatıldı");
 				} else if (action === "resume") {
 					await api.post(`${actionBase}&action=resume`, {});
-					toast.success("Subscription resumed");
+					toast.success("Abonelik sürdürüldü");
 				}
 				await reload();
 			} catch (err) {
-				toast.error("Action failed", err instanceof Error ? err.message : String(err));
+				toast.error("İşlem başarısız", err instanceof Error ? err.message : String(err));
 			} finally {
 				setPending(null);
 			}
@@ -167,7 +167,7 @@ export function SubscriptionsPage() {
 	].filter((v) => v !== "" && v !== undefined).length;
 
 	return (
-		<Card title="Subscriptions">
+		<Card title="Abonelikler">
 			<div
 				style={{
 					display: "grid",
@@ -177,31 +177,31 @@ export function SubscriptionsPage() {
 				}}
 			>
 				<Select
-					label="Status"
+					label="Durum"
 					value={filters.status}
 					options={STATUS_FILTERS}
 					onChange={(e) => setFilter("status", e.currentTarget.value as SubscriptionStatus | "")}
 				/>
 				<Input
-					label="Customer email"
+					label="Müşteri e-postası"
 					value={filters.email}
 					onChange={(e) => setFilter("email", e.currentTarget.value)}
-					placeholder="e.g. alice@"
+					placeholder="ör. ayse@"
 				/>
 				<Input
-					label="Product id"
+					label="Ürün kimliği"
 					value={filters.productId}
 					onChange={(e) => setFilter("productId", e.currentTarget.value)}
 					placeholder="ULID or slug"
 				/>
 				<Input
-					label="Created from"
+					label="Başlangıç"
 					type="date"
 					value={filters.from}
 					onChange={(e) => setFilter("from", e.currentTarget.value)}
 				/>
 				<Input
-					label="Created to"
+					label="Bitiş"
 					type="date"
 					value={filters.to}
 					onChange={(e) => setFilter("to", e.currentTarget.value)}
@@ -226,18 +226,18 @@ export function SubscriptionsPage() {
 			)}
 
 			{error && (
-				<Alert type="error" title="Could not load subscriptions">
+				<Alert type="error" title="Abonelikler yüklenemedi">
 					{error}
 				</Alert>
 			)}
 
 			{items.length === 0 && !loading ? (
 				<EmptyState
-					title={activeFilters > 0 ? "No subscriptions match" : "No subscriptions yet"}
+					title={activeFilters > 0 ? "Eşleşen abonelik yok" : "Henüz abonelik yok"}
 					description={
 						activeFilters > 0
-							? "Try widening your filters."
-							: "Once a customer checks out with a subscription product, it will show up here."
+							? "Süzgeçleri genişletin."
+							: "Müşteri abonelik ürünü alınca burada görünür."
 					}
 				/>
 			) : (
@@ -248,12 +248,12 @@ export function SubscriptionsPage() {
 						columns={[
 							{
 								key: "provider",
-								header: "Provider",
+								header: "Sağlayıcı",
 								render: (s) => s.providerLabel ?? s.providerId ?? "Stripe",
 							},
 							{
 								key: "status",
-								header: "Status",
+								header: "Durum",
 								render: (s) => (
 									<div
 										style={{
@@ -264,14 +264,14 @@ export function SubscriptionsPage() {
 									>
 										<StatusBadge status={s.status} />
 										{s.cancelAtPeriodEnd && (
-											<span style={{ fontSize: 12, color: T.warning }}>Cancels at period end</span>
+											<span style={{ fontSize: 12, color: T.warning }}>Dönem sonunda iptal</span>
 										)}
 									</div>
 								),
 							},
 							{
 								key: "amt",
-								header: "Amount",
+								header: "Tutar",
 								render: (s) => (
 									<>
 										<MoneyDisplay value={renewalAmountOf(s)} />
@@ -284,7 +284,7 @@ export function SubscriptionsPage() {
 							},
 							{
 								key: "period",
-								header: "Current period",
+								header: "Cari dönem",
 								render: (s) =>
 									`${new Date(s.currentPeriodStart).toLocaleDateString()} → ${new Date(
 										s.currentPeriodEnd,
@@ -307,7 +307,7 @@ export function SubscriptionsPage() {
 						}}
 					>
 						{loading ? (
-							<Loading label="Loading…" />
+							<Loading label="Yükleniyor…" />
 						) : hasMore ? (
 							<Button variant="secondary" onClick={loadMore}>
 								Load more
@@ -335,7 +335,7 @@ function SubscriptionActions({
 }) {
 	const isPendingHere = pending?.id === sub.id;
 	const label = (action: Action, fallback: string): string => {
-		if (isPendingHere && pending?.action === action) return "Working…";
+		if (isPendingHere && pending?.action === action) return "İşleniyor…";
 		return fallback;
 	};
 
@@ -348,7 +348,7 @@ function SubscriptionActions({
 					disabled={isPendingHere}
 					onClick={() => onAct("resume")}
 				>
-					{label("resume", "Resume")}
+					{label("resume", "Sürdür")}
 				</Button>
 			)}
 			{isPausable(sub) && (
@@ -358,7 +358,7 @@ function SubscriptionActions({
 					disabled={isPendingHere}
 					onClick={() => onAct("pause")}
 				>
-					{label("pause", "Pause")}
+					{label("pause", "Duraklat")}
 				</Button>
 			)}
 			{isCancellable(sub) && (
@@ -370,7 +370,7 @@ function SubscriptionActions({
 							disabled={isPendingHere}
 							onClick={() => onAct("cancel-eop")}
 						>
-							{label("cancel-eop", "Cancel at period end")}
+							{label("cancel-eop", "Dönem sonunda iptal")}
 						</Button>
 					)}
 					<Button
@@ -379,7 +379,7 @@ function SubscriptionActions({
 						disabled={isPendingHere}
 						onClick={() => onAct("cancel-now")}
 					>
-						{label("cancel-now", "Cancel now")}
+						{label("cancel-now", "Hemen iptal et")}
 					</Button>
 				</>
 			)}

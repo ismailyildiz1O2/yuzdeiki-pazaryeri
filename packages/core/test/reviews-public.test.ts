@@ -239,13 +239,13 @@ describe("publicReviewAuthorName", () => {
 				customerEmail: "x@y.z",
 				verifiedPurchase: true,
 			}),
-		).toBe("Verified buyer");
+		).toBe("Doğrulanmış alıcı");
 		expect(
 			publicReviewAuthorName({
 				customerName: "   ",
 				verifiedPurchase: false,
 			}),
-		).toBe("Customer");
+		).toBe("Müşteri");
 	});
 });
 

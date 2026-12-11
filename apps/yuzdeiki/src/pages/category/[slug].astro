@@ -68,7 +68,7 @@ const otherCategories = allTerms
       {term.description && <p class="cat-desc">{term.description}</p>}
       <div class="cat-meta">
         <span class="cat-count">
-          {products.length} {products.length === 1 ? "product" : "products"}
+          {products.length} ürün
         </span>
       </div>
     </div>
@@ -81,7 +81,7 @@ const otherCategories = allTerms
       {otherCategories.map((c) => (
         <a href={`/category/${c.slug}`} class="cat-nav-link">{c.label}</a>
       ))}
-      <a href="/shop" class="cat-nav-link cat-nav-all">All products</a>
+      <a href="/shop" class="cat-nav-link cat-nav-all">Tüm ürünler</a>
     </div>
   </div>
 
@@ -90,10 +90,10 @@ const otherCategories = allTerms
     {products.length === 0 ? (
       <div class="cat-empty">
         <div class="cat-empty-icon" aria-hidden="true">◈</div>
-        <h2>No products yet</h2>
+        <h2>Henüz ürün yok</h2>
         <p>
           This category is empty for now.
-          <a href="/shop">Browse all products →</a>
+          <a href="/shop">Tüm ürünlere bak →</a>
         </p>
       </div>
     ) : (

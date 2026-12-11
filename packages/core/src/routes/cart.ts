@@ -215,7 +215,7 @@ export const cartRoutes = {
 
 			const product = await loadProduct(ctx, body.productId);
 			if (!product) {
-				return errorResponse("Product not found or unavailable", 404, setCookie);
+				return errorResponse("Ürün bulunamadı veya satışta değil", 404, setCookie);
 			}
 
 			// emdash stores commerce fields under their snake_case slugs.
@@ -230,7 +230,7 @@ export const cartRoutes = {
 			const productId = product.id;
 
 			if (fields.type === "variable" && !body.variantId) {
-				return errorResponse("Choose a variant for this product", 400, setCookie);
+				return errorResponse("Bu ürün için bir seçenek seçin", 400, setCookie);
 			}
 
 			let variant = null;
@@ -238,7 +238,7 @@ export const cartRoutes = {
 				variant = await getVariant(ctx, body.variantId);
 				if (!isVariantOfProduct(variant, productId)) {
 					return errorResponse(
-						"Variant does not belong to this product or is inactive",
+						"Seçenek bu ürüne ait değil veya kapalı",
 						400,
 						setCookie,
 					);
@@ -260,7 +260,7 @@ export const cartRoutes = {
 				const hint =
 					switchable.length > 0
 						? `Try switching the storefront currency to ${switchable.join(", ")}.`
-						: "Ask the shop operator to price this product in your currency.";
+						: "Bu para biriminde fiyat için mağazaya yazın.";
 				return jsonResponse(
 					{
 						error: `This product isn't priced in ${cart.currency}. ${hint}`,
@@ -517,7 +517,7 @@ export const cartRoutes = {
 		handler: async (routeCtx: RouteContext, _ctx?: PluginContext) => {
 			const ctx = (_ctx ?? (routeCtx as unknown as PluginContext)) as PluginContext;
 			const body = routeCtx.input as { code?: string };
-			if (!body.code) return errorResponse("code required", 400);
+			if (!body.code) return errorResponse("Kod gerekli", 400);
 			const { sessionId, setCookie } = resolveSessionId(routeCtx.request);
 			const cart = await getOrCreate(ctx, sessionId, await defaultCurrency(ctx));
 
@@ -531,7 +531,7 @@ export const cartRoutes = {
 				limit: 1,
 			});
 			const row = result.items[0];
-			if (!row) return errorResponse("Coupon not found", 404, setCookie);
+			if (!row) return errorResponse("Kupon bulunamadı", 404, setCookie);
 			const coupon: Coupon = { ...row.data, id: row.id };
 
 			const validation = validateCoupon(coupon, { cart });
@@ -553,7 +553,7 @@ export const cartRoutes = {
 				return cartResponse(saved, setCookie);
 			} catch (err) {
 				return errorResponse(
-					err instanceof Error ? err.message : "Could not apply coupon",
+					err instanceof Error ? err.message : "Kupon uygulanamadı",
 					409,
 					setCookie,
 				);
@@ -577,7 +577,7 @@ export const cartRoutes = {
 			const idx = parts.lastIndexOf("coupon");
 			const pathCode = idx !== -1 ? parts[idx + 1] : undefined;
 			const code = qsCode ?? pathCode;
-			if (!code) return errorResponse("code required", 400);
+			if (!code) return errorResponse("Kod gerekli", 400);
 			if (routeCtx.request.method.toUpperCase() !== "DELETE") {
 				return errorResponse("Use DELETE to remove a coupon", 405);
 			}
@@ -747,7 +747,7 @@ export const cartRoutes = {
 		}));
 		const zone = pickZone(cart.shippingAddress, zones);
 		if (!zone) {
-			return errorResponse("No shipping zone matches the address", 409, setCookie);
+			return errorResponse("Bu adrese uyan kargo bölgesi yok", 409, setCookie);
 		}
 		// Fetch all methods and filter in JS — EmDash's .where builds SQLite-style
 		// SQL that breaks on Postgres (syntax error near "="). This fetch+filter
@@ -796,7 +796,7 @@ export const cartRoutes = {
 			const pathToken = tokenIdx !== -1 ? parts[tokenIdx + 1] : undefined;
 			const token = qsToken ?? pathToken;
 			if (!token) {
-				return new Response(JSON.stringify({ error: "Missing token" }), {
+				return new Response(JSON.stringify({ error: "Bağlantı eksik" }), {
 					status: 400,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -810,7 +810,7 @@ export const cartRoutes = {
 			}
 			const cart = await getCart(ctx, verified.sessionId);
 			if (!cart) {
-				return new Response(JSON.stringify({ error: "Cart no longer exists" }), {
+				return new Response(JSON.stringify({ error: "Sepet artık yok" }), {
 					status: 410,
 					headers: { "Content-Type": "application/json" },
 				});

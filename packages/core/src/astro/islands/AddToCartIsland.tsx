@@ -51,7 +51,7 @@ export default function AddToCartIsland({
 		);
 		if (!res.ok) {
 			const body = (await res.json().catch(() => ({}))) as { error?: string };
-			setError(body.error ?? `Could not switch currency to ${next}`);
+			setError(body.error ?? `Para birimi ${next} yapılamadı`);
 			return;
 		}
 		setMismatch(null);
@@ -76,7 +76,7 @@ export default function AddToCartIsland({
 
 	async function add() {
 		if (!productId) {
-			setError("Missing product id. Check the page that renders this component.");
+			setError("Ürün kimliği yok.");
 			return;
 		}
 		setError(null);
@@ -118,15 +118,15 @@ export default function AddToCartIsland({
 						cartCurrency: body.cartCurrency,
 						switchableCurrencies: body.switchableCurrencies,
 					});
-					setError(body.error ?? "Product not priced in your currency.");
+					setError(body.error ?? "Ürünün seçtiğiniz para biriminde fiyatı yok.");
 					return;
 				}
-				setError(body.error ?? `Could not add to cart (${res.status})`);
+				setError(body.error ?? `Sepete eklenemedi (${res.status})`);
 				return;
 			}
 			window.dispatchEvent(new CustomEvent("dashcommerce:cart-updated"));
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setAdding(false);
 		}
@@ -176,12 +176,12 @@ export default function AddToCartIsland({
 					disabled={disabled || adding || needsVariantPick}
 					onClick={add}
 				>
-					{adding ? "Adding…" : needsVariantPick ? "Pick a variant" : label}
+					{adding ? "Ekleniyor…" : needsVariantPick ? "Seçenek seçin" : label}
 				</button>
 			</div>
 			{error && <p role="alert" className="dc-add-to-cart__error">{error}</p>}
 			{mismatch && (
-				<div className="dc-currency-mismatch" role="group" aria-label="Switch currency">
+				<div className="dc-currency-mismatch" role="group" aria-label="Para birimini değiştir">
 					{mismatch.switchableCurrencies.map((c) => (
 						<button
 							key={c}

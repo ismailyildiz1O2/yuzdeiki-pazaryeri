@@ -178,7 +178,13 @@ const metaDescription = descStr.length > 0
       {/* Product type badge */}
       <div class="pdp-type-badge">
         <span class="pdp-type-dot"></span>
-        {(d.type as string) ?? "product"}
+        {{
+          simple: "Basit",
+          variable: "Varyasyonlu",
+          grouped: "Grup",
+          external: "Dış bağlantı",
+          subscription: "Abonelik",
+        }[(d.type as string) ?? ""] ?? "Ürün"}
       </div>
 
       {/* SKU */}
@@ -196,7 +202,7 @@ const metaDescription = descStr.length > 0
         <div class="pdp-taxonomies">
           {productCategories.length > 0 && (
             <div class="pdp-tax-row">
-              <span class="pdp-tax-label">In</span>
+              <span class="pdp-tax-label">Kategori</span>
               {productCategories.map((c) => (
                 <a href={`/category/${c.slug}`} class="pdp-chip pdp-chip-cat">
                   {c.label}
@@ -206,7 +212,7 @@ const metaDescription = descStr.length > 0
           )}
           {productTags.length > 0 && (
             <div class="pdp-tax-row">
-              <span class="pdp-tax-label">Tagged</span>
+              <span class="pdp-tax-label">Etiket</span>
               {productTags.map((t) => (
                 <a href={`/tag/${t.slug}`} class="pdp-chip pdp-chip-tag">
                   <span class="pdp-chip-hash">#</span>{t.label}
@@ -231,7 +237,7 @@ const metaDescription = descStr.length > 0
   <!-- Related products -->
   {related.length > 0 && (
     <section class="container related-section">
-      <h2 class="related-title">More like this</h2>
+      <h2 class="related-title">Benzer kitaplar</h2>
       <div class="related-grid">
         {relatedCards.map((c) => (
           <a href={c.href} class="related-card">

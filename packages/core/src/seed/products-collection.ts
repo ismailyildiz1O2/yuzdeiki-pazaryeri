@@ -66,8 +66,8 @@ export function defineProductsCollection(
 	options: DefineProductsCollectionOptions = {},
 ): Record<string, unknown> {
 	const slug = options.slug ?? "products";
-	const label = options.label ?? "Products";
-	const labelSingular = options.labelSingular ?? "Product";
+	const label = options.label ?? "Ürünler";
+	const labelSingular = options.labelSingular ?? "Ürün";
 	const urlPattern = options.urlPattern ?? "/shop/{slug}";
 	// suggestedCurrencies is now vestigial — the price editor widget reads
 	// the live `enabledCurrencies` setting at runtime. Kept in the options
@@ -79,16 +79,16 @@ export function defineProductsCollection(
 	const fields: Record<string, unknown>[] = [
 		{
 			slug: "title",
-			label: "Title",
+			label: "Başlık",
 			type: "string",
 			required: true,
 			searchable: true,
 		},
 		{
 			slug: "featured_image",
-			label: "Featured Image",
+			label: "Kapak görseli",
 			type: "image",
-			help: "Primary image used on the PDP and in shop listings.",
+			help: "Ürün sayfasında ve vitrinde kullanılan kapak görseli.",
 		},
 		// Emdash's repeater field type doesn't allow `image` sub-fields (only
 		// primitive scalars are permitted inside a repeater). Rather than ship
@@ -98,36 +98,46 @@ export function defineProductsCollection(
 		// none are configured.
 		{
 			slug: "gallery_2",
-			label: "Gallery Image 2",
+			label: "Galeri görseli 2",
 			type: "image",
 		},
 		{
 			slug: "gallery_3",
-			label: "Gallery Image 3",
+			label: "Galeri görseli 3",
 			type: "image",
 		},
 		{
 			slug: "gallery_4",
-			label: "Gallery Image 4",
+			label: "Galeri görseli 4",
 			type: "image",
 		},
 		{
 			slug: "gallery_5",
-			label: "Gallery Image 5",
+			label: "Galeri görseli 5",
 			type: "image",
 		},
 		{
 			slug: "description",
-			label: "Description",
+			label: "Açıklama",
 			type: "portableText",
 			searchable: true,
 		},
 		{
 			slug: "type",
-			label: "Product Type",
+			label: "Ürün türü",
 			type: "select",
 			required: true,
-			options: ALL_PRODUCT_TYPES.map((t) => ({ value: t, label: t })),
+			options: ALL_PRODUCT_TYPES.map((t) => ({
+				value: t,
+				label:
+					{
+						simple: "Basit",
+						variable: "Varyasyonlu",
+						grouped: "Grup",
+						external: "Dış bağlantı",
+						subscription: "Abonelik",
+					}[t] ?? t,
+			})),
 			default: "simple",
 		},
 		{
@@ -136,128 +146,128 @@ export function defineProductsCollection(
 			type: "string",
 			required: true,
 			unique: true,
-			help: "Stock-keeping unit. Must be unique across all products.",
+			help: "Stok kodu. Tüm ürünlerde benzersiz olmalıdır.",
 		},
 		{
 			slug: "prices",
-			label: "Prices",
+			label: "Fiyatlar",
 			type: "json",
 			required: true,
 			widget: "dashcommerce:price-map",
-			help: "Set a price in each currency your store accepts. Customers whose cart is set to an unpriced currency will not be able to add this product.",
+			help: "Mağazanın kabul ettiği her para birimine fiyat girin. Fiyatı olmayan para biriminde ürün sepete eklenemez. Tutarlar kuruştur.",
 		},
 		{
 			slug: "manage_stock",
-			label: "Track Inventory",
+			label: "Stok takibi",
 			type: "boolean",
 			default: true,
 		},
 		{
 			slug: "stock_quantity",
-			label: "Stock Quantity",
+			label: "Stok adedi",
 			type: "integer",
 		},
 		{
 			slug: "stock_status",
-			label: "Stock Status",
+			label: "Stok durumu",
 			type: "select",
 			required: true,
 			default: "instock",
 			options: [
-				{ value: "instock", label: "In stock" },
-				{ value: "outofstock", label: "Out of stock" },
-				{ value: "onbackorder", label: "On backorder" },
+				{ value: "instock", label: "Stokta" },
+				{ value: "outofstock", label: "Stokta yok" },
+				{ value: "onbackorder", label: "Sipariş üzerine" },
 			],
 		},
 		{
 			slug: "backorders",
-			label: "Allow Backorders",
+			label: "Ön sipariş",
 			type: "select",
 			default: "no",
 			options: [
-				{ value: "no", label: "Do not allow" },
-				{ value: "notify", label: "Allow, but notify customer" },
-				{ value: "yes", label: "Allow" },
+				{ value: "no", label: "İzin verme" },
+				{ value: "notify", label: "İzin ver, müşteriyi uyar" },
+				{ value: "yes", label: "İzin ver" },
 			],
 		},
 		{
 			slug: "low_stock_threshold",
-			label: "Low-stock Threshold",
+			label: "Düşük stok eşiği",
 			type: "integer",
-			help: "Triggers the LowStockAlerts widget when stock crosses below this value.",
+			help: "Stok bu değerin altına düşünce düşük stok uyarısı çıkar.",
 		},
 		{
 			slug: "weight_grams",
-			label: "Weight (g)",
+			label: "Ağırlık (g)",
 			type: "integer",
-			help: "Used by weight-based shipping calculations.",
+			help: "Ağırlığa göre kargo hesabında kullanılır.",
 		},
 		{
 			slug: "tax_class",
-			label: "Tax Class",
+			label: "Vergi sınıfı",
 			type: "string",
 			default: "standard",
 		},
 		{
 			slug: "shipping_class_slug",
-			label: "Shipping Class",
+			label: "Kargo sınıfı",
 			type: "string",
-			help: "Must match a ShippingClass slug configured in DashCommerce → Shipping.",
+			help: "DashCommerce → Kargo altındaki bir kargo sınıfının kısa adıyla aynı olmalıdır.",
 		},
 		{
 			slug: "featured",
-			label: "Featured",
+			label: "Öne çıkan",
 			type: "boolean",
 			default: false,
 		},
 		{
 			slug: "is_downloadable",
-			label: "Downloadable",
+			label: "İndirilebilir",
 			type: "boolean",
 			default: false,
 		},
 		{
 			slug: "is_virtual",
-			label: "Virtual (no shipping)",
+			label: "Sanal (kargo yok)",
 			type: "boolean",
 			default: false,
 		},
 		{
 			slug: "downloadable_files",
-			label: "Downloadable Files",
+			label: "İndirilebilir dosyalar",
 			type: "json",
-			help: 'JSON array. Each entry: { "name": "Manual.pdf", "mediaId": "01K..." } or { "name": "...", "url": "https://..." }. Only used when Downloadable is on.',
+			help: 'JSON dizi. Her kayıt: { "name": "Kilavuz.pdf", "mediaId": "01K..." } veya { "name": "...", "url": "https://..." }. Yalnızca indirilebilir ürünlerde kullanılır.',
 		},
 		{
 			slug: "subscription_config",
-			label: "Subscription Config",
+			label: "Abonelik ayarı",
 			type: "json",
-			help: 'Required for subscription products. JSON: { "interval": "month", "intervalCount": 1, "trialDays": 7 }. Interval is one of day | week | month | year.',
+			help: 'Abonelik ürünlerinde zorunlu. JSON: { "interval": "month", "intervalCount": 1, "trialDays": 7 }. Aralık: day, week, month veya year.',
 		},
 		{
 			slug: "child_product_ids",
-			label: "Child Products (for grouped type)",
+			label: "Alt ürünler (grup türü)",
 			type: "json",
-			help: 'JSON array of product ULIDs, e.g. ["01KP...", "01KP..."]. Only used when Product Type = grouped.',
+			help: 'Ürün kimliklerinin JSON dizisi, ör. ["01KP...", "01KP..."]. Yalnızca grup türünde kullanılır.',
 		},
 		{
 			slug: "product_url",
-			label: "Product URL (for external type)",
+			label: "Ürün adresi (dış tür)",
 			type: "string",
-			help: "Affiliate / external link. Only used when Product Type = external.",
+			help: "Dış bağlantı. Yalnızca dış ürün türünde kullanılır.",
 		},
 		{
 			slug: "button_text",
-			label: "Button Text (for external type)",
+			label: "Düğme yazısı (dış tür)",
 			type: "string",
-			default: "Buy now",
+			default: "Satın al",
 		},
 		{
 			slug: "vendor_id",
-			label: "Vendor",
+			label: "Satıcı",
 			type: "string",
 			widget: "dashcommerce:vendor-select",
-			help: "Marketplace vendor whose Stripe Connect account receives funds for this product. Only active when multi-vendor is enabled in Settings.",
+			help: "Bu ürünün hakedişini alacak satıcı. Çok satıcılı pazaryeri Ayarlar’da açıkken kullanılır.",
 		},
 	];
 
@@ -288,16 +298,16 @@ export function defineProductTaxonomies(): Record<string, unknown>[] {
 	return [
 		{
 			name: "product_category",
-			label: "Product Categories",
-			labelSingular: "Product Category",
+			label: "Ürün kategorileri",
+			labelSingular: "Ürün kategorisi",
 			hierarchical: true,
 			collections: ["products"],
 			terms: [],
 		},
 		{
 			name: "product_tag",
-			label: "Product Tags",
-			labelSingular: "Product Tag",
+			label: "Ürün etiketleri",
+			labelSingular: "Ürün etiketi",
 			hierarchical: false,
 			collections: ["products"],
 			terms: [],

@@ -48,7 +48,7 @@ function withPortals<P extends object>(Component: ComponentType<P>): ComponentTy
 			</>
 		);
 	}
-	Wrapped.displayName = `WithPortals(${Component.displayName ?? Component.name ?? "Page"})`;
+	Wrapped.displayName = `WithPortals(${Component.displayName ?? Component.name ?? "Sayfa"})`;
 	return Wrapped;
 }
 

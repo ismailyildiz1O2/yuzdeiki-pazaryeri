@@ -22,16 +22,16 @@ export interface ComposeDunningInput {
 export function composeDunning(input: ComposeDunningInput): ComposedEmail {
 	const { customer, invoice, siteName, portalUrl } = input;
 
-	const subject = "Action required: payment failed for your subscription";
+	const subject = "İşlem gerekli: abonelik ödemesi alınamadı";
 
 	const text = [
 		greet(customer.firstName),
 		"",
-		`We couldn't collect your most recent subscription payment of ${formatMoney(invoice.amount)}.`,
-		"Stripe will retry automatically, but you can update your payment method any time.",
+		`Son abonelik ödemeniz olan ${formatMoney(invoice.amount)} tahsil edilemedi.`,
+		"Sağlayıcı yeniden deneyecek. Ödeme yönteminizi istediğiniz zaman güncelleyebilirsiniz.",
 		"",
-		`Attempt: ${invoice.attemptCount}`,
-		portalUrl ? `Update payment method: ${portalUrl}` : "",
+		`Deneme: ${invoice.attemptCount}`,
+		portalUrl ? `Ödeme yöntemini güncelle: ${portalUrl}` : "",
 		"",
 		`— ${siteName}`,
 	]
@@ -39,18 +39,18 @@ export function composeDunning(input: ComposeDunningInput): ComposedEmail {
 		.join("\n");
 
 	const body = `
-	<h1>Payment failed — action needed</h1>
+	<h1>Ödeme alınamadı</h1>
 	<p>${escapeHtml(greet(customer.firstName))}</p>
-	<p>We couldn't collect your most recent subscription payment of <strong>${escapeHtml(formatMoney(invoice.amount))}</strong>. Stripe will retry automatically, but the fastest fix is to update your card.</p>
-	${portalUrl ? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(portalUrl)}">Update payment method</a></p>` : ""}
-	<p class="muted" style="margin-top:16px;">Retry attempt ${invoice.attemptCount}. If you've already updated your card, ignore this message.</p>`;
+	<p>Son abonelik ödemeniz olan <strong>${escapeHtml(formatMoney(invoice.amount))}</strong> tahsil edilemedi. Sağlayıcı yeniden deneyecek; en hızlı çözüm kartı güncellemektir.</p>
+	${portalUrl ? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(portalUrl)}">Ödeme yöntemini güncelle</a></p>` : ""}
+	<p class="muted" style="margin-top:16px;">Deneme ${invoice.attemptCount}. Kartı güncellediyseniz bu iletiyi yok sayın.</p>`;
 
 	return {
 		subject,
 		text,
 		html: renderHtml({
 			siteName,
-			preheader: `Payment failed — ${formatMoney(invoice.amount)}`,
+			preheader: `Ödeme alınamadı — ${formatMoney(invoice.amount)}`,
 			body,
 		}),
 	};

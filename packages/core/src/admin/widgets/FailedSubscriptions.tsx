@@ -22,7 +22,7 @@ export function FailedSubscriptions() {
 	if (!data) return <Loading />;
 
 	if ((data.count ?? 0) === 0) {
-		return <p style={{ margin: 0 }}>All subscriptions current ✓</p>;
+		return <p style={{ margin: 0 }}>Tüm abonelikler güncel ✓</p>;
 	}
 
 	return (

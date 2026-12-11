@@ -25,7 +25,7 @@ export function RecentOrders() {
 	}, [api]);
 
 	if (rows === null) return <Loading />;
-	if (rows.length === 0) return <p style={{ margin: 0 }}>No orders yet.</p>;
+	if (rows.length === 0) return <p style={{ margin: 0 }}>Henüz sipariş yok.</p>;
 
 	return (
 		<ul style={{ margin: 0, paddingLeft: 0, listStyle: "none" }}>

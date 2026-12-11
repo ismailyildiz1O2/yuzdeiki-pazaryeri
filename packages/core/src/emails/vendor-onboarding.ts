@@ -26,34 +26,34 @@ export function composeVendorInvite(
 	input: ComposeVendorInviteInput,
 ): ComposedEmail {
 	const { vendor, onboardingUrl, siteName } = input;
-	const subject = `Finish setting up your ${siteName} seller account`;
+	const subject = `${siteName} satıcı hesabınızı tamamlayın`;
 
 	const text = [
-		`Hi ${vendor.name || "there"},`,
+		`Merhaba${vendor.name ? ` ${vendor.name}` : ""},`,
 		"",
-		`You've been invited to sell on ${siteName}. To accept payouts we need a few`,
-		"details from Stripe (their standard KYC form — typically under 5 minutes).",
+		`${siteName} üzerinde satışa davet edildiniz. Hakediş alabilmek için kimlik doğrulamasını`,
+		"tamamlamanız gerekir (genellikle birkaç dakika).",
 		"",
-		`Complete onboarding: ${onboardingUrl}`,
+		`Katılımı tamamla: ${onboardingUrl}`,
 		"",
-		"The link expires after a few minutes for security; request a new one if it has.",
+		"Bağlantı güvenlik için kısa süre geçerlidir. Süresi dolduysa yenisini isteyin.",
 		"",
 		`— ${siteName}`,
 	].join("\n");
 
 	const body = `
-	<h1>Finish setting up your seller account</h1>
-	<p>Hi ${escapeHtml(vendor.name || "there")},</p>
-	<p>You've been invited to sell on <strong>${escapeHtml(siteName)}</strong>. To accept payouts we need a few details from Stripe (their standard KYC form — typically under 5 minutes).</p>
-	<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(onboardingUrl)}">Complete onboarding</a></p>
-	<p class="muted" style="margin-top:16px;">The link expires after a few minutes for security. If it has, request a new one from the merchant.</p>`;
+	<h1>Satıcı hesabınızı tamamlayın</h1>
+	<p>Merhaba ${escapeHtml(vendor.name || "")},</p>
+	<p><strong>${escapeHtml(siteName)}</strong> üzerinde satışa davet edildiniz. Hakediş alabilmek için kimlik doğrulamasını tamamlayın.</p>
+	<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(onboardingUrl)}">Katılımı tamamla</a></p>
+	<p class="muted" style="margin-top:16px;">Bağlantı güvenlik için kısa süre geçerlidir. Süresi dolduysa mağazadan yenisini isteyin.</p>`;
 
 	return {
 		subject,
 		text,
 		html: renderHtml({
 			siteName,
-			preheader: `Complete your ${siteName} seller onboarding`,
+			preheader: `${siteName} satıcı katılımını tamamlayın`,
 			body,
 		}),
 	};
@@ -90,15 +90,15 @@ export function composeVendorActivated(
 	input: ComposeVendorActivatedInput,
 ): ComposedEmail {
 	const { vendor, siteName, dashboardUrl } = input;
-	const subject = `You're approved — welcome to ${siteName}`;
+	const subject = `Onaylandınız — ${siteName} hoş geldiniz`;
 
 	const text = [
-		`Hi ${vendor.name || "there"},`,
+		`Merhaba${vendor.name ? ` ${vendor.name}` : ""},`,
 		"",
-		`Your seller account is verified and active on ${siteName}.`,
-		"You can now receive orders and payouts to your connected bank.",
+		`Satıcı hesabınız ${siteName} üzerinde doğrulandı ve aktif.`,
+		"Artık sipariş ve hakediş alabilirsiniz.",
 		"",
-		dashboardUrl ? `Open your seller dashboard: ${dashboardUrl}` : "",
+		dashboardUrl ? `Satıcı paneli: ${dashboardUrl}` : "",
 		"",
 		`— ${siteName}`,
 	]
@@ -106,17 +106,17 @@ export function composeVendorActivated(
 		.join("\n");
 
 	const body = `
-	<h1>You're approved</h1>
-	<p>Hi ${escapeHtml(vendor.name || "there")},</p>
-	<p>Your seller account is verified and active on <strong>${escapeHtml(siteName)}</strong>. You can now receive orders and payouts to your connected bank.</p>
-	${dashboardUrl ? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(dashboardUrl)}">Open seller dashboard</a></p>` : ""}`;
+	<h1>Hesabınız onaylandı</h1>
+	<p>Merhaba ${escapeHtml(vendor.name || "")},</p>
+	<p>Satıcı hesabınız <strong>${escapeHtml(siteName)}</strong> üzerinde doğrulandı ve aktif. Artık sipariş ve hakediş alabilirsiniz.</p>
+	${dashboardUrl ? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(dashboardUrl)}">Satıcı panelini aç</a></p>` : ""}`;
 
 	return {
 		subject,
 		text,
 		html: renderHtml({
 			siteName,
-			preheader: `Your seller account is active on ${siteName}`,
+			preheader: `Satıcı hesabınız ${siteName} üzerinde aktif`,
 			body,
 		}),
 	};

@@ -76,7 +76,7 @@ export function canSwitchCurrency(cart: CartState): boolean {
 
 export function switchCurrency(cart: CartState, currency: CurrencyCode): CartState {
 	if (!canSwitchCurrency(cart)) {
-		throw new Error("Cannot switch currency on a non-empty cart. Clear first.");
+		throw new Error("Dolu sepette para birimi değişmez. Önce sepeti boşaltın.");
 	}
 	const cc = currency.toUpperCase();
 	return {

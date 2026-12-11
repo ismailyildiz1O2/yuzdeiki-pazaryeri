@@ -26,21 +26,21 @@ export function composeSubscriptionRenewed(
 	const { customer, subscription, invoice, siteName, portalUrl } = input;
 
 	const nextBillDate = subscription.currentPeriodEnd
-		? new Date(subscription.currentPeriodEnd).toLocaleDateString("en-US", {
+		? new Date(subscription.currentPeriodEnd).toLocaleDateString("tr-TR", {
 				year: "numeric",
 				month: "long",
 				day: "numeric",
 			})
 		: null;
 
-	const subject = `Subscription renewed — ${formatMoney(invoice.amount)}`;
+	const subject = `Abonelik yenilendi — ${formatMoney(invoice.amount)}`;
 
 	const text = [
 		greet(customer.firstName),
 		"",
-		`Your subscription renewed for ${formatMoney(invoice.amount)}. Thanks for sticking with us.`,
-		nextBillDate ? `Next bill: ${nextBillDate}` : "",
-		portalUrl ? `Manage subscription: ${portalUrl}` : "",
+		`Aboneliğiniz ${formatMoney(invoice.amount)} olarak yenilendi.`,
+		nextBillDate ? `Sonraki tahsilat: ${nextBillDate}` : "",
+		portalUrl ? `Aboneliği yönet: ${portalUrl}` : "",
 		"",
 		`— ${siteName}`,
 	]
@@ -48,18 +48,18 @@ export function composeSubscriptionRenewed(
 		.join("\n");
 
 	const body = `
-	<h1>Subscription renewed</h1>
+	<h1>Abonelik yenilendi</h1>
 	<p>${escapeHtml(greet(customer.firstName))}</p>
-	<p>Your subscription renewed for <strong>${escapeHtml(formatMoney(invoice.amount))}</strong>. Thanks for sticking with us.</p>
-	${nextBillDate ? `<p class="muted">Next bill: ${escapeHtml(nextBillDate)}</p>` : ""}
-	${portalUrl ? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(portalUrl)}">Manage subscription</a></p>` : ""}`;
+	<p>Aboneliğiniz <strong>${escapeHtml(formatMoney(invoice.amount))}</strong> olarak yenilendi.</p>
+	${nextBillDate ? `<p class="muted">Sonraki tahsilat: ${escapeHtml(nextBillDate)}</p>` : ""}
+	${portalUrl ? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(portalUrl)}">Aboneliği yönet</a></p>` : ""}`;
 
 	return {
 		subject,
 		text,
 		html: renderHtml({
 			siteName,
-			preheader: `Renewed — ${formatMoney(invoice.amount)}`,
+			preheader: `Yenilendi — ${formatMoney(invoice.amount)}`,
 			body,
 		}),
 	};

@@ -70,7 +70,7 @@ export function ProviderCards({ providers, selectedId, onSelect, disabled }: Pro
 	const [focused, setFocused] = useState<string | null>(null);
 	return (
 		<fieldset style={{ border: 0, margin: "0 0 1rem", padding: 0, minWidth: 0 }}>
-			<legend style={srOnly}>Payment provider</legend>
+			<legend style={srOnly}>Ödeme sağlayıcısı</legend>
 			<div
 				style={{
 					display: "grid",

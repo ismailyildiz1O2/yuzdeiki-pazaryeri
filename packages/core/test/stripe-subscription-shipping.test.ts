@@ -71,7 +71,7 @@ describe("Stripe mapping for a subscription with shipping", () => {
 		expect(mapped.shippingOptions).toBeUndefined();
 		expect(mapped.lineItems).toHaveLength(2);
 		const shipping = mapped.lineItems[1];
-		expect(shipping?.name).toBe("Shipping · Courier");
+		expect(shipping?.name).toBe("Kargo · Courier");
 		expect(shipping?.amount).toBe(500);
 		expect(shipping?.currency).toBe("usd");
 		expect(shipping?.quantity).toBe(1);
@@ -301,7 +301,7 @@ describe("checkout/create-session for a Stripe subscription with shipping", () =
 		expect(form.mode).toBe("subscription");
 		expect(Object.keys(form).some((k) => k.startsWith("shipping_options"))).toBe(false);
 		expect(form["line_items[0][price_data][recurring][interval]"]).toBe("month");
-		expect(form["line_items[1][price_data][product_data][name]"]).toBe("Shipping · Courier");
+		expect(form["line_items[1][price_data][product_data][name]"]).toBe("Kargo · Courier");
 		expect(form["line_items[1][price_data][unit_amount]"]).toBe("30000");
 		expect(form["line_items[1][price_data][recurring][interval]"]).toBe("month");
 		expect(form["shipping_address_collection[allowed_countries][0]"]).toBe("KE");

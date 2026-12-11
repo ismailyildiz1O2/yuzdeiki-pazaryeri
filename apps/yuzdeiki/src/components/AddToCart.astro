@@ -15,7 +15,7 @@ interface Props {
 	quantity?: number;
 	class?: string;
 }
-const { productId, label = "Add to cart", quantity = 1, class: className } = Astro.props;
+const { productId, label = "Sepete ekle", quantity = 1, class: className } = Astro.props;
 ---
 
 <div class:list={["dc-add-to-cart", className]}>

@@ -99,7 +99,7 @@ async function repriceAndCheckStock(ctx: PluginContext, cart: CartState): Promis
 				{
 					lineId: "*",
 					productId: "*",
-					reason: "content access unavailable — cannot re-price",
+					reason: "İçerik okunamadı; fiyat yenilenemedi",
 				},
 			],
 			stockEntries,
@@ -123,7 +123,7 @@ async function repriceAndCheckStock(ctx: PluginContext, cart: CartState): Promis
 				errors.push({
 					lineId: line.lineId,
 					productId: line.productId,
-					reason: "invalid variant for product",
+					reason: "Ürün için geçersiz seçenek",
 				});
 				continue;
 			}
@@ -248,7 +248,7 @@ export const checkoutRoutes = {
 			const { sessionId } = resolveSessionId(routeCtx.request);
 			const cart = await getCart(ctx, sessionId);
 			if (!cart || cart.items.length === 0) {
-				return new Response(JSON.stringify({ error: "Cart is empty" }), {
+				return new Response(JSON.stringify({ error: "Sepet boş" }), {
 					status: 400,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -285,7 +285,7 @@ export const checkoutRoutes = {
 			// Server-side re-price + stock check.
 			const { items, errors, stockEntries } = await repriceAndCheckStock(ctx, withContact);
 			if (errors.length > 0) {
-				return new Response(JSON.stringify({ error: "Cart validation failed", errors }), {
+				return new Response(JSON.stringify({ error: "Sepet doğrulanamadı", errors }), {
 					status: 409,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -298,7 +298,7 @@ export const checkoutRoutes = {
 			}
 			if (!withContact.billingAddress || !withContact.shippingAddress) {
 				return new Response(
-					JSON.stringify({ error: "Billing and shipping addresses are required" }),
+					JSON.stringify({ error: "Fatura ve teslimat adresi gerekli" }),
 					{ status: 400, headers: { "Content-Type": "application/json" } },
 				);
 			}
@@ -309,7 +309,7 @@ export const checkoutRoutes = {
 				await save(ctx, recalculated);
 				return new Response(
 					JSON.stringify({
-						error: "Cart totals changed — review and retry checkout",
+						error: "Sepet tutarı değişti. Kontrol edip yeniden deneyin.",
 						code: "cart_totals_changed",
 						cart: recalculated,
 					}),
@@ -317,7 +317,7 @@ export const checkoutRoutes = {
 				);
 			}
 			if (recalculated.total.amount <= 0) {
-				return new Response(JSON.stringify({ error: "Order total must be positive" }), {
+				return new Response(JSON.stringify({ error: "Sipariş tutarı sıfırdan büyük olmalıdır" }), {
 					status: 400,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -375,7 +375,7 @@ export const checkoutRoutes = {
 				} catch (err) {
 					return new Response(
 						JSON.stringify({
-							error: err instanceof Error ? err.message : "Vendor split computation failed",
+							error: err instanceof Error ? err.message : "Satıcı payı hesaplanamadı",
 						}),
 						{ status: 409, headers: { "Content-Type": "application/json" } },
 					);
@@ -469,7 +469,7 @@ export const checkoutRoutes = {
 			const { sessionId } = resolveSessionId(routeCtx.request);
 			const cart = await getCart(ctx, sessionId);
 			if (!cart || cart.items.length === 0) {
-				return new Response(JSON.stringify({ error: "Cart is empty" }), {
+				return new Response(JSON.stringify({ error: "Sepet boş" }), {
 					status: 400,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -482,7 +482,7 @@ export const checkoutRoutes = {
 				: await resolveProvider(ctx.kv);
 			if (!provider) {
 				return Response.json(
-					{ error: "The selected payment provider is unavailable." },
+					{ error: "Seçilen ödeme sağlayıcısı kullanılamıyor." },
 					{ status: 409 },
 				);
 			}
@@ -503,7 +503,7 @@ export const checkoutRoutes = {
 			const creds = await loadPaymentProviderCredentials(ctx.kv, provider.id);
 			if (requestedProviderId && (!creds?.secretKey || !creds.webhookSecret)) {
 				return Response.json(
-					{ error: "The selected payment provider is unavailable." },
+					{ error: "Seçilen ödeme sağlayıcısı kullanılamıyor." },
 					{ status: 409 },
 				);
 			}
@@ -529,13 +529,13 @@ export const checkoutRoutes = {
 				if (!cart.shippingAddress?.country) {
 					return new Response(
 						JSON.stringify({
-							error: "Pick a ship-to country before paying.",
+							error: "Ödemeden önce teslimat ülkesi seçin.",
 						}),
 						{ status: 409, headers: { "Content-Type": "application/json" } },
 					);
 				}
 				if (!cart.shippingMethod) {
-					return new Response(JSON.stringify({ error: "Select a shipping method first." }), {
+					return new Response(JSON.stringify({ error: "Önce bir kargo yöntemi seçin." }), {
 						status: 409,
 						headers: { "Content-Type": "application/json" },
 					});
@@ -550,7 +550,7 @@ export const checkoutRoutes = {
 
 			const { items, errors, stockEntries } = await repriceAndCheckStock(ctx, withContact);
 			if (errors.length > 0) {
-				return new Response(JSON.stringify({ error: "Cart validation failed", errors }), {
+				return new Response(JSON.stringify({ error: "Sepet doğrulanamadı", errors }), {
 					status: 409,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -576,7 +576,7 @@ export const checkoutRoutes = {
 				await save(ctx, recalculated);
 				return new Response(
 					JSON.stringify({
-						error: "Cart totals changed — review and retry checkout",
+						error: "Sepet tutarı değişti. Kontrol edip yeniden deneyin.",
 						code: "cart_totals_changed",
 						cart: recalculated,
 					}),
@@ -584,7 +584,7 @@ export const checkoutRoutes = {
 				);
 			}
 			if (recalculated.total.amount <= 0) {
-				return new Response(JSON.stringify({ error: "Order total must be positive" }), {
+				return new Response(JSON.stringify({ error: "Sipariş tutarı sıfırdan büyük olmalıdır" }), {
 					status: 400,
 					headers: { "Content-Type": "application/json" },
 				});
@@ -644,7 +644,7 @@ export const checkoutRoutes = {
 				return new Response(
 					JSON.stringify({
 						error:
-							"Subscription and one-time items can't be purchased together. Place them as separate orders.",
+							"Abonelik ile tek seferlik ürün birlikte alınamaz. Ayrı sipariş verin.",
 					}),
 					{ status: 409, headers: { "Content-Type": "application/json" } },
 				);
@@ -660,7 +660,7 @@ export const checkoutRoutes = {
 				return new Response(
 					JSON.stringify({
 						error:
-							"Subscription carts with vendor-owned items are not supported yet. Split the subscription from the vendor items.",
+							"Satıcı ürünü içeren abonelik sepeti henüz desteklenmiyor.",
 						code: "subscription_vendor_items",
 					}),
 					{ status: 409, headers: { "Content-Type": "application/json" } },
@@ -710,7 +710,7 @@ export const checkoutRoutes = {
 				} catch (err) {
 					return new Response(
 						JSON.stringify({
-							error: err instanceof Error ? err.message : "Vendor split computation failed",
+							error: err instanceof Error ? err.message : "Satıcı payı hesaplanamadı",
 						}),
 						{ status: 409, headers: { "Content-Type": "application/json" } },
 					);
@@ -835,7 +835,7 @@ export const checkoutRoutes = {
 				} catch (err) {
 					return new Response(
 						JSON.stringify({
-							error: err instanceof Error ? err.message : "Vendor split failed",
+							error: err instanceof Error ? err.message : "Satıcı bölüşümü başarısız",
 						}),
 						{ status: 409, headers: { "Content-Type": "application/json" } },
 					);
@@ -884,15 +884,15 @@ export const checkoutRoutes = {
 			// total: the cart discount plus the tax and shipping it saved.
 			// Trials are left as they were (no coupon).
 			let couponAmountOff = 0;
-			let couponName = recalculated.coupons.map((c) => c.code).join("+") || "Cart discount";
+			let couponName = recalculated.coupons.map((c) => c.code).join("+") || "Sepet indirimi";
 			if (!isSubscriptionCart) {
 				couponAmountOff = recalculated.discountTotal.amount;
 			} else if (renewal && subscriptionTrialPeriodDays === 0) {
 				couponAmountOff = renewal.total.amount - recalculated.total.amount;
 				couponName =
 					renewal.taxTotal.amount > recalculated.taxTotal.amount
-						? "First payment discount (incl. tax)"
-						: "First payment discount";
+						? "İlk ödeme indirimi (KDV dahil)"
+						: "İlk ödeme indirimi";
 				if (couponAmountOff < 0) {
 					ctx.log.warn("Subscription renewal is less than the first payment", {
 						orderDraftId,

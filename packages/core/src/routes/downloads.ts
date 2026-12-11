@@ -35,7 +35,7 @@ export const downloadsRoutes = {
 			const ctx = (_ctx ?? (routeCtx as unknown as PluginContext)) as PluginContext;
 			const token = parseToken(routeCtx.request);
 			if (!token) {
-				return new Response(JSON.stringify({ error: "Missing token" }), {
+				return new Response(JSON.stringify({ error: "Bağlantı eksik" }), {
 					status: 400,
 					headers: { "Content-Type": "application/json" },
 				});

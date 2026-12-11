@@ -66,12 +66,12 @@ export default function SubscriptionPortalIsland({ token }: SubscriptionPortalIs
 				error?: string;
 			};
 			if (!res.ok) {
-				setError(body.error ?? "Invalid link");
+				setError(body.error ?? "Geçersiz bağlantı");
 				return;
 			}
 			setSub(body.subscription ?? null);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		}
 	}
 
@@ -96,12 +96,12 @@ export default function SubscriptionPortalIsland({ token }: SubscriptionPortalIs
 			});
 			const body = (await res.json()) as { error?: string };
 			if (!res.ok) {
-				setError(body.error ?? "Action failed");
+				setError(body.error ?? "İşlem başarısız");
 			} else {
 				await reload();
 			}
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setPending(false);
 		}
@@ -119,50 +119,50 @@ export default function SubscriptionPortalIsland({ token }: SubscriptionPortalIs
 			});
 			const body = (await res.json()) as { url?: string; error?: string };
 			if (!res.ok || !body.url) {
-				setError(body.error ?? "Could not open billing portal");
+				setError(body.error ?? "Fatura sayfası açılamadı");
 				setPending(false);
 				return;
 			}
 			window.location.href = body.url;
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 			setPending(false);
 		}
 	}
 
 	if (error) return <p role="alert">{error}</p>;
-	if (!sub) return <p>Loading subscription…</p>;
+	if (!sub) return <p>Abonelik yükleniyor…</p>;
 
 	return (
 		<section className="dc-sub-portal">
-			<h2>Your subscription</h2>
+			<h2>Aboneliğiniz</h2>
 			<p>
-				<strong>Status:</strong> {sub.status}
+				<strong>Durum:</strong> {sub.status}
 			</p>
 			<p>
-				<strong>Price:</strong> {formatMoney(sub.renewalAmount ?? sub.unitAmount)} every{" "}
+				<strong>Ücret:</strong> {formatMoney(sub.renewalAmount ?? sub.unitAmount)} /{" "}
 				{intervalLabel(sub.interval, sub.intervalCount)}
 			</p>
 			<p>
-				<strong>Next billed:</strong> {new Date(sub.currentPeriodEnd).toLocaleDateString()}
+				<strong>Sonraki tahsilat:</strong> {new Date(sub.currentPeriodEnd).toLocaleDateString("tr-TR")}
 			</p>
 			{sub.cancelAtPeriodEnd && (
-				<p className="dc-notice">This subscription is set to cancel at the end of the period.</p>
+				<p className="dc-notice">Bu abonelik dönem sonunda iptal edilecek.</p>
 			)}
 			<div className="dc-actions">
 				{!sub.cancelAtPeriodEnd && sub.status !== "canceled" && (
 					<button type="button" onClick={() => act("cancel")} disabled={pending}>
-						{providerManaged ? "Cancel subscription" : "Cancel at period end"}
+						{providerManaged ? "Aboneliği iptal et" : "Dönem sonunda iptal"}
 					</button>
 				)}
 				{!providerManaged && sub.status !== "canceled" && sub.status !== "paused" && (
 					<button type="button" onClick={() => act("pause")} disabled={pending}>
-						Pause
+						Duraklat
 					</button>
 				)}
 				{(sub.status === "paused" || (providerManaged && sub.status === "canceled")) && (
 					<button type="button" onClick={() => act("resume")} disabled={pending}>
-						Resume
+						Sürdür
 					</button>
 				)}
 				{!providerManaged && (
@@ -172,7 +172,7 @@ export default function SubscriptionPortalIsland({ token }: SubscriptionPortalIs
 						disabled={pending}
 						className="dc-actions-secondary"
 					>
-						Manage billing on Stripe →
+						Stripe faturalarını yönet →
 					</button>
 				)}
 			</div>
