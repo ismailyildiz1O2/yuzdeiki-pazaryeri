@@ -1,6 +1,6 @@
 # Yüzde İki deneme vitrini
 
-EmDash ve DashCommerce ile Workers + D1 + R2 üzerinde çalışan çok satıcılı deneme. Ödeme bu turda Stripe değil, kart çekmeyen **Test payment (manual)** sağlayıcısıdır.
+EmDash ve DashCommerce ile Workers + D1 + R2 üzerinde çalışan Türkçe deneme. Para birimi TRY. Ödeme iyzico pazaryeridir. Kart çekmeyen deneme sağlayıcısı yalnızca `DASHCOMMERCE_TEST_PAYMENT=1` ile açılır. Satıcı başvurusu `/satici/basvuru`, ödeme `/odeme`.
 
 Kurulum adımları depo kökündeki [DEPLOY.md](../../DEPLOY.md) dosyasındadır. Neyin çalıştığı, bilinçli boşluklar ve iyzico alt üye işyeri için gerekenler [DEGERLENDIRME.md](../../DEGERLENDIRME.md) dosyasındadır. İkisi de Türkçedir.
 
