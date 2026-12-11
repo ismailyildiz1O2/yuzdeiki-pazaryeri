@@ -73,7 +73,9 @@ const q = Astro.url.searchParams.get("q") ?? "";
 	.util-inner a:hover { color: var(--orange); }
 	.site-header { position: sticky; top: 0; z-index: 40; background: #fff; box-shadow: 0 1px 0 var(--border); }
 	.header-row { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 0.7rem 1rem; }
-	.search { display: flex; min-width: 0; }
+	.search { display: flex; min-width: 0; width: 100%; }
+	.header-row { min-width: 0; }
+	.catbar-row { min-width: 0; max-width: 100%; }
 	.search input {
 		flex: 1; border: 2px solid var(--orange); border-right: 0; border-radius: 8px 0 0 8px;
 		padding: 0.7rem 0.9rem; font-size: 0.95rem; outline: none;

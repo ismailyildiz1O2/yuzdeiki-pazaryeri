@@ -136,6 +136,7 @@ const tabs = ["all", ...availableTypes];
               prices={p.data.prices as PriceMap}
               currency={currency}
               brand={typeof p.data.brand === "string" ? p.data.brand : ""}
+              category={String(p.data.category_slug ?? "")}
               productId={String(p.data.id ?? p.id)}
             />
           </li>

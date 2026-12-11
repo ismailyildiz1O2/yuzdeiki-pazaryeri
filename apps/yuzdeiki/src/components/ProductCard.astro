@@ -1,5 +1,6 @@
 ---
 import AddToCart from "./AddToCart.astro";
+import CategoryMark from "./CategoryMark.astro";
 import { formatPrice, type PriceMap } from "../lib/price";
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 	currency?: string;
 	brand?: string;
 	productId: string;
+	category?: string;
 	grad?: string;
 }
 
@@ -19,7 +21,8 @@ const {
 	currency,
 	brand,
 	productId,
-	grad = "linear-gradient(160deg, #fff1e8 0%, #ffffff 70%)",
+	category = "",
+	grad,
 } = Astro.props;
 
 const code = currency ?? (prices ? Object.keys(prices)[0] : undefined);
@@ -40,7 +43,8 @@ const freeShip = (raw?.amount ?? 0) >= 150_000;
 ---
 
 <article class="hb-card">
-	<a href={href} class="hb-card-media" style={`background: ${grad};`}>
+	<a href={href} class="hb-card-media" style={grad ? `background: ${grad}` : undefined}>
+		<CategoryMark slug={category} size={78} />
 		{discount ? <span class="hb-off">%{discount}</span> : null}
 	</a>
 	<div class="hb-card-body">

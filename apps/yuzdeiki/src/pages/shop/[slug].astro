@@ -3,6 +3,8 @@ import { getEmDashCollection, getEntryTerms } from "emdash";
 import { Image } from "emdash/ui";
 import Shop from "../../layouts/Shop.astro";
 import ProductDetails, { type ProductDetailsProduct } from "@dashcommerce/core/astro/components/ProductDetails.astro";
+import CategoryMark from "../../components/CategoryMark.astro";
+import ProductCard from "../../components/ProductCard.astro";
 import SandboxedProductInfo from "../../components/SandboxedProductInfo.astro";
 import { SANDBOXED } from "../../lib/edition";
 import { formatPrice } from "../../lib/price";
@@ -169,9 +171,8 @@ const metaDescription = descStr.length > 0
           )}
         </>
       ) : (
-        <div class="pdp-main-img" style={`background: ${getGrad(d.type as string)};`} aria-hidden="true">
-          <div class="pdp-img-deco pdp-img-deco-1"></div>
-          <div class="pdp-img-deco pdp-img-deco-2"></div>
+        <div class="pdp-main-img pdp-placeholder" aria-hidden="true">
+          <CategoryMark slug={String(d.category_slug ?? "")} size={120} />
         </div>
       )}
 
@@ -266,19 +267,21 @@ const metaDescription = descStr.length > 0
   {related.length > 0 && (
     <section class="container related-section">
       <h2 class="related-title">Benzer ürünler</h2>
-      <div class="related-grid">
-        {relatedCards.map((c) => (
-          <a href={c.href} class="related-card">
-            <div class="related-img" style={`background: ${c.grad};`}>
-              {c.image && <Image image={c.image} alt={c.title} />}
-            </div>
-            <div class="related-body">
-              <h3>{c.title}</h3>
-              {c.price && <span class="related-price">{c.price}</span>}
-            </div>
-          </a>
+      <ul class="hb-grid">
+        {related.map((p) => (
+          <li>
+            <ProductCard
+              href={`/shop/${p.data.slug ?? p.id}`}
+              title={String(p.data.title ?? "")}
+              prices={p.data.prices as PriceMap}
+              currency={currency}
+              brand={typeof p.data.brand === "string" ? p.data.brand : ""}
+              category={String(p.data.category_slug ?? "")}
+              productId={String(p.data.id ?? p.id)}
+            />
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )}
 
@@ -324,8 +327,9 @@ const metaDescription = descStr.length > 0
     border-radius: var(--radius-xl);
     position: relative; overflow: hidden;
     border: 1px solid var(--border-mid);
-    background: var(--surface, #0b0b0b);
+    background: #fff7f2;
   }
+  .pdp-placeholder { display: grid; place-items: center; }
   .pdp-img-deco {
     position: absolute; border-radius: 50%;
     border: 1px solid rgba(255,255,255,.12);
