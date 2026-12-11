@@ -91,6 +91,31 @@ async function ensureDefaultShippingZone(ctx: PluginContext): Promise<void> {
 		createdAt: now,
 		updatedAt: now,
 	});
+
+	// Turkey flat rate so a TR ship-to (the Yüzde İki trial) has a method
+	// on first boot. Amount stays in USD until the shop enables TRY.
+	await zonesStore.put("tr-domestic", {
+		id: "tr-domestic",
+		name: "Türkiye",
+		locations: [{ country: "TR" }],
+		order: 1,
+		createdAt: now,
+		updatedAt: now,
+	});
+	await methodsStore.put("tr-flat-rate", {
+		id: "tr-flat-rate",
+		zoneId: "tr-domestic",
+		title: "Standart kargo",
+		type: "flat_rate",
+		enabled: true,
+		config: {
+			type: "flat_rate",
+			amount: { currency: "USD", amount: 499 },
+		},
+		order: 0,
+		createdAt: now,
+		updatedAt: now,
+	});
 }
 
 async function scheduleCronTasks(ctx: PluginContext): Promise<void> {

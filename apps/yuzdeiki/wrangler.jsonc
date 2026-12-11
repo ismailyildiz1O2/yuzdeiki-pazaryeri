@@ -1,0 +1,45 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "yuzdeiki",
+	// Custom Worker entry: Astro's fetch handler + EmDash's scheduled() handler.
+	// Deploy the adapter-generated dist/server/wrangler.json (`bun run cf:deploy`),
+	// which merges this file's bindings with the assets binding.
+	"main": "./src/worker.ts",
+	"compatibility_date": "2026-04-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"triggers": {
+		"crons": ["* * * * *"]
+	},
+	// Placeholder ids. Replace database_id and the SESSION id after
+	// `wrangler d1 create yuzdeiki` and `wrangler kv namespace create SESSION`.
+	// R2 has no id — `wrangler r2 bucket create yuzdeiki-media` creates the name below.
+	// `bun run build:cf` can also patch the generated config from
+	// CF_D1_DATABASE_ID and CF_KV_SESSION_ID.
+	"vars": {
+		"SITE_URL": "https://yuzdeiki.com"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "yuzdeiki",
+			"database_id": "00000000-0000-4000-8000-000000000001"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "yuzdeiki-media"
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "SESSION",
+			"id": "00000000000000000000000000000001"
+		}
+	]
+	// Secrets (wrangler secret put, not this file):
+	//   EMDASH_AUTH_SECRET
+	//   EMDASH_PREVIEW_SECRET
+	// Optional build-time env:
+	//   R2_PUBLIC_URL — public bucket URL baked into media links
+}

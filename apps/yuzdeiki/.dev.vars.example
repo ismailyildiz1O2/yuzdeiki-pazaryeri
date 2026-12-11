@@ -1,0 +1,11 @@
+# Copy to .dev.vars for `wrangler dev`. Do not commit .dev.vars.
+#
+# Encryption key (required before saving payment secrets):
+#   bunx emdash secrets generate
+# Preview secret (optional; EmDash generates one in the database if unset):
+#   openssl rand -hex 32
+EMDASH_ENCRYPTION_KEY=emdash_enc_v1_replace_me
+EMDASH_PREVIEW_SECRET=replace-with-openssl-rand-hex-32
+# Local return URLs. Production builds must set SITE_URL to the public origin
+# before `bun run build:cf` as well as here.
+SITE_URL=http://localhost:8787

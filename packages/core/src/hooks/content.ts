@@ -156,6 +156,18 @@ async function validateCurrencyCoverage(
 }
 
 /**
+ * The products collection stores the assignment as `vendor_id`. Callers and
+ * tests also pass the normalised `vendorId`. Accept either.
+ */
+function readAssignedVendorId(data: Partial<ProductFields>): string | undefined {
+	const raw = data as Partial<ProductFields> & { vendor_id?: unknown };
+	const camel = typeof data.vendorId === "string" ? data.vendorId.trim() : "";
+	const snake = typeof raw.vendor_id === "string" ? raw.vendor_id.trim() : "";
+	const vendorId = camel || snake;
+	return vendorId === "" ? undefined : vendorId;
+}
+
+/**
  * Ensure `vendorId` is only set when multi-vendor marketplace is enabled,
  * and that the referenced vendor exists and has an active payout account.
  * Marketplace mode is Stripe Connect **or** a registered provider that can
@@ -167,7 +179,7 @@ async function validateVendorAssignment(
 	ctx: PluginContext,
 	data: Partial<ProductFields>,
 ): Promise<void> {
-	const vendorId = data.vendorId;
+	const vendorId = readAssignedVendorId(data);
 	const connectEnabled = (await ctx.kv.get<boolean>("settings:connectEnabled")) === true;
 	const splitsProviders = listPaymentProviders().filter(
 		(provider) => provider.capabilities?.splits === true,

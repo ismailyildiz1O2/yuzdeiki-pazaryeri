@@ -129,16 +129,23 @@ export function VendorSelect(props: VendorSelectProps) {
 		);
 	}
 
-	const activeCount = vendors?.filter((v) => v.chargesEnabled).length ?? 0;
+	const readyCount =
+		vendors?.filter((v) => {
+			const stripeReady = connectEnabled && v.chargesEnabled;
+			const providerReady = splitsProviders.some(
+				(provider) => v.paymentAccounts?.[provider.id]?.status === "active",
+			);
+			return stripeReady || providerReady;
+		}).length ?? 0;
 
 	return (
 		<FormField
 			label={label}
 			description={
 				field?.help ??
-				(activeCount === 0
-					? "No vendors are ready to charge yet. Onboard one in Vendors first."
-					: "Pick the vendor whose Stripe Connect account should receive funds for this product.")
+				(readyCount === 0
+					? "No vendors have an active payout account yet. Add one in Vendors first."
+					: "Pick the vendor who should be paid for this product.")
 			}
 			{...(field?.required ? { required: true } : {})}
 		>
@@ -146,8 +153,8 @@ export function VendorSelect(props: VendorSelectProps) {
 				value={value ?? null}
 				onChange={(next) => onChange?.(next)}
 				options={options}
-				placeholder={activeCount === 0 ? "No vendors available" : "Select a vendor…"}
-				{...(activeCount === 0 || readOnly ? { disabled: true } : {})}
+				placeholder={readyCount === 0 ? "No vendors available" : "Select a vendor…"}
+				{...(readyCount === 0 || readOnly ? { disabled: true } : {})}
 				allowClear
 			/>
 		</FormField>

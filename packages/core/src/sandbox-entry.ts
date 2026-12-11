@@ -26,7 +26,6 @@
  */
 
 import {
-	definePlugin,
 	type FieldWidgetConfig,
 	type PluginAdminConfig,
 	type PluginAdminPage,
@@ -36,11 +35,19 @@ import {
 	type PluginRoute,
 	type PortableTextBlockConfig,
 	type RouteContext,
+	definePlugin,
 } from "emdash";
 
 import { productBeforeSave } from "./hooks/content";
 import { cronHandler } from "./hooks/cron";
 import { onActivate, onInstall } from "./hooks/install";
+import {
+	type InitCheckoutInput,
+	type PaymentProviderCredentials,
+	createMockPaymentProvider,
+	getPaymentProvider,
+	registerPaymentProvider,
+} from "./payment-provider";
 import { adminApiRoutes } from "./routes/admin-api";
 import { cartRoutes } from "./routes/cart";
 import { checkoutRoutes } from "./routes/checkout";
@@ -48,11 +55,11 @@ import { configCheckRoutes } from "./routes/config-check";
 import { customerPortalRoutes } from "./routes/customer-portal";
 import { downloadsRoutes } from "./routes/downloads";
 import { ordersPublicRoutes } from "./routes/orders-public";
-import { validateEmDashCompatibility } from "./version-check";
 import { reviewsPublicRoutes } from "./routes/reviews-public";
 import { subscriptionsPublicRoutes } from "./routes/subscriptions-public";
 import { webhookRoutes } from "./routes/webhook";
 import { DASHCOMMERCE_STORAGE } from "./storage-collections";
+import { validateEmDashCompatibility } from "./version-check";
 
 const DEFAULT_CAPABILITIES: PluginCapability[] = [
 	"content:read",
@@ -230,11 +237,66 @@ const PORTABLE_TEXT_BLOCKS: PortableTextBlockConfig[] = [
  * descriptor (see src/index.ts). Returns a `ResolvedPlugin` ready for the
  * HookPipeline.
  */
+/**
+ * Credential-free checkout for trials where Stripe cannot be used (Turkey).
+ * Not the default provider — the merchant selects `mock` in Settings.
+ * Hosted checkout returns to the store, and the thank-you page posts the
+ * test webhook. Split allocations are echoed on the return URL so the
+ * settlement core already records (`order.providerSplits`) can be filled in.
+ */
+function registerManualTestProvider(): void {
+	if (getPaymentProvider("mock")) return;
+	const base = createMockPaymentProvider({
+		id: "mock",
+		supportedCurrencies: ["USD", "EUR", "GBP", "TRY", "KES"],
+		capabilities: { splits: true, coupons: true, splitRefunds: true },
+	});
+	registerPaymentProvider({
+		...base,
+		label: "Test payment (manual)",
+		description:
+			"No card is charged. The return page confirms the payment. Webhook secret must be test-secret.",
+		brandColour: "#0f6b4c",
+		credentialFields: {
+			secretKey: {
+				label: "Test secret key",
+				help: "Any non-empty value. The trial uses mock-secret.",
+			},
+			webhookSecret: {
+				label: "Webhook secret",
+				prefixes: ["test-secret"],
+				help: "Must be exactly test-secret. The return page relies on that check.",
+			},
+		},
+		async initCheckout(ctx, input: InitCheckoutInput, credentials: PaymentProviderCredentials) {
+			const result = await base.initCheckout(ctx, input, credentials);
+			if (result.kind !== "redirect" || !result.redirectUrl) return result;
+			const url = new URL(result.redirectUrl);
+			url.searchParams.set("mock_amount", String(input.amount));
+			url.searchParams.set("mock_currency", input.currency.toUpperCase());
+			if (input.customer.email) url.searchParams.set("mock_email", input.customer.email);
+			if (input.allocations && input.allocations.length > 0) {
+				const payload = JSON.stringify({
+					allocations: input.allocations.map((row) => ({
+						accountReference: row.accountReference,
+						amountMinor: row.amountMinor,
+					})),
+					platformRemainderMinor: input.platformRemainderMinor ?? 0,
+					currency: input.currency.toUpperCase(),
+				});
+				url.searchParams.set("mock_split", btoa(payload));
+			}
+			return { ...result, redirectUrl: url.toString() };
+		},
+	});
+}
+
 export function createPlugin(options: CreatePluginOptions = {}) {
 	// Validate EmDash version compatibility before initializing the plugin
 	// The version is detected at build time in the descriptor and passed here
 	validateEmDashCompatibility(options.emdashVersion);
-	
+	registerManualTestProvider();
+
 	return definePlugin({
 		id: options.id ?? "dashcommerce",
 		version: options.version ?? "0.0.0",

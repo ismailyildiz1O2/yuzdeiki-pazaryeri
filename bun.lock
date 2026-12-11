@@ -11,6 +11,33 @@
         "typescript": "^5.9.3",
       },
     },
+    "apps/yuzdeiki": {
+      "name": "@yuzdeiki/store",
+      "version": "0.1.0",
+      "dependencies": {
+        "@astrojs/cloudflare": "^13.1.10",
+        "@astrojs/node": "^10.0.0",
+        "@astrojs/react": "^5.0.0",
+        "@astrojs/sitemap": "^3.4.0",
+        "@dashcommerce/core": "workspace:*",
+        "@emdash-cms/cloudflare": "1.7.1",
+        "@stripe/react-stripe-js": "^6.0.0",
+        "@stripe/stripe-js": "^9.0.0",
+        "astro": "^6.0.0",
+        "emdash": "1.7.1",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0",
+      },
+      "devDependencies": {
+        "@astrojs/check": "^0.9.0",
+        "@cloudflare/workers-types": "^4.20260305.1",
+        "@types/node": "^22.0.0",
+        "@types/react": "^19.0.0",
+        "@types/react-dom": "^19.0.0",
+        "typescript": "^5.9.0",
+        "wrangler": "^4.83.0",
+      },
+    },
     "packages/core": {
       "name": "@dashcommerce/core",
       "version": "0.5.0",
@@ -18,12 +45,12 @@
         "dashcommerce-merge-seed": "dist/cli/merge-seed.js",
       },
       "devDependencies": {
-        "@emdash-cms/admin": "1.7.1",
+        "@emdash-cms/admin": "^1.7.1",
         "@stripe/react-stripe-js": "^3.0.0",
         "@stripe/stripe-js": "^5.0.0",
         "@types/react": "^19.0.0",
         "@types/react-dom": "^19.0.0",
-        "emdash": "1.7.1",
+        "emdash": "^1.7.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
         "tsdown": "^0.20.0",
@@ -119,11 +146,11 @@
         "@astrojs/react": "^5.0.0",
         "@astrojs/sitemap": "^3.4.0",
         "@dashcommerce/core": "workspace:*",
-        "@emdash-cms/cloudflare": "1.7.1",
+        "@emdash-cms/cloudflare": "^1.7.1",
         "@stripe/react-stripe-js": "^6.0.0",
         "@stripe/stripe-js": "^9.0.0",
         "astro": "^6.0.0",
-        "emdash": "1.7.1",
+        "emdash": "^1.7.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
       },
@@ -960,6 +987,8 @@
     "@vscode/l10n": ["@vscode/l10n@0.0.18", "", {}, "sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ=="],
 
     "@wordpress/block-serialization-default-parser": ["@wordpress/block-serialization-default-parser@5.55.0", "", {}, "sha512-1VxsFa72StKmVKFnmxBYg9adcWUdTqIgbPubtelOgeYi0LXVRrJNXKG89JP3GXnE2Hk1iK3TbtZJj956E+ANRA=="],
+
+    "@yuzdeiki/store": ["@yuzdeiki/store@workspace:apps/yuzdeiki"],
 
     "accepts": ["accepts@2.0.0", "", { "dependencies": { "mime-types": "^3.0.0", "negotiator": "^1.0.0" } }, "sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng=="],
 
@@ -2262,6 +2291,10 @@
     "@types/ws/@types/node": ["@types/node@26.5.1", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-CzNm2FezW4VR/LjG6yUdiEgLE/rAQ9Slj5gCu/C2VrdcW7I0ahNZ8DRbHT7zOZ6r3ONgd/bsQIeSaoDGrd1C6g=="],
 
     "@vscode/emmet-helper/jsonc-parser": ["jsonc-parser@2.3.1", "", {}, "sha512-H8jvkz1O50L3dMZCsLqiuB2tA7muqbSg1AtGEkN0leAqGjsUzDJir3Zwr02BhqdcITPg3ei3mZ+HjMocAknhhg=="],
+
+    "@yuzdeiki/store/@stripe/react-stripe-js": ["@stripe/react-stripe-js@6.10.0", "", { "dependencies": { "prop-types": "^15.7.2" }, "peerDependencies": { "@stripe/stripe-js": ">=9.16.0 <10.0.0", "react": ">=16.8.0 <20.0.0", "react-dom": ">=16.8.0 <20.0.0" } }, "sha512-9+jIJWClsih6RMNwnL0Ylsu6KIgFSufFmkIo3ww3vBw6SXQVC+ajsHqr8FSemT1NNJps9r7tEXEklAM2na/P/w=="],
+
+    "@yuzdeiki/store/@stripe/stripe-js": ["@stripe/stripe-js@9.16.0", "", {}, "sha512-PNZmy9hbuiuiyjAsigMlQChzJqrNEzQUtYIL/z5w0dsx27Ha69SBTYa2o8/M0Hbfiz9V2qctqX2DBd5sa57qoA=="],
 
     "anymatch/picomatch": ["picomatch@2.3.2", "", {}, "sha512-V7+vQEJ06Z+c5tSye8S+nHUfI51xoXIXjHQ99cQtKUkQqqO1kO/KCJUfZXuB47h/YBlDhah2H3hdUGXn8ie0oA=="],
 

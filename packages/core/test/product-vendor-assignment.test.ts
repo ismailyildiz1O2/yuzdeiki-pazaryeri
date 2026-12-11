@@ -103,6 +103,15 @@ describe("assigning a product to a vendor", () => {
 		).resolves.toBeUndefined();
 	});
 
+	it("accepts the collection field slug vendor_id", async () => {
+		registerPaymentProvider(splitsProvider());
+		const event = productEvent("");
+		const content = event.content as { data: Record<string, unknown> };
+		content.data.vendorId = undefined;
+		content.data.vendor_id = "v1";
+		await expect(productBeforeSave(event, ctxWith(vendor()))).resolves.toBeUndefined();
+	});
+
 	it("accepts an unassigned product in either mode", async () => {
 		await expect(productBeforeSave(productEvent(""), ctxWith(null))).resolves.toBeUndefined();
 	});

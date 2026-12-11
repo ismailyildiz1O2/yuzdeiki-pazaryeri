@@ -47,11 +47,54 @@ export default function OrderSummaryIsland({
 }: OrderSummaryIslandProps) {
 	const [result, setResult] = useState<PollResponse | null>(null);
 	const [timedOut, setTimedOut] = useState(false);
+	const [mockNote, setMockNote] = useState<string | null>(null);
 	const timerRef = useRef<number | null>(null);
 	const notifiedRef = useRef(false);
 
 	useEffect(() => {
 		const deadline = Date.now() + maxDurationMs;
+		async function confirmMockPayment(): Promise<void> {
+			const params = new URLSearchParams(window.location.search);
+			if (params.get("mock") !== "1") return;
+			setMockNote("Confirming the test payment…");
+			const amount = Number(params.get("mock_amount"));
+			const currency = (params.get("mock_currency") ?? "USD").toUpperCase();
+			const email = params.get("mock_email") ?? "";
+			let splitSettlement: unknown;
+			const encoded = params.get("mock_split");
+			if (encoded) {
+				try {
+					splitSettlement = JSON.parse(atob(encoded));
+				} catch {
+					splitSettlement = undefined;
+				}
+			}
+			const body = {
+				id: `evt_mock_${orderDraftId}`,
+				type: "charge.succeeded",
+				orderDraftId,
+				paymentReference: `mock_pay_${orderDraftId}`,
+				checkoutReference: `mock_ref_${orderDraftId}`,
+				amount: Number.isSafeInteger(amount) ? amount : 0,
+				currency,
+				...(email ? { email } : {}),
+				...(splitSettlement ? { splitSettlement } : {}),
+			};
+			const res = await fetch("/_emdash/api/plugins/dashcommerce/checkout/webhook?provider=mock", {
+				method: "POST",
+				headers: {
+					"content-type": "application/json",
+					"x-mock-signature": "t=demo,v1=ok",
+				},
+				body: JSON.stringify(body),
+			});
+			if (!res.ok) {
+				const text = await res.text();
+				throw new Error(text || `Test payment confirmation failed (${res.status})`);
+			}
+			setMockNote("Test payment confirmed. No card was charged.");
+		}
+
 		async function poll() {
 			if (Date.now() > deadline) {
 				setTimedOut(true);
@@ -95,7 +138,13 @@ export default function OrderSummaryIsland({
 				timerRef.current = window.setTimeout(poll, pollIntervalMs);
 			}
 		}
-		poll();
+		confirmMockPayment()
+			.catch((err: unknown) => {
+				setMockNote(err instanceof Error ? err.message : "Test payment confirmation failed");
+			})
+			.finally(() => {
+				poll();
+			});
 		return () => {
 			if (timerRef.current !== null) window.clearTimeout(timerRef.current);
 		};
@@ -106,9 +155,8 @@ export default function OrderSummaryIsland({
 			<div role="alert">
 				<h2>Processing your payment</h2>
 				<p>
-					Your payment is still being confirmed. You'll receive a receipt email
-					shortly. If you have any concern, contact support with reference{" "}
-					<code>{orderDraftId}</code>.
+					Your payment is still being confirmed. You'll receive a receipt email shortly. If you have
+					any concern, contact support with reference <code>{orderDraftId}</code>.
 				</p>
 			</div>
 		);
@@ -118,7 +166,7 @@ export default function OrderSummaryIsland({
 		return (
 			<div>
 				<h2>Confirming your order…</h2>
-				<p>Hold on, we're finalizing your payment.</p>
+				<p>{mockNote ?? "Hold on, we're finalizing your payment."}</p>
 			</div>
 		);
 	}
@@ -128,8 +176,7 @@ export default function OrderSummaryIsland({
 			<div role="alert">
 				<h2>We couldn't confirm your payment</h2>
 				<p>
-					If you were charged, please contact support with reference{" "}
-					<code>{orderDraftId}</code>.
+					If you were charged, please contact support with reference <code>{orderDraftId}</code>.
 				</p>
 			</div>
 		);
@@ -142,6 +189,7 @@ export default function OrderSummaryIsland({
 			<p>
 				A receipt has been sent to <strong>{order.customerEmail}</strong>.
 			</p>
+			{mockNote ? <p>{mockNote}</p> : null}
 			<ul>
 				{items.map((it) => (
 					<li key={it.id}>
