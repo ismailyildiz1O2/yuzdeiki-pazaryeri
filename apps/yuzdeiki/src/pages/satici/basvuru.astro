@@ -1,0 +1,48 @@
+---
+import Shop from "../../layouts/Shop.astro";
+---
+<Shop title="Satıcı başvurusu">
+  <form class="container basvuru" id="basvuru">
+    <h1>Satıcı başvurusu</h1>
+    <p>Onaydan sonra ürün ekleyebilir ve hakedişinizi görebilirsiniz. <a href="/yasal/satici">Satıcı sözleşmesi</a> taslaktır.</p>
+    <label>Mağaza adı <input name="name" required /></label>
+    <label>E-posta <input name="email" type="email" required /></label>
+    <label>Şifre <input name="password" type="password" minlength="8" required /></label>
+    <label>Telefon <input name="phone" required placeholder="+90 5xx" /></label>
+    <label>Tür
+      <select name="legalType">
+        <option value="PERSONAL">Bireysel</option>
+        <option value="PRIVATE_COMPANY">Şahıs şirketi</option>
+        <option value="LIMITED_OR_JOINT_STOCK_COMPANY">Limited / anonim</option>
+      </select>
+    </label>
+    <label>IBAN <input name="iban" required placeholder="TR..." /></label>
+    <label>T.C. Kimlik No <input name="identityNumber" required maxlength="11" /></label>
+    <label>İl <input name="city" required /></label>
+    <label>Adres <input name="address" required /></label>
+    <label>Vergi dairesi <input name="taxOffice" /></label>
+    <label>Vergi no <input name="taxNumber" /></label>
+    <label>Ticari ünvan <input name="companyTitle" /></label>
+    <p id="sonuc"></p>
+    <button>Başvur</button>
+  </form>
+</Shop>
+<script>
+  document.getElementById("basvuru")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+    const res = await fetch("/_emdash/api/plugins/dashcommerce/vendor/apply", {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json", "X-EmDash-Request": "1" },
+      body: JSON.stringify(data),
+    });
+    const body = await res.json();
+    document.getElementById("sonuc").textContent = res.ok
+      ? "Başvurunuz alındı. Onaydan sonra giriş yapabilirsiniz."
+      : (body.error || "Başvuru olmadı");
+  });
+</script>
+<style>
+  .basvuru { max-width: 36rem; margin: 2rem auto 4rem; display: grid; gap: .7rem; padding: 0 1rem; }
+  label { display: grid; gap: .25rem; }
+  input, select { padding: .55rem .7rem; }
+</style>

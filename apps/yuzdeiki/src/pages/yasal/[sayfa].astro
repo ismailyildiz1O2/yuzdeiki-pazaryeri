@@ -1,0 +1,45 @@
+---
+import Shop from "../../layouts/Shop.astro";
+
+const pages: Record<string, { title: string; body: string }> = {
+	kvkk: {
+		title: "KVKK Aydınlatma Metni",
+		body: `Yüzde İki Yayınları, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusudur. Sipariş, kargo, fatura ve satıcı hakedişi için ad, iletişim, adres, sipariş ve (varsa) T.C. kimlik numaranız işlenir. Hukuki sebep: sözleşmenin kurulması ve kanuni yükümlülük. Veriler, kargo firması, ödeme kuruluşu (iyzico) ve yasal mercilerle, amaçla sınırlı paylaşılır. KVKK md. 11 kapsamındaki haklarınız için kvkk@yuzdeiki.com adresine yazabilirsiniz.`,
+	},
+	cerez: {
+		title: "Çerez Politikası",
+		body: `Zorunlu çerezler sepeti, oturumu ve dil tercihini hatırlar. Reklam veya analiz çerezi bu denemede kullanılmaz. Çerezi tarayıcı ayarlarından silebilirsiniz; sepet çerezi silinirse sepet boşalır.`,
+	},
+	"mesafeli-satis": {
+		title: "Mesafeli Satış Sözleşmesi",
+		body: `İşbu metin 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği için bir taslaktır; yayımlamadan önce avukat incelemesi gerekir. Satıcı, sepetteki kitabı kendi stoğundan gönderen yayınevi veya platform satıcısıdır. Alıcı, ödeme adımında sözleşmeyi onaylar. Teslimat Türkiye içindedir. Ayıplı malda yasal seçimlik haklar saklıdır.`,
+	},
+	"on-bilgilendirme": {
+		title: "Ön Bilgilendirme Formu",
+		body: `Satıcı unvanı, adres ve iletişim ödeme özetinde ve sipariş e-postasında yer alır. Fiyatlar KDV dahildir. Basılı kitap teslimi KDV Kanunu md. 13/n uyarınca KDV’den istisnadır (oran ayarlardan değiştirilebilir). Kargo ücreti seçilen taşıyıcıya ve satıcı başına hesaplanır. Cayma hakkı 14 gündür; basılı kitapta ambalajı açılmış nüshalar yönetmelikteki istisnalara tabi olabilir. Bu metin avukat incelemesi gerektiren bir taslaktır.`,
+	},
+	iade: {
+		title: "İade ve Cayma Hakkı",
+		body: `Tüketici, malı teslim aldığı günden itibaren 14 gün içinde gerekçe göstermeksizin cayabilir. Cayma bildirimi iade@yuzdeiki.com adresine yazılır. İade kargo bedeli, ayıplı mal dışında tüketiciye ait olabilir. Basılı sınav kitabında kullanılmış veya çoğaltılmış nüshalar cayma dışında kalabilir. Bu sayfa taslaktır; avukat onayı olmadan yayına almayın.`,
+	},
+	satici: {
+		title: "Satıcı Sözleşmesi",
+		body: `Platform, satıcının başvurusunu onayladıktan sonra ürünlerini vitrine alır. Komisyon oranı yönetici tarafından belirlenir (varsayılan %10) ve hakedişten düşülür. Satıcı kendi gönderisini yapar. Hakediş, teslimat sonrası yönetici onayıyla serbest bırakılır. Alt üye işyeri kaydı iyzico’ya iletilir. Bu sözleşme taslaktır ve avukat incelemesi gerektirir.`,
+	},
+};
+
+const key = Astro.params.sayfa ?? "";
+const page = pages[key];
+if (!page) return new Response("Sayfa yok", { status: 404 });
+---
+<Shop title={page.title}>
+  <article class="container yasal">
+    <p class="taslak">Taslaktır. Yayımlamadan önce bir avukatın incelemesi gerekir.</p>
+    <h1>{page.title}</h1>
+    <p>{page.body}</p>
+  </article>
+</Shop>
+<style>
+  .yasal { max-width: 42rem; margin: 3rem auto; padding: 0 1rem 4rem; }
+  .taslak { background: #3a2a12; color: #f3d7a1; padding: .75rem 1rem; border-radius: 8px; }
+</style>

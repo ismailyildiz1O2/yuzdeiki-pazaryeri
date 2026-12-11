@@ -35,6 +35,20 @@ export function pickZone(
 	return null;
 }
 
+/** Physical lines grouped by vendor. Platform-owned lines share one group. */
+function shipmentGroups(items: CartLineItem[]): CartLineItem[][] {
+	const physical = items.filter((item) => !item.isDigital);
+	const source = physical.length > 0 ? physical : items;
+	const map = new Map<string, CartLineItem[]>();
+	for (const item of source) {
+		const key = item.vendorId ?? "platform";
+		const list = map.get(key) ?? [];
+		list.push(item);
+		map.set(key, list);
+	}
+	return map.size > 0 ? [...map.values()] : [[]];
+}
+
 function cartSubtotal(items: CartLineItem[], currency: string): Money {
 	let total = 0;
 	for (const item of items) total += item.lineSubtotal.amount;
@@ -81,10 +95,26 @@ export function calculateRates(input: CalculateRatesInput): ShippingRateOption[]
 
 		if (cfg.type === "flat_rate") {
 			if (!inCartCurrency(cfg.amount)) continue;
+			const groups = shipmentGroups(input.items);
+			let totalMinor = 0;
+			for (const group of groups) {
+				const groupMinor = cartSubtotal(group, input.currency).amount;
+				const freeOver = cfg.freeOver;
+				if (
+					freeOver &&
+					freeOver.currency === input.currency &&
+					groupMinor >= freeOver.amount
+				) {
+					continue;
+				}
+				totalMinor += cfg.amount.amount;
+			}
+			const label =
+				groups.length > 1 ? `${method.title} (${groups.length} satıcı)` : method.title;
 			options.push({
 				methodId: method.id,
-				label: method.title,
-				amount: cfg.amount,
+				label,
+				amount: money(input.currency, totalMinor),
 			});
 		} else if (cfg.type === "free_shipping") {
 			const min = cfg.minimumAmount;

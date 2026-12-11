@@ -60,6 +60,8 @@ export interface PublicOrderSummary {
 	customerEmail: string;
 	currency: Order["currency"];
 	total: Order["total"];
+	taxLines: Order["taxLines"];
+	taxTotal: Order["taxTotal"];
 }
 
 export interface PublicOrderItem {
@@ -85,6 +87,8 @@ export function toPublicOrder(order: Order): PublicOrderSummary {
 		customerEmail: maskEmail(order.customerEmail),
 		currency: order.currency,
 		total: order.total,
+		taxLines: order.taxLines,
+		taxTotal: order.taxTotal,
 	};
 }
 

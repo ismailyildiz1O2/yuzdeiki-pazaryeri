@@ -57,9 +57,10 @@ const metaDescription = description ?? meta.tagline ?? "";
 // resolution here — SiteSettings exposes it but getSiteSettings() doesn't
 // resolve its URL. Plumbing that in is a future improvement.
 const ogImage = image ?? "/og-default.png";
+Astro.cookies.set("emdash-locale", "tr", { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
 ---
 <!doctype html>
-<html lang="en">
+<html lang="tr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -99,6 +100,19 @@ const ogImage = image ?? "/og-default.png";
       <slot />
     </main>
     {!noFooter && <Footer />}
+    <div id="cerez" class="cerez" hidden>
+      <p>Çerezler, siteyi çalıştırmak ve sepeti hatırlamak için kullanılır. Ayrıntı: <a href="/yasal/cerez">Çerez Politikası</a>.</p>
+      <button type="button" id="cerez-ok">Kabul et</button>
+    </div>
+    <script>
+      const key = "yuzdeiki-cerez";
+      const bar = document.getElementById("cerez");
+      if (bar && !localStorage.getItem(key)) bar.hidden = false;
+      document.getElementById("cerez-ok")?.addEventListener("click", () => {
+        localStorage.setItem(key, "1");
+        if (bar) bar.hidden = true;
+      });
+    </script>
   </body>
 </html>
 
@@ -113,4 +127,15 @@ const ogImage = image ?? "/og-default.png";
     transition: top .15s;
   }
   .skip-link:focus { top: 0; }
+  .cerez {
+    position: fixed; inset-inline: 1rem; bottom: 1rem; z-index: 80;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+    max-width: 40rem; margin-inline: auto;
+    padding: 1rem 1.1rem; background: #141414; color: #f5f5f5;
+    border: 1px solid #333; border-radius: 10px;
+  }
+  .cerez[hidden] { display: none; }
+  .cerez p { margin: 0; font-size: .9rem; }
+  .cerez a { color: var(--gold, #e6c27a); }
+  .cerez button { background: var(--gold, #e6c27a); color: #111; border: 0; border-radius: 6px; padding: .55rem .9rem; font-weight: 600; }
 </style>

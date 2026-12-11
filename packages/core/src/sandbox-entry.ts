@@ -47,6 +47,7 @@ import {
 	createMockPaymentProvider,
 	getPaymentProvider,
 	registerPaymentProvider,
+	iyzicoPaymentProvider,
 } from "./payment-provider";
 import { adminApiRoutes } from "./routes/admin-api";
 import { cartRoutes } from "./routes/cart";
@@ -58,6 +59,7 @@ import { ordersPublicRoutes } from "./routes/orders-public";
 import { reviewsPublicRoutes } from "./routes/reviews-public";
 import { subscriptionsPublicRoutes } from "./routes/subscriptions-public";
 import { webhookRoutes } from "./routes/webhook";
+import { vendorPortalRoutes } from "./routes/vendor-portal";
 import { DASHCOMMERCE_STORAGE } from "./storage-collections";
 import { validateEmDashCompatibility } from "./version-check";
 
@@ -112,6 +114,7 @@ export const ROUTES = {
 	...subscriptionsPublicRoutes,
 	...webhookRoutes,
 	...adminApiRoutes,
+	...vendorPortalRoutes,
 } as unknown as Record<string, CommerceRouteEntry>;
 
 /**
@@ -174,17 +177,17 @@ export interface CreatePluginOptions {
  * `hasAdminPages` and show the Settings gear link on the Plugins page.
  */
 const ADMIN_PAGES: PluginAdminPage[] = [
-	{ path: "/orders", label: "Orders", icon: "shopping-bag" },
-	{ path: "/customers", label: "Customers", icon: "users" },
-	{ path: "/coupons", label: "Coupons", icon: "tag" },
-	{ path: "/shipping", label: "Shipping", icon: "truck" },
-	{ path: "/tax", label: "Tax", icon: "percent" },
-	{ path: "/subscriptions", label: "Subscriptions", icon: "repeat" },
-	{ path: "/reviews", label: "Reviews", icon: "message-square" },
-	{ path: "/vendors", label: "Vendors", icon: "store" },
-	{ path: "/menus", label: "Menus", icon: "list" },
-	{ path: "/reports", label: "Reports", icon: "bar-chart" },
-	{ path: "/settings", label: "Settings", icon: "settings" },
+	{ path: "/orders", label: "Siparişler", icon: "shopping-bag" },
+	{ path: "/customers", label: "Müşteriler", icon: "users" },
+	{ path: "/coupons", label: "Kuponlar", icon: "tag" },
+	{ path: "/shipping", label: "Kargo", icon: "truck" },
+	{ path: "/tax", label: "KDV", icon: "percent" },
+	{ path: "/subscriptions", label: "Abonelikler", icon: "repeat" },
+	{ path: "/reviews", label: "Yorumlar", icon: "message-square" },
+	{ path: "/vendors", label: "Satıcılar", icon: "store" },
+	{ path: "/menus", label: "Menüler", icon: "list" },
+	{ path: "/reports", label: "Raporlar", icon: "bar-chart" },
+	{ path: "/settings", label: "Ayarlar", icon: "settings" },
 ];
 
 const ADMIN_WIDGETS: NonNullable<PluginAdminConfig["widgets"]> = [
@@ -295,7 +298,10 @@ export function createPlugin(options: CreatePluginOptions = {}) {
 	// Validate EmDash version compatibility before initializing the plugin
 	// The version is detected at build time in the descriptor and passed here
 	validateEmDashCompatibility(options.emdashVersion);
-	registerManualTestProvider();
+	if (!getPaymentProvider("iyzico")) registerPaymentProvider(iyzicoPaymentProvider);
+	if (typeof process !== "undefined" && process.env.DASHCOMMERCE_TEST_PAYMENT === "1") {
+		registerManualTestProvider();
+	}
 
 	return definePlugin({
 		id: options.id ?? "dashcommerce",

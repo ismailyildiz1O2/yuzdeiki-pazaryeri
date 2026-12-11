@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { taxRows } from "../tax-rows";
 
 interface Money {
 	currency: string;
@@ -17,6 +18,8 @@ interface Order {
 	customerEmail: string;
 	total: Money;
 	currency: string;
+	taxLines?: Array<{ label: string; amount: Money; rate?: number }>;
+	taxTotal?: Money;
 }
 type PollResponse =
 	| { status: "ready"; order: Order; items: Item[] }
@@ -27,6 +30,7 @@ export interface OrderSummaryIslandProps {
 	orderDraftId: string;
 	pollIntervalMs?: number;
 	maxDurationMs?: number;
+	locale?: string;
 }
 
 function formatMoney(m: Money, locale = "en-US") {
@@ -44,7 +48,9 @@ export default function OrderSummaryIsland({
 	orderDraftId,
 	pollIntervalMs = 800,
 	maxDurationMs = 60_000,
+	locale = "en-US",
 }: OrderSummaryIslandProps) {
+	const tr = locale.toLowerCase().startsWith("tr");
 	const [result, setResult] = useState<PollResponse | null>(null);
 	const [timedOut, setTimedOut] = useState(false);
 	const [mockNote, setMockNote] = useState<string | null>(null);
@@ -56,7 +62,7 @@ export default function OrderSummaryIsland({
 		async function confirmMockPayment(): Promise<void> {
 			const params = new URLSearchParams(window.location.search);
 			if (params.get("mock") !== "1") return;
-			setMockNote("Confirming the test payment…");
+			setMockNote(tr ? "Deneme ödemesi onaylanıyor…" : "Confirming the test payment…");
 			const amount = Number(params.get("mock_amount"));
 			const currency = (params.get("mock_currency") ?? "USD").toUpperCase();
 			const email = params.get("mock_email") ?? "";
@@ -92,7 +98,9 @@ export default function OrderSummaryIsland({
 				const text = await res.text();
 				throw new Error(text || `Test payment confirmation failed (${res.status})`);
 			}
-			setMockNote("Test payment confirmed. No card was charged.");
+			setMockNote(
+				tr ? "Deneme ödemesi onaylandı. Kart çekilmedi." : "Test payment confirmed. No card was charged.",
+			);
 		}
 
 		async function poll() {
@@ -185,20 +193,26 @@ export default function OrderSummaryIsland({
 	const { order, items } = result;
 	return (
 		<section className="dc-order-summary">
-			<h2>Thanks for your order, #{order.orderNumber}</h2>
+				<h2>{tr ? `Siparişiniz alındı, #${order.orderNumber}` : `Thanks for your order, #${order.orderNumber}`}</h2>
 			<p>
-				A receipt has been sent to <strong>{order.customerEmail}</strong>.
+				{tr ? "Makbuz gönderildi: " : "A receipt has been sent to "}
+				<strong>{order.customerEmail}</strong>.
 			</p>
 			{mockNote ? <p>{mockNote}</p> : null}
 			<ul>
 				{items.map((it) => (
 					<li key={it.id}>
-						{it.quantity} × {it.name} — {formatMoney(it.total)}
+						{it.quantity} × {it.name} — {formatMoney(it.total, tr ? "tr-TR" : locale)}
 					</li>
 				))}
 			</ul>
+			{taxRows(order.taxLines, order.taxTotal ?? { currency: order.currency, amount: 0 }).map((row) => (
+				<p key={row.label}>
+					{row.label}: {formatMoney(row.amount, tr ? "tr-TR" : locale)}
+				</p>
+			))}
 			<p className="dc-total">
-				<strong>Total:</strong> {formatMoney(order.total)}
+				<strong>{tr ? "Toplam (KDV dahil):" : "Total:"}</strong> {formatMoney(order.total, tr ? "tr-TR" : locale)}
 			</p>
 			<style>{`
         .dc-order-summary {

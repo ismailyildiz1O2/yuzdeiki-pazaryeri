@@ -17,6 +17,7 @@ export type {
 } from "./credentials";
 export { CurrencyNotSupportedError, isCurrencyNotSupportedError } from "./errors";
 export { createMockPaymentProvider } from "./mock-provider";
+export { iyzicoPaymentProvider, createIyzicoPaymentProvider } from "./iyzico";
 export type { MockPaymentProviderOptions } from "./mock-provider";
 export {
 	DEFAULT_PAYMENT_PROVIDER_ID,

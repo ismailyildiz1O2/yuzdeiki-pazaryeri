@@ -2,7 +2,7 @@
 
 Bu depo, EmDash + DashCommerce ile çalışan çok satıcılı bir vitrindir. Çalışan site `apps/yuzdeiki` içindedir. Veri Cloudflare **D1**’de, dosyalar **R2**’dedir. Ayrıca EmDash yönetici oturumu için bir **KV** alanı gerekir; bu harici bir veritabanı değildir, Workers’ın kendi oturum deposudur.
 
-Bu denemede kart çekilmez. Ödeme sağlayıcısı DashCommerce’in `mock` (“Test payment (manual)”) sağlayıcısıdır. Müşteri ödeme sayfasına dönünce sipariş yerelde onaylanır. Gerçek tahsilat (iyzico alt üye işyeri) bu turda yok. `DEGERLENDIRME.md` neyin eksik olduğunu yazar.
+Vitrin, ödeme ve satıcı paneli Türkçedir. Para birimi TRY’dir. Basılı kitap KDV’si varsayılan %0’dır (KDV Kanunu md. 13/n) ve ayardan değiştirilir; fiyatlara KDV dahildir. Canlı tahsilat için ödeme sağlayıcısı **iyzico Pazaryeri**’dir. Kart çekmeyen deneme sağlayıcısı yalnızca `DASHCOMMERCE_TEST_PAYMENT=1` iken kayıt olur; üretim Wrangler dosyasında bu değişken yoktur. Ayrıntı `DEGERLENDIRME.md` içindedir.
 
 Komutların hepsi depo kökünden değil, aksi belirtilmedikçe `apps/yuzdeiki` içinden çalışır. Paket kurulumu depo kökünden yapılır; EmDash yaması kök `package.json` içindeki `patchedDependencies` ile uygulanır.
 
@@ -59,6 +59,16 @@ openssl rand -hex 32 | bunx wrangler secret put EMDASH_PREVIEW_SECRET
 
 `EMDASH_PREVIEW_SECRET` boş bırakılırsa EmDash ilk ihtiyaçta veritabanında bir tane üretir. Yine de deploy öncesi vermek daha öngörülebilirdir.
 
+iyzico pazaryeri (sandbox için `https://sandbox-api.iyzipay.com`):
+
+```sh
+bunx wrangler secret put IYZICO_API_KEY
+bunx wrangler secret put IYZICO_SECRET_KEY
+printf '%s' 'https://sandbox-api.iyzipay.com' | bunx wrangler secret put IYZICO_BASE_URL
+```
+
+Canlıda taban adres `https://api.iyzipay.com` olur. Aynı üç değeri DashCommerce ayarlarındaki iyzico API anahtarı ve gizli anahtarına da yazabilirsiniz; ortam değişkeni doluysa o kazanır. `DASHCOMMERCE_TEST_PAYMENT` üretimde tanımlanmaz.
+
 Yerel `wrangler dev` için aynı değerleri `apps/yuzdeiki/.dev.vars` dosyasına yazın. Örnek iskelet `.dev.vars.example` dosyasındadır. `.dev.vars` depoya girmez.
 
 ## 3. Site adresi
@@ -112,34 +122,24 @@ bunx emdash migrate --from-config --d1 yuzdeiki --wrangler-config dist/server/wr
 
 Örnek katalogda LGS kitap adları vardır (örneğin “LGS Matematik Soru Bankası”). Bunlar platforma aittir, bir satıcıya bağlı değildir.
 
-## 6. Deneme ödemesi ve Türkiye kargosu
+## 6. Para birimi, KDV ve kargo
 
-Yönetimde **Plugins → Settings** (`/_emdash/admin/plugins/dashcommerce/settings`):
+İlk kurulumda mağaza ülkesi TR, para birimi TRY, KDV %0 ve KDV dahil olur. KDV oranını **Eklentiler → Ayarlar** içinden değiştirin. Oran 0 iken bile sipariş özetinde `KDV 0%` satırı görünür. Basılı kitap istisnası KDV Kanunu md. 13/n’dir; e-kitap bu istisnanın dışındadır ve genel oran %20’dir.
 
-- Payment provider: **Test payment (manual)**
-- Test secret key: `mock-secret`
-- Webhook secret: `test-secret` (aynen bu değer; sağlayıcı bunu bekler)
-- Shop country: **TR**
-- Enabled currencies: **USD** (TRY bu turda açılmadı)
-- Default currency: **USD**
-- Checkout: hosted
-- Kaydedin
+Kargo yalnızca Türkiye bölgesidir. Ücretler TRY’dir: Yurtiçi ₺49,90, Aras ₺54,90, MNG ₺52,90, PTT ₺39,90, Sürat ₺45,90. Bir satıcının kendi ara toplamı ₺1.500,00 ve üzerine çıkarsa o satıcının gönderisi ücretsizdir. Birden fazla satıcının fiziksel ürünü sepetteyse ücret satıcı başı eklenir.
 
-İlk açılışta eklenti iki kargo bölgesi yazar: ABD ve **Türkiye** (“Standart kargo”, 4,99 USD). Türkiye adresi bu bölgeye düşer.
-
-Bu ödeme sağlayıcısı üretim tahsilatı değildir. Dönüş sayfası, tarayıcıdan imzalı bir deneme webhook’u gönderir. Webhook sırrını bilen biri taslak siparişi “ödendi” yapabilir. Canlıya çıkmadan önce kapatın.
+Yönetim arayüzünün EmDash kabuğu `emdash-locale=tr` çereziyle Türkçedir. Vitrin bu çerezi yazar.
 
 ## 7. Satıcı, ürün, sipariş
 
-Satıcının ayrı bir girişi yoktur. Platform yöneticisi satıcıyı ve ürünü kaydeder.
+1. Satıcı `/satici/basvuru` formunu doldurur (bireysel, şahıs şirketi veya limited/anonim, IBAN, TCKN).
+2. Yönetici `POST /_emdash/api/plugins/dashcommerce/admin/vendors/approve` ile başvuruyu onaylar. iyzico anahtarları varsa alt üye işyeri açılır ve `subMerchantKey` satıcıya yazılır.
+3. Satıcı `/satici/giris` ile girer, panelden kitap ekler. EmDash eklenti içerik API’si kaydı taslak açar; yönetici **İçerik → Products** ekranından yayımlar.
+4. Müşteri `/odeme` sayfasında il, ilçe, mahalle, açık adres, isteğe bağlı posta kodu ve +90 telefon girer. TCKN boşsa iyzico’ya `11111111111` gider. Bireysel veya kurumsal fatura seçilir. Mesafeli satış ve ön bilgilendirme kutuları zorunludur.
+5. Ödeme, seçili sağlayıcıya gider. Deneme modunda dönüş sayfası siparişi onaylar.
+6. `vendor_ledger` içine hakediş (`pending`) ve komisyon satırları yazılır. Teslimattan sonra `POST /_emdash/api/plugins/dashcommerce/admin/ledger/approve` hakedişi onaylar; iyzico `paymentTransactionId` varsa `/payment/iyzipos/item/approve` çağrılır.
 
-1. **Plugins → Vendors**. “Add a vendor”. Ad, e-posta, payout account (en az 4 karakter, örneğin `IYZ_SUB_KARAKOY`), platform fee `10`. **Add vendor**. Hesap durumu active olmalıdır.
-2. **Content → Products → New**. Basit ürün, USD fiyat (kuruş cinsinden tam sayı, örneğin 2499 = 24,99 USD), stok, **Vendor** alanından bu satıcı. Yayımla.
-3. Vitrinde ürünü sepete ekleyin. Ödeme sayfasında ülke `TR`, varsa posta kodu. “Standart kargo” seçin. E-posta ve adres (deneme sağlayıcısı bunları vitrinde ister). **Pay with Test payment (manual)**.
-4. Dönüş sayfası siparişi onaylar. Kart çekilmez.
-5. **Plugins → Orders** içinde sipariş **Paid** görünür. Ayrıntıda **Split settlement**: satıcı payı ve platform kalanı.
-
-10 komisyonla 24,99 USD’lik bir kitapta satıcı payı 22,49 USD’dir. 4,99 USD kargo platformda kalır. Platform kalanı 7,49 USD olur (2,50 komisyon + 4,99 kargo).
+Yerel denemede `DASHCOMMERCE_TEST_PAYMENT=1` iken onay, bölünmüş ödemenin mock hesabını da açar. Bu, sandbox anahtarı olmadan hakediş satırını görmek içindir.
 
 ## 8. Yerel çalıştırma (deploy etmeden)
 
@@ -162,7 +162,7 @@ Yerel D1, Miniflare’in `.wrangler` durumundadır. `wrangler d1 execute yuzdeik
 
 ## 9. Sonraki turda değiştirilecekler
 
-- `SITE_URL` ve `vars.SITE_URL` gerçek alan adı
-- Para birimi TRY ve ürün fiyatları kuruş
-- `mock` sağlayıcısının kapatılması, iyzico paketi (`DEGERLENDIRME.md`)
-- Passkey’i kaybederseniz yeni yöneticiyi mevcut kullanıcı daveti veya veritabanındaki `users` / `credentials` tabloları üzerinden kurtarın; bu depoda yedek parola yoktur
+- `SITE_URL` gerçek alan adı ve iyzico canlı anahtarları
+- Satıcı kitabının eklenti API’sinden doğrudan yayımlanması (bugün taslak kalır, yönetici yayımlar)
+- DashCommerce yönetim sayfalarının gövde metinlerinin tamamı (menü ve EmDash kabuğu Türkçe; bazı form etiketleri hâlâ İngilizce)
+- Passkey’i kaybederseniz yeni yöneticiyi `users` / `credentials` tabloları üzerinden kurtarın; yedek parola yoktur

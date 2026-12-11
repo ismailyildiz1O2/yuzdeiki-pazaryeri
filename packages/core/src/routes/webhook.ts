@@ -85,6 +85,7 @@ import { randomId } from "../util/ids";
 import { isUniqueViolation } from "../util/storage";
 import { findVendorByStripeAccountId, upsertVendorFromStripeAccount } from "../vendors/onboarding";
 import { recordPayoutFromStripe } from "../vendors/payouts";
+import { recordMarketplaceLedger } from "../vendors/ledger";
 import { type CheckoutDraftSnapshot, draftKey } from "./checkout";
 
 type StripeEventsStore = StorageCollection<StripeEventRecord>;
@@ -1270,6 +1271,14 @@ async function handleNormalizedChargeSucceeded(
 	});
 
 	if (!duplicate) {
+		try {
+			await recordMarketplaceLedger(ctx, order, cart);
+		} catch (err) {
+			ctx.log.warn("Marketplace ledger write failed", {
+				orderId: order.id,
+				error: err instanceof Error ? err.message : String(err),
+			});
+		}
 		await ctx.kv.delete(draftKey(event.orderDraftId));
 		try {
 			await clearCart(ctx, cart.sessionId);

@@ -48,10 +48,19 @@ const [shopItems, accountItems, helpItems, legalItems] = await Promise.all([
 	safeMenu("footer-legal"),
 ]);
 
+const yasal: SimpleMenuItem[] = [
+	{ label: "KVKK Aydınlatma", url: "/yasal/kvkk" },
+	{ label: "Çerez Politikası", url: "/yasal/cerez" },
+	{ label: "Mesafeli Satış Sözleşmesi", url: "/yasal/mesafeli-satis" },
+	{ label: "Ön Bilgilendirme", url: "/yasal/on-bilgilendirme" },
+	{ label: "İade ve Cayma", url: "/yasal/iade" },
+	{ label: "Satıcı Sözleşmesi", url: "/yasal/satici" },
+];
 const columns: Array<{ heading: string; links: SimpleMenuItem[] }> = [
-	{ heading: "Shop", links: shopItems },
-	{ heading: "Account", links: accountItems },
-	{ heading: "Help", links: helpItems },
+	{ heading: "Mağaza", links: shopItems },
+	{ heading: "Hesap", links: accountItems },
+	{ heading: "Yardım", links: helpItems },
+	{ heading: "Yasal", links: yasal },
 ].filter((c) => c.links.length > 0);
 
 // ── Editorial copy (singleton site_text.main) ──────────────────────────────
@@ -61,15 +70,15 @@ const t = (siteText?.data ?? {}) as Record<string, unknown>;
 // Footer tagline: editor can override per-footer via site_text, otherwise
 // use the global tagline from Site Settings. Empty string is fine.
 const tagline = String(t.footer_tagline ?? meta.tagline ?? "");
-const newsletterTitle = String(t.footer_newsletter_title ?? "Stay in the loop");
+const newsletterTitle = String(t.footer_newsletter_title ?? "Haberdar olun");
 const newsletterBody = String(
 	t.footer_newsletter_body ??
-		"New arrivals, exclusive offers, and carefully chosen recommendations.",
+		"Yeni LGS kitapları ve kampanyalar.",
 );
 const newsletterPlaceholder = String(
-	t.footer_newsletter_placeholder ?? "your@email.com",
+	t.footer_newsletter_placeholder ?? "e-posta@adresiniz.com",
 );
-const newsletterCta = String(t.footer_newsletter_cta ?? "Subscribe");
+const newsletterCta = String(t.footer_newsletter_cta ?? "Kaydol");
 // Copyright template: `{year}` and `{title}` are replaced at render time so
 // editors can customise the template without the site name ever being
 // hard-coded. Default template reads the site title from settings.

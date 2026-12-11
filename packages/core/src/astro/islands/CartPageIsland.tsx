@@ -64,6 +64,42 @@ export default function CartPageIsland({
 	shopHref = "/shop",
 	locale = "en-US",
 }: CartPageIslandProps) {
+	const tr = locale.toLowerCase().startsWith("tr");
+	const L = tr
+		? {
+				loading: "Sepet yükleniyor…",
+				retry: "Yeniden dene",
+				empty: "Sepetiniz boş",
+				continue: "← Alışverişe devam",
+				item: "Ürün",
+				qty: "Adet",
+				line: "Tutar",
+				each: "adet",
+				subtotal: "Ara toplam",
+				discount: "İndirim",
+				shipping: "Kargo",
+				total: "Toplam (KDV dahil)",
+				clear: "Sepeti boşalt",
+				checkout: "Ödeme →",
+				confirmClear: "Sepetteki her şey silinsin mi?",
+			}
+		: {
+				loading: "Loading cart…",
+				retry: "Retry",
+				empty: "Your cart is empty",
+				continue: "← Continue shopping",
+				item: "Item",
+				qty: "Qty",
+				line: "Line total",
+				each: "each",
+				subtotal: "Subtotal",
+				discount: "Discount",
+				shipping: "Shipping",
+				total: "Total",
+				clear: "Clear cart",
+				checkout: "Checkout →",
+				confirmClear: "Remove everything from your cart?",
+			};
 	const [cart, setCart] = useState<CartState | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
@@ -142,7 +178,7 @@ export default function CartPageIsland({
 	}
 
 	async function clearCart() {
-		const ok = window.confirm("Remove everything from your cart?");
+		const ok = window.confirm(L.confirmClear);
 		if (!ok) return;
 		setPending(true);
 		setError(null);
@@ -167,13 +203,13 @@ export default function CartPageIsland({
 		}
 	}
 
-	if (!cart && !error) return <p>Loading cart…</p>;
+	if (!cart && !error) return <p>{L.loading}</p>;
 	if (error) {
 		return (
 			<div role="alert" className="dc-cart-error">
 				<p>{error}</p>
 				<button type="button" onClick={reload}>
-					Retry
+					{L.retry}
 				</button>
 			</div>
 		);
@@ -183,9 +219,9 @@ export default function CartPageIsland({
 	if (cart.items.length === 0) {
 		return (
 			<div className="dc-cart-empty">
-				<h2>Your cart is empty</h2>
+				<h2>{L.empty}</h2>
 				<p>
-					<a href={shopHref}>← Continue shopping</a>
+					<a href={shopHref}>{L.continue}</a>
 				</p>
 			</div>
 		);
@@ -196,9 +232,9 @@ export default function CartPageIsland({
 			<table className="dc-cart-table">
 				<thead>
 					<tr>
-						<th scope="col" className="dc-th-item">Item</th>
-						<th scope="col" className="dc-th-qty">Qty</th>
-						<th scope="col" className="dc-th-total">Line total</th>
+						<th scope="col" className="dc-th-item">{L.item}</th>
+						<th scope="col" className="dc-th-qty">{L.qty}</th>
+						<th scope="col" className="dc-th-total">{L.line}</th>
 						<th scope="col"><span className="dc-sr-only">Remove</span></th>
 					</tr>
 				</thead>
@@ -208,7 +244,7 @@ export default function CartPageIsland({
 							<td>
 								<strong>{it.title}</strong>
 								<div className="dc-line-unit">
-									{formatMoney(it.unitPrice, locale)} each
+									{formatMoney(it.unitPrice, locale)} {L.each}
 								</div>
 							</td>
 							<td>
@@ -271,18 +307,18 @@ export default function CartPageIsland({
 
 			<section className="dc-totals">
 				<div className="dc-total-row">
-					<span>Subtotal</span>
+					<span>{L.subtotal}</span>
 					<span>{formatMoney(cart.subtotal, locale)}</span>
 				</div>
 				{cart.discountTotal.amount > 0 && (
 					<div className="dc-total-row">
-						<span>Discount</span>
+						<span>{L.discount}</span>
 						<span>−{formatMoney(cart.discountTotal, locale)}</span>
 					</div>
 				)}
 				{cart.shippingTotal.amount > 0 && (
 					<div className="dc-total-row">
-						<span>Shipping</span>
+						<span>{L.shipping}</span>
 						<span>{formatMoney(cart.shippingTotal, locale)}</span>
 					</div>
 				)}
@@ -293,23 +329,23 @@ export default function CartPageIsland({
 					</div>
 				))}
 				<div className="dc-total-row dc-total-row-grand">
-					<strong>Total</strong>
+					<strong>{L.total}</strong>
 					<strong>{formatMoney(cart.total, locale)}</strong>
 				</div>
 			</section>
 
 			<div className="dc-cart-actions">
-				<a href={shopHref}>← Continue shopping</a>
+				<a href={shopHref}>{L.continue}</a>
 				<button
 					type="button"
 					className="dc-clear-all"
 					onClick={clearCart}
 					disabled={pending}
 				>
-					Clear cart
+					{L.clear}
 				</button>
 				<a href={checkoutHref} className="dc-btn-primary">
-					Checkout →
+					{L.checkout}
 				</a>
 			</div>
 

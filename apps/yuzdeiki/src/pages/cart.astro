@@ -5,24 +5,24 @@ import Cart from "../components/Cart.astro";
 import { SANDBOXED } from "../lib/edition";
 ---
 
-<Shop title="Your Cart" description="Review your cart before checkout.">
+<Shop title="Sepet" description="Ödemeden önce sepetinizi gözden geçirin.">
   <!-- Cart hero -->
   <div class="cart-hero">
     <div class="container">
       <nav class="cart-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
+        <a href="/">Ana sayfa</a>
         <span aria-hidden="true">›</span>
-        <span aria-current="page">Cart</span>
+        <span aria-current="page">Sepet</span>
       </nav>
-      <h1 class="cart-title">Your Cart</h1>
+      <h1 class="cart-title">Sepet</h1>
     </div>
   </div>
 
   <div class="container cart-body">
-    {SANDBOXED ? <Cart /> : <CartPage checkoutHref="/checkout" shopHref="/shop" />}
+    {SANDBOXED ? <Cart /> : <CartPage checkoutHref="/odeme" shopHref="/shop" locale="tr-TR" />}
     <div class="cart-footer-note">
       <span class="cart-secure-icon" aria-hidden="true">🔒</span>
-      Secure checkout. Your payment information is never stored on our servers.
+      Güvenli ödeme. Kart bilginiz bu sitede saklanmaz.
     </div>
   </div>
 </Shop>

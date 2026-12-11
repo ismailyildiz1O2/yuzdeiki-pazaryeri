@@ -178,7 +178,7 @@ export function createMockPaymentProvider(
 						raw: event,
 					};
 				}
-				const splitSettlement = readSplitSettlement(event);
+				const splitSettlement = readSplitSettlement(event as { splitSettlement?: unknown });
 				return {
 					type: "charge.succeeded",
 					orderDraftId: event.orderDraftId ?? "",

@@ -388,6 +388,7 @@ export async function createOrderFromPaymentIntent(
 		...(cart.notes ? { customerNote: cart.notes } : {}),
 		metadata: {
 			orderDraftId,
+			...(cart.buyer ? { buyer: cart.buyer } : {}),
 			...(integrityHold
 				? {
 						paymentAmountMismatch: !reconcile.amountOk,

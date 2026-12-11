@@ -29,7 +29,7 @@ export default function AddToCartIsland({
 	variantId,
 	variants = [],
 	attributeKeys = [],
-	label = "Add to cart",
+	label = "Sepete ekle",
 	disabled = false,
 }: AddToCartIslandProps) {
 	const [adding, setAdding] = useState(false);

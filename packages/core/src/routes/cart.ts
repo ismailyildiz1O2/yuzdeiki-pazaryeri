@@ -129,9 +129,11 @@ async function readPricingPolicy(ctx: PluginContext): Promise<PricingPolicy> {
 	const mode = (await ctx.kv.get<string>("settings:taxMode")) ?? "flat";
 	const pct = (await ctx.kv.get<number>("settings:flatTaxRatePercent")) ?? 0;
 	const onShipping = (await ctx.kv.get<boolean>("settings:taxAppliesToShipping")) ?? false;
+	const inclusive = (await ctx.kv.get<boolean>("settings:taxInclusive")) === true;
 	const policy: PricingPolicy = {
 		taxMode: mode === "table" ? "table" : mode === "stripe_tax" ? "stripe_tax" : "flat",
 		taxAppliesToShipping: onShipping,
+		taxInclusive: inclusive,
 	};
 	if (mode === "flat" || mode !== "table") {
 		policy.flatTaxPercent = pct;
@@ -419,6 +421,7 @@ export const cartRoutes = {
 				billingAddress?: CartState["billingAddress"];
 				shippingAddress?: CartState["shippingAddress"];
 				notes?: string;
+				buyer?: CartState["buyer"];
 			};
 			const { sessionId, setCookie } = resolveSessionId(routeCtx.request);
 			const cart = await getOrCreate(ctx, sessionId, await defaultCurrency(ctx));
@@ -427,6 +430,7 @@ export const cartRoutes = {
 			if (body.billingAddress) next.billingAddress = body.billingAddress;
 			if (body.shippingAddress) next.shippingAddress = body.shippingAddress;
 			if (body.notes !== undefined) next.notes = body.notes;
+			if (body.buyer) next.buyer = { ...cart.buyer, ...body.buyer };
 			const updated = recalculate(next, await readPricingPolicy(ctx));
 			const saved = await save(ctx, updated);
 			return cartResponse(saved, setCookie);

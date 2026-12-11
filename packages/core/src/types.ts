@@ -26,6 +26,19 @@ export type RegionCode = string; // subdivision code (ISO 3166-2 part)
 
 export type IsoDateTime = string; // ISO 8601 UTC
 
+export interface CartBuyer {
+	phone?: string;
+	/** TC Kimlik No. Empty at checkout; iyzico receives the placeholder. */
+	identityNumber?: string;
+	invoiceType?: "bireysel" | "kurumsal";
+	taxOffice?: string;
+	taxNumber?: string;
+	companyTitle?: string;
+	neighborhood?: string;
+	acceptedDistanceSalesAt?: string;
+	acceptedPreInfoAt?: string;
+}
+
 export interface Address {
 	firstName: string;
 	lastName: string;
@@ -173,6 +186,11 @@ export interface CartState {
 	total: Money;
 	customerEmail?: string; // set when user hits checkout email step
 	notes?: string;
+	/**
+	 * Turkey checkout identity. Prices stay on the address; this carries
+	 * KDV invoice type, TCKN and the legal-consent timestamps.
+	 */
+	buyer?: CartBuyer;
 	createdAt: IsoDateTime;
 	updatedAt: IsoDateTime;
 	abandonedEmailSentAt?: IsoDateTime;
@@ -424,6 +442,8 @@ export type ShippingMethodConfig =
 			amount: Money;
 			/** Optional per-shipping-class overrides. */
 			shippingClassRates?: Record<string, Money>;
+			/** Per-vendor subtotal at or above this amount ships free. */
+			freeOver?: Money;
 	  }
 	| {
 			type: "free_shipping";
@@ -641,6 +661,15 @@ export interface Vendor {
 	 * Stripe Connect keeps its own fields above.
 	 */
 	paymentAccounts?: Record<string, VendorPaymentAccount>;
+	phone?: string;
+	legalType?: "PERSONAL" | "PRIVATE_COMPANY" | "LIMITED_OR_JOINT_STOCK_COMPANY";
+	iban?: string;
+	identityNumber?: string;
+	taxOffice?: string;
+	taxNumber?: string;
+	companyTitle?: string;
+	city?: string;
+	address?: string;
 	createdAt: IsoDateTime;
 	updatedAt: IsoDateTime;
 }

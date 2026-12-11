@@ -11,8 +11,8 @@ const { draft } = Astro.params;
 if (SANDBOXED) return new Response("Not found", { status: 404 });
 ---
 <Shop title="Thank you">
-	<OrderSummary orderDraftId={draft ?? ""} />
+	<OrderSummary orderDraftId={draft ?? ""} locale="tr-TR" />
 	<p style="text-align: center; margin-top: 2rem;">
-		<a href="/shop">← Back to shop</a>
+		<a href="/shop">← Mağazaya dön</a>
 	</p>
 </Shop>

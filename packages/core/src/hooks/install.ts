@@ -64,58 +64,41 @@ async function ensureDefaultShippingZone(ctx: PluginContext): Promise<void> {
 
 	const now = new Date().toISOString();
 
-	// Create a US-wide shipping zone that covers all 50 states + DC.
-	// This ensures demo/starter stores can ship to common US addresses
-	// like 10001 (New York) and 90210 (California) out of the box.
-	await zonesStore.put("us-domestic", {
-		id: "us-domestic",
-		name: "United States (Domestic)",
-		locations: [{ country: "US" }],
-		order: 0,
-		createdAt: now,
-		updatedAt: now,
-	});
-
-	// Create a default flat-rate shipping method for the US zone.
-	await methodsStore.put("us-flat-rate", {
-		id: "us-flat-rate",
-		zoneId: "us-domestic",
-		title: "Standard Shipping",
-		type: "flat_rate",
-		enabled: true,
-		config: {
-			type: "flat_rate",
-			amount: { currency: "USD", amount: 500 },
-		},
-		order: 0,
-		createdAt: now,
-		updatedAt: now,
-	});
-
-	// Turkey flat rate so a TR ship-to (the Yüzde İki trial) has a method
-	// on first boot. Amount stays in USD until the shop enables TRY.
 	await zonesStore.put("tr-domestic", {
 		id: "tr-domestic",
 		name: "Türkiye",
 		locations: [{ country: "TR" }],
-		order: 1,
-		createdAt: now,
-		updatedAt: now,
-	});
-	await methodsStore.put("tr-flat-rate", {
-		id: "tr-flat-rate",
-		zoneId: "tr-domestic",
-		title: "Standart kargo",
-		type: "flat_rate",
-		enabled: true,
-		config: {
-			type: "flat_rate",
-			amount: { currency: "USD", amount: 499 },
-		},
 		order: 0,
 		createdAt: now,
 		updatedAt: now,
 	});
+
+	// Flat TRY rates. freeOver is per vendor shipment: a vendor whose own
+	// subtotal reaches the threshold ships free; other vendors still pay.
+	const carriers: Array<{ id: string; title: string; amount: number; order: number }> = [
+		{ id: "yurtici", title: "Yurtiçi Kargo", amount: 4990, order: 0 },
+		{ id: "aras", title: "Aras Kargo", amount: 5490, order: 1 },
+		{ id: "mng", title: "MNG Kargo", amount: 5290, order: 2 },
+		{ id: "ptt", title: "PTT Kargo", amount: 3990, order: 3 },
+		{ id: "surat", title: "Sürat Kargo", amount: 4590, order: 4 },
+	];
+	for (const carrier of carriers) {
+		await methodsStore.put(carrier.id, {
+			id: carrier.id,
+			zoneId: "tr-domestic",
+			title: carrier.title,
+			type: "flat_rate",
+			enabled: true,
+			config: {
+				type: "flat_rate",
+				amount: { currency: "TRY", amount: carrier.amount },
+				freeOver: { currency: "TRY", amount: 150_000 },
+			},
+			order: carrier.order,
+			createdAt: now,
+			updatedAt: now,
+		});
+	}
 }
 
 async function scheduleCronTasks(ctx: PluginContext): Promise<void> {
@@ -137,9 +120,11 @@ export async function onInstall(
 	_event: LifecycleEvent,
 	ctx: PluginContext,
 ): Promise<void> {
-	// Store + currency defaults.
-	await setIfMissing(ctx, "settings:defaultCurrency", "USD");
-	await setIfMissing(ctx, "settings:enabledCurrencies", ["USD"]);
+	// Store + currency defaults. This fork sells in Turkey.
+	await setIfMissing(ctx, "settings:defaultCurrency", "TRY");
+	await setIfMissing(ctx, "settings:enabledCurrencies", ["TRY"]);
+	await setIfMissing(ctx, "settings:storeCountry", "TR");
+	await setIfMissing(ctx, "settings:taxInclusive", true);
 
 	// Tax.
 	await setIfMissing(ctx, "settings:taxMode", "flat");

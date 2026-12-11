@@ -63,6 +63,7 @@ async function readPricingPolicy(ctx: PluginContext): Promise<PricingPolicy> {
 	const policy: PricingPolicy = {
 		taxMode: mode === "table" ? "table" : mode === "stripe_tax" ? "stripe_tax" : "flat",
 		taxAppliesToShipping: onShipping,
+		taxInclusive: (await ctx.kv.get<boolean>("settings:taxInclusive")) === true,
 	};
 	if (policy.taxMode === "flat") policy.flatTaxPercent = pct;
 	return policy;
@@ -754,6 +755,7 @@ export const checkoutRoutes = {
 				metadata: {
 					productId: line.productId,
 					...(line.variantId ? { variantId: line.variantId } : {}),
+					...(line.vendorId ? { vendorId: line.vendorId } : {}),
 				},
 				...(line.subscriptionConfig
 					? {
@@ -845,6 +847,9 @@ export const checkoutRoutes = {
 				sessionId,
 				siteUrl: ctx.site.url,
 				checkoutMode: "hosted",
+				...(recalculated.buyer?.identityNumber
+					? { identityNumber: recalculated.buyer.identityNumber }
+					: {}),
 				kind: isSubscriptionCart ? "subscription" : "payment",
 			};
 
@@ -920,6 +925,7 @@ export const checkoutRoutes = {
 				currency: recalculated.currency,
 				customer: {
 					email: recalculated.customerEmail ?? "",
+					...(recalculated.buyer?.phone ? { phone: recalculated.buyer.phone } : {}),
 				},
 				lineItems: lineItems.map((li) => ({
 					name: li.name,

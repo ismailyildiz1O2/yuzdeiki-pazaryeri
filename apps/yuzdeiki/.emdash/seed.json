@@ -7,8 +7,8 @@
 		"author": "Yüzde İki"
 	},
 	"settings": {
-		"title": "Yüzde İki",
-		"tagline": "LGS exam books. Trial marketplace — payments are a local test provider, not iyzico yet.",
+		"title": "Yüzde İki Yayınları",
+		"tagline": "LGS sınav kitapları. Fiyatlar KDV dahildir.",
 		"postsPerPage": 9,
 		"social": {
 			"instagram": "https://instagram.com/",
@@ -1138,7 +1138,7 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "Shop",
+					"label": "Mağaza",
 					"url": "/shop",
 					"children": [
 						{
@@ -1173,19 +1173,19 @@
 				},
 				{
 					"type": "custom",
-					"label": "New",
+					"label": "Yeni",
 					"url": "/shop?sort=newest",
 					"cssClasses": "is-accent"
 				},
 				{
 					"type": "custom",
-					"label": "Journal",
+					"label": "Dergi",
 					"url": "/blog",
 					"titleAttr": "Product stories, buying guides and behind-the-scenes"
 				},
 				{
 					"type": "custom",
-					"label": "About",
+					"label": "Hakkımızda",
 					"url": "/about"
 				}
 			]
@@ -1196,7 +1196,7 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "All Products",
+					"label": "Tüm kitaplar",
 					"url": "/shop"
 				},
 				{
@@ -1227,12 +1227,12 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "Your Account",
+					"label": "Hesabım",
 					"url": "/account"
 				},
 				{
 					"type": "custom",
-					"label": "Order History",
+					"label": "Siparişlerim",
 					"url": "/account"
 				},
 				{
@@ -1301,8 +1301,8 @@
 					"type": "simple",
 					"sku": "LGS-MAT-001",
 					"prices": {
-						"USD": {
-							"amount": 1599
+						"TRY": {
+							"amount": 31980
 						}
 					},
 					"manage_stock": true,
@@ -1337,8 +1337,8 @@
 					"type": "variable",
 					"sku": "LGS-TUR-001",
 					"prices": {
-						"USD": {
-							"amount": 2999
+						"TRY": {
+							"amount": 59980
 						}
 					},
 					"manage_stock": false,
@@ -1372,8 +1372,8 @@
 					"type": "grouped",
 					"sku": "BUNDLE-001",
 					"prices": {
-						"USD": {
-							"amount": 4499
+						"TRY": {
+							"amount": 89980
 						}
 					},
 					"manage_stock": false,
@@ -1412,8 +1412,8 @@
 					"type": "external",
 					"sku": "EXT-001",
 					"prices": {
-						"USD": {
-							"amount": 9900
+						"TRY": {
+							"amount": 198000
 						}
 					},
 					"manage_stock": false,
@@ -1448,8 +1448,8 @@
 					"type": "subscription",
 					"sku": "SUB-001",
 					"prices": {
-						"USD": {
-							"amount": 2900
+						"TRY": {
+							"amount": 58000
 						}
 					},
 					"manage_stock": false,
@@ -1488,8 +1488,8 @@
 					"type": "simple",
 					"sku": "DIG-001",
 					"prices": {
-						"USD": {
-							"amount": 900
+						"TRY": {
+							"amount": 18000
 						}
 					},
 					"manage_stock": false,

@@ -83,7 +83,14 @@ export default defineConfig({
 		emdash({
 			database,
 			storage,
-			plugins: edition === "native" ? [dashcommerce()] : [],
+			plugins:
+				edition === "native"
+					? [
+							dashcommerce({
+								allowedHosts: ["sandbox-api.iyzipay.com", "api.iyzipay.com"],
+							}),
+						]
+					: [],
 			// Registry installs need a sandbox runner. On Cloudflare this is
 			// the Worker Loader runner, which needs the LOADER binding in
 			// wrangler.jsonc (paid plan); without it sandbox() returns

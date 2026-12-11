@@ -18,6 +18,11 @@ export interface PricingPolicy {
 	taxMode: "flat" | "table" | "stripe_tax";
 	flatTaxPercent?: number;
 	taxAppliesToShipping?: boolean;
+	/**
+	 * Shelf prices already include tax. The charged total does not add tax
+	 * again; `taxTotal` is the extracted amount (KDV) for the invoice.
+	 */
+	taxInclusive?: boolean;
 	/** Called for "table" mode; returns tax lines given taxable base + context. */
 	taxResolver?: (args: {
 		base: Money;
@@ -58,6 +63,14 @@ export function computeTax(
 	const base = policy.taxAppliesToShipping ? add(taxableAmount, shipping) : taxableAmount;
 	if (policy.taxMode === "flat") {
 		const rate = policy.flatTaxPercent ?? 0;
+		if (policy.taxInclusive) {
+			const extracted =
+				rate <= 0
+					? zero(base.currency)
+					: money(base.currency, Math.round((base.amount * rate) / (100 + rate)));
+			const line: TaxLine = { label: "KDV", amount: extracted, rate };
+			return { lines: [line], total: zero(base.currency) };
+		}
 		if (rate === 0) return { lines: [], total: zero(base.currency) };
 		const amount = pct(base, rate);
 		const line: TaxLine = { label: "Tax", amount, rate };
