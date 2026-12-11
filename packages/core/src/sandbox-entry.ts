@@ -190,7 +190,8 @@ const ADMIN_PAGES: PluginAdminPage[] = [
 	{ path: "/vendors", label: "Satıcılar", icon: "store" },
 	{ path: "/menus", label: "Menüler", icon: "list" },
 	{ path: "/reports", label: "Raporlar", icon: "bar-chart" },
-	{ path: "/settings", label: "Ayarlar", icon: "settings" },
+			{ path: "/settings", label: "Ayarlar", icon: "settings" },
+			{ path: "/password", label: "Şifre", icon: "lock" },
 ];
 
 const ADMIN_WIDGETS: NonNullable<PluginAdminConfig["widgets"]> = [

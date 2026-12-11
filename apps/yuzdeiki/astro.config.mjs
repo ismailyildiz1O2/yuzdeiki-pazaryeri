@@ -4,6 +4,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { dashcommerce } from "@dashcommerce/core";
 import { d1, r2, sandbox } from "@emdash-cms/cloudflare";
+import { fileURLToPath } from "node:url";
 import { defineConfig, envField, passthroughImageService } from "astro/config";
 import emdash, { local, s3 } from "emdash/astro";
 import { postgres, sqlite } from "emdash/db";
@@ -22,6 +23,8 @@ const target = process.env.DEPLOY_TARGET === "cloudflare" ? "cloudflare" : "node
 // "Sandboxed edition".
 const edition =
 	process.env.DASHCOMMERCE_EDITION === "sandboxed" ? "sandboxed" : "native";
+
+const authFile = (name) => fileURLToPath(new URL(name, import.meta.url));
 
 const adapter =
 	target === "cloudflare"
@@ -98,6 +101,31 @@ export default defineConfig({
 			...(edition === "sandboxed" && target === "cloudflare"
 				? { sandboxRunner: sandbox() }
 				: {}),
+			authProviders: [
+				{
+					id: "password",
+					label: "E-posta",
+					adminEntry: authFile("./src/auth/password-admin.tsx"),
+					publicRoutes: [
+						"/_emdash/api/auth/password/login",
+						"/_emdash/api/auth/password/setup",
+						"/_emdash/api/auth/password/forgot",
+						"/_emdash/api/auth/password/reset",
+					],
+					routes: [
+						{ pattern: "/_emdash/api/auth/password/login", entrypoint: authFile("./src/auth/routes/login.ts") },
+						{ pattern: "/_emdash/api/auth/password/setup", entrypoint: authFile("./src/auth/routes/setup.ts") },
+						{ pattern: "/_emdash/api/auth/password/forgot", entrypoint: authFile("./src/auth/routes/forgot.ts") },
+						{ pattern: "/_emdash/api/auth/password/reset", entrypoint: authFile("./src/auth/routes/reset.ts") },
+						{ pattern: "/_emdash/api/auth/password/change", entrypoint: authFile("./src/auth/routes/change.ts") },
+					],
+					storage: {
+						credentials: { indexes: [] },
+						attempts: { indexes: [] },
+						resets: { indexes: [] },
+					},
+				},
+			],
 		}),
 	],
 	devToolbar: { enabled: false },

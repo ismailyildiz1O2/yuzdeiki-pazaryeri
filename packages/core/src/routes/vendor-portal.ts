@@ -1,9 +1,9 @@
 /**
  * Vendor başvuru, giriş and the satıcı paneli.
  *
- * EmDash admin sign-in is passkey-only, so vendors get a separate password
- * session (PBKDF2 + HMAC cookie) scoped to this plugin. A vendor can log in
- * only after an admin sets onboardingStatus to "active".
+ * Vendors sign in with e-mail and password (PBKDF2 + HMAC cookie) scoped to
+ * this plugin. Five failures lock the address for 15 minutes. A vendor can
+ * log in only after an admin sets onboardingStatus to "active".
  */
 
 import type { PluginContext, RouteContext, StorageCollection } from "emdash";
@@ -19,6 +19,16 @@ import {
 import { paytrCredentialsFromEnv, requestPaytrTransfer } from "../payment-provider/paytr";
 import type { Order } from "../types";
 import { loadPaymentProviderCredentials } from "../payment-provider/credentials";
+import {
+	assessLockout,
+	dummyPasswordHash,
+	emptyLockout,
+	hashPassword,
+	recordAttempt,
+	timingSafeEqualHex,
+	verifyPassword,
+	type LockoutState,
+} from "../auth/password";
 
 const COOKIE = "dc_vendor";
 const AUTH_PREFIX = "vendorAuth:";
@@ -52,23 +62,6 @@ async function hmacHex(secret: string, message: string): Promise<string> {
 	return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function hashPassword(password: string, saltHex: string): Promise<string> {
-	const salt = new Uint8Array(saltHex.match(/../g)?.map((h) => Number.parseInt(h, 16)) ?? []);
-	const key = await crypto.subtle.importKey(
-		"raw",
-		new TextEncoder().encode(password),
-		"PBKDF2",
-		false,
-		["deriveBits"],
-	);
-	const bits = await crypto.subtle.deriveBits(
-		{ name: "PBKDF2", salt, iterations: 100_000, hash: "SHA-256" },
-		key,
-		256,
-	);
-	return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 async function sessionSecret(ctx: PluginContext): Promise<string> {
 	const existing = await ctx.kv.get<string>("state:vendorSessionSecret");
 	if (existing) return existing;
@@ -87,7 +80,7 @@ async function readVendorId(ctx: PluginContext, request: Request): Promise<strin
 	const [body, sig] = raw.split(".");
 	if (!body || !sig) return null;
 	const expected = await hmacHex(await sessionSecret(ctx), body);
-	if (expected !== sig) return null;
+	if (!timingSafeEqualHex(expected, sig)) return null;
 	const [vendorId, exp] = body.split("|");
 	if (!vendorId || !exp || Number(exp) < Date.now()) return null;
 	return vendorId;
@@ -151,8 +144,8 @@ export const vendorPortalRoutes = {
 			const saltBytes = new Uint8Array(16);
 			crypto.getRandomValues(saltBytes);
 			const salt = [...saltBytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-			const hash = await hashPassword(password, salt);
-			await ctx.kv.set(`${AUTH_PREFIX}${id}`, { salt, hash });
+			const hashed = await hashPassword(password, salt);
+			await ctx.kv.set(`${AUTH_PREFIX}${id}`, { salt: hashed.salt, hash: hashed.hash });
 			return json({ vendor: publicVendor(vendor) }, 201);
 		},
 	},
@@ -163,17 +156,33 @@ export const vendorPortalRoutes = {
 			const body = (routeCtx.input ?? {}) as { email?: string; password?: string };
 			const email = String(body.email ?? "").trim().toLowerCase();
 			const password = String(body.password ?? "");
+			const failKey = `vendorAuthFail:${email}`;
+			const storedFail = (await ctx.kv.get<LockoutState>(failKey)) ?? emptyLockout();
+			const gate = assessLockout(storedFail, Date.now());
+			if (gate.locked) {
+				return json({ error: "Çok fazla deneme. 15 dakika sonra yeniden deneyin." }, 429);
+			}
 			const found = await vendors(ctx).query({ where: { email }, limit: 1 });
 			const row = found.items[0];
-			if (!row) return json({ error: "E-posta veya şifre hatalı" }, 401);
-			const vendor = { ...(row.data as Vendor), id: row.id };
-			if (vendor.onboardingStatus !== "active") {
+			const vendor = row ? { ...(row.data as Vendor), id: row.id } : null;
+			if (vendor && vendor.onboardingStatus !== "active") {
 				return json({ error: "Başvurunuz henüz onaylanmadı" }, 403);
 			}
-			const auth = await ctx.kv.get<{ salt: string; hash: string }>(`${AUTH_PREFIX}${vendor.id}`);
-			if (!auth) return json({ error: "E-posta veya şifre hatalı" }, 401);
-			const hash = await hashPassword(password, auth.salt);
-			if (hash !== auth.hash) return json({ error: "E-posta veya şifre hatalı" }, 401);
+			const auth = vendor
+				? await ctx.kv.get<{ salt: string; hash: string }>(`${AUTH_PREFIX}${vendor.id}`)
+				: null;
+			const dummy = await dummyPasswordHash();
+			const ok = await verifyPassword(password, auth?.salt ?? dummy.salt, auth?.hash ?? dummy.hash);
+			const signedIn = ok && !!auth && !!vendor;
+			const next = recordAttempt(gate.state, Date.now(), signedIn);
+			await ctx.kv.set(failKey, next);
+			if (!signedIn || !vendor) {
+				const locked = next.lockedUntil != null && Date.now() < next.lockedUntil;
+				return json(
+					{ error: locked ? "Çok fazla deneme. 15 dakika sonra yeniden deneyin." : "E-posta veya şifre hatalı" },
+					locked ? 429 : 401,
+				);
+			}
 			const headers = new Headers();
 			headers.append("Set-Cookie", await setSession(ctx, vendor.id));
 			return json({ vendor: publicVendor(vendor) }, 200, headers);

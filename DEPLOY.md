@@ -136,8 +136,22 @@ bunx emdash migrate --from-config --d1 yuzdeiki-db --wrangler-config dist/server
 
 1. `https://<sizin-alan-adiniz>/_emdash/admin` adresini açın. Sizi `/_emdash/admin/setup` sayfasına alır.
 2. Site adı **Yüzde İki** kalsın. “Sample content” seçili olsun. **Continue**.
-3. E-posta ve ad yazın. **Continue**, sonra **Create passkey**. Tarayıcının geçiş anahtarı penceresini onaylayın. Bu sürümde yönetici parolası yoktur; giriş passkey ile olur.
-4. **Open the dashboard**.
+3. E-posta ve ad yazın. **Continue**.
+4. Aynı adımda **E-posta ve şifre ile kur** formunu doldurun. **Yönetici oluştur**. Geçiş anahtarı bu adımda isteğe bağlıdır; sonra Güvenlik ayarlarından eklenebilir.
+5. Panel açılır. Çıkıştan sonra `/_emdash/admin/login` sayfasında e-posta ve şifre ile girilir. Geçiş anahtarı aynı sayfada durur.
+
+Beş yanlış şifre, o e-postayı ve aynı IP’yi 15 dakika kilitler. Şifre değiştirmek için panelde **Şifre** sayfası vardır (`/_emdash/admin/plugins/dashcommerce/password`). Mevcut şifre yoksa (yalnızca geçiş anahtarıyla girilmişse) yeni şifre yeter.
+
+**Şifremi unuttum** e-posta gönderir. Bunun için EmDash’te bir e-posta sağlayıcısı seçilmiş olmalıdır (Ayarlar → E-posta; SMTP veya kurulu bir gönderici). Sağlayıcı yoksa bağlantı gitmez ve ekranda D1 komutu anlatılır. Sıfırlama adresi `https://<site>/sifre-sifirla?token=…` biçimindedir, tek kullanımlıktır ve 30 dakika geçerlidir.
+
+E-posta yokken şifreyi elle yazmak için, `apps/yuzdeiki` içinde:
+
+```sh
+node scripts/reset-admin-password.mjs yonetici@example.com 'yeni-sifre-123'
+./node_modules/.bin/wrangler d1 execute yuzdeiki-db --remote --config dist/server/wrangler.json --command "<yazdırılan SQL>"
+```
+
+Komut, kullanıcının `users` satırı duruyorsa `auth:password` kimlik kaydını PBKDF2-SHA256 (100000 tur) ile yazar ve kilit sayacını siler. Yerelde `--remote` yerine `--local` kullanın. Canlı `yuzdeiki-db` boşken bu komut, kurulum sihirbazı yöneticiyi oluşturduktan sonra işe yarar. Parola özeti ayrı bir tablo açmaz; EmDash’in mevcut `_plugin_storage` tablosundadır ve şema ilk istekteki göçlerle gelir.
 
 Örnek katalog genel pazaryeridir (kitap, elektronik, giyim, market ve diğer kategoriler). Ana menü bu kategorileri gösterir. Ürünler platforma aittir, bir satıcıya bağlı değildir. Canlı D1 boş olduğu için bu içerik, sihirbaz çalışana kadar sitede yoktur.
 

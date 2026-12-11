@@ -1,0 +1,40 @@
+---
+import Shop from "../layouts/Shop.astro";
+
+const token = Astro.url.searchParams.get("token") ?? "";
+---
+<Shop title="Şifre sıfırla" description="Yönetici şifresini yenileyin.">
+	<div class="container" style="padding: 3rem 0 5rem; max-width: 28rem;">
+		<h1>Şifre sıfırla</h1>
+		<p>Bağlantı tek kullanımlıktır ve 30 dakika geçerlidir.</p>
+		<form id="reset-form">
+			<label>
+				Yeni şifre
+				<input id="password" type="password" minlength="8" required autocomplete="new-password" />
+			</label>
+			<p id="reset-message" role="status"></p>
+			<button type="submit">Şifreyi kaydet</button>
+		</form>
+		<p><a href="/_emdash/admin/login">Yönetici girişine dön</a></p>
+	</div>
+</Shop>
+<script define:vars={{ token }}>
+	const form = document.getElementById("reset-form");
+	const message = document.getElementById("reset-message");
+	form?.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const password = document.getElementById("password")?.value ?? "";
+		const response = await fetch("/_emdash/api/auth/password/reset", {
+			method: "POST",
+			credentials: "include",
+			headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
+			body: JSON.stringify({ token, password }),
+		});
+		const payload = await response.json().catch(() => ({}));
+		if (!response.ok) {
+			message.textContent = payload?.error?.message || "Şifre kaydedilemedi";
+			return;
+		}
+		message.textContent = "Şifre güncellendi. Giriş sayfasına geçebilirsiniz.";
+	});
+</script>

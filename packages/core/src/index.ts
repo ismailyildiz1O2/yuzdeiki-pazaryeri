@@ -120,6 +120,7 @@ export function dashcommerce(options: DashCommerceOptions = {}): PluginDescripto
 			{ path: "/menus", label: "Menüler", icon: "list" },
 			{ path: "/reports", label: "Raporlar", icon: "bar-chart" },
 			{ path: "/settings", label: "Ayarlar", icon: "settings" },
+			{ path: "/password", label: "Şifre", icon: "lock" },
 		],
 		adminWidgets: [
 			{ id: "revenue-snapshot", title: "Ciro", size: "half" },
@@ -302,5 +303,20 @@ export {
 	ZERO_DECIMAL_CURRENCIES,
 	zero,
 } from "./money";
+
+export {
+	PASSWORD_ITERATIONS,
+	PASSWORD_LOCK_FAILURES,
+	PASSWORD_LOCK_MS,
+	assessLockout,
+	dummyPasswordHash,
+	emptyLockout,
+	hashPassword,
+	recordAttempt,
+	timingSafeEqualBytes,
+	timingSafeEqualHex,
+	verifyPassword,
+} from "./auth/password";
+export type { LockoutState, PasswordHash } from "./auth/password";
 
 export default dashcommerce;

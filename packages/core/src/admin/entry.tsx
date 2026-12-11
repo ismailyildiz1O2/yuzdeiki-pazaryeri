@@ -18,6 +18,7 @@ import { MenusPage } from "./pages/MenusPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { ReviewsPage } from "./pages/ReviewsPage";
+import { PasswordPage } from "./pages/PasswordPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ShippingPage } from "./pages/ShippingPage";
 import { SubscriptionsPage } from "./pages/SubscriptionsPage";
@@ -68,6 +69,7 @@ export const pages: Record<string, ComponentType> = {
 	"/menus": withPortals(MenusPage),
 	"/reports": withPortals(ReportsPage),
 	"/settings": withPortals(SettingsPage),
+	"/password": withPortals(PasswordPage),
 };
 
 export const widgets: Record<string, ComponentType> = {
