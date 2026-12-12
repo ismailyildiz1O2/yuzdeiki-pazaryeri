@@ -1,0 +1,296 @@
+---
+import { getEmDashCollection, getEntriesByTerm, getTaxonomyTerms, getTerm } from "emdash";
+import ProductCard from "../../components/ProductCard.astro";
+import Shop from "../../layouts/Shop.astro";
+import { childrenOf, KATEGORILER, kategoriLabel } from "../../data/kategoriler";
+import { formatPrice, type PriceMap } from "../../lib/price";
+import { shopperCurrency } from "@dashcommerce/core/astro";
+
+export const prerender = false;
+
+const { slug } = Astro.params;
+if (!slug) return new Response("Kategori bulunamadı", { status: 404 });
+
+// Per-category hero background tint. Everything else — label, description,
+// which products belong — lives in the `product_category` taxonomy and can
+// be edited from the admin. Any category slug not mapped here falls back
+// to a neutral tint.
+const categoryBg: Record<string, string> = {
+  "physical-goods":    "radial-gradient(ellipse at 60% 50%, #2d1800 0%, #0b0b0b 70%)",
+  "digital-downloads": "radial-gradient(ellipse at 40% 50%, #001433 0%, #0b0b0b 70%)",
+  subscriptions:       "radial-gradient(ellipse at 60% 50%, #001a0a 0%, #0b0b0b 70%)",
+  bundles:             "radial-gradient(ellipse at 40% 50%, #1a001f 0%, #0b0b0b 70%)",
+};
+
+const known = KATEGORILER.find((item) => item.slug === slug);
+const term = await getTerm("product_category", slug);
+if (!term && !known) return Astro.redirect("/shop", 302);
+const termLabel = term?.label ?? known?.label ?? slug;
+const termDescription = term?.description ?? `${termLabel} ürünleri. Fiyatlar KDV dahildir.`;
+
+const bg =
+  categoryBg[slug] ??
+  "radial-gradient(ellipse at 50% 50%, #1a1a1a 0%, #0b0b0b 70%)";
+
+const query = (Astro.url.searchParams.get("q") ?? "").trim().toLocaleLowerCase("tr");
+const childSlugs = new Set([slug, ...childrenOf(slug).map((item) => item.slug)]);
+const byTerm = term ? await getEntriesByTerm("products", "product_category", slug) : [];
+const { entries: allProducts } = await getEmDashCollection("products");
+const byField = allProducts.filter((product) => childSlugs.has(String(product.data.category_slug ?? "")));
+const seen = new Set<string>();
+const products = [...byTerm, ...byField].filter((product) => {
+  if (seen.has(product.id)) return false;
+  seen.add(product.id);
+  if (!query) return true;
+  const hay = `${product.data.title ?? ""} ${product.data.brand ?? ""}`.toLocaleLowerCase("tr");
+  return hay.includes(query);
+});
+
+const currency = await shopperCurrency(Astro.cookies);
+const fmt = (priceMap?: PriceMap) => formatPrice(priceMap, currency);
+
+
+const typeGrad: Record<string, string> = {
+  simple:       "linear-gradient(135deg,#2d1800,#4a2c0a)",
+  variable:     "linear-gradient(135deg,#1a0f00,#3d2200)",
+  grouped:      "linear-gradient(135deg,#1f1400,#3a2800)",
+  subscription: "linear-gradient(135deg,#001a0a,#0a2d18)",
+  external:     "linear-gradient(135deg,#1a001f,#2d0a38)",
+};
+const getGrad = (type?: string) => (type && typeGrad[type]) ?? typeGrad.simple;
+
+// Pull every other category term so the secondary nav stays in sync with
+// whatever the admin has defined.
+const allTerms = await getTaxonomyTerms("product_category");
+const otherCategories = allTerms
+  .filter((t) => t.slug !== slug)
+  .map((t) => ({ slug: t.slug, label: t.label }));
+---
+
+<Shop
+  title={termLabel}
+  description={termDescription}
+>
+  <div class="container cat-page">
+    <aside class="filters">
+      <h1>{termLabel}</h1>
+      <p>{products.length} ürün</p>
+      <form action={`/category/${slug}`} method="get">
+        <label>Ara<input name="q" value={query} /></label>
+        <button type="submit">Uygula</button>
+      </form>
+      <label>Sırala
+        <select data-sort>
+          <option value="varsayilan">Önerilen</option>
+          <option value="artan">Fiyat artan</option>
+          <option value="azalan">Fiyat azalan</option>
+        </select>
+      </label>
+      <label>En yüksek fiyat (₺)<input type="number" min="0" data-max placeholder="Sınırsız" /></label>
+      <p class="filter-note">Puan ve kargo seçenekleri ürün kartında görünür.</p>
+      <div class="subcats">
+        {childrenOf(slug).map((c) => <a href={`/category/${c.slug}`}>{c.label}</a>)}
+      </div>
+    </aside>
+    <div>
+      {products.length === 0 ? (
+        <p>Bu kategoride henüz ürün yok. <a href="/shop">Tüm ürünler</a></p>
+      ) : (
+        <ul class="hb-grid" data-grid>
+          {products.map((p) => {
+            const prices = p.data.prices as PriceMap;
+            const amount = Number(prices?.TRY?.amount ?? Object.values(prices ?? {})[0]?.amount ?? 0);
+            return (
+              <li data-price={amount} data-brand={String(p.data.brand ?? "")}>
+                <ProductCard
+                  href={`/shop/${p.data.slug ?? p.id}`}
+                  title={String(p.data.title ?? "")}
+                  prices={prices}
+                  currency={currency}
+                  brand={typeof p.data.brand === "string" ? p.data.brand : ""}
+                  category={String(p.data.category_slug ?? slug)}
+                  productId={String(p.data.id ?? p.id)}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  </div>
+  <script>
+    const grid = document.querySelector("[data-grid]");
+    const sort = document.querySelector("[data-sort]");
+    const max = document.querySelector("[data-max]");
+    const apply = () => {
+      if (!grid) return;
+      const cap = Number((max as HTMLInputElement | null)?.value || 0);
+      const items = [...grid.querySelectorAll("li")];
+      for (const item of items) {
+        const price = Number(item.getAttribute("data-price") || 0) / 100;
+        item.hidden = cap > 0 && price > cap;
+      }
+      const mode = (sort as HTMLSelectElement | null)?.value;
+      if (mode === "artan" || mode === "azalan") {
+        items.sort((a, b) => Number(a.getAttribute("data-price")) - Number(b.getAttribute("data-price")));
+        if (mode === "azalan") items.reverse();
+        for (const item of items) grid.append(item);
+      }
+    };
+    sort?.addEventListener("change", apply);
+    max?.addEventListener("input", apply);
+  </script>
+
+</Shop>
+
+<style>
+  .cat-page { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin: 1rem auto; }
+  .filters { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem; height: fit-content; display: grid; gap: 0.55rem; }
+  .filters input, .filters select, .filters button { width: 100%; padding: 0.45rem; border: 1px solid var(--border); border-radius: 8px; }
+  .filters button { background: var(--orange); color: #fff; border: 0; font-weight: 700; }
+  .filter-note { color: var(--text-muted); font-size: 0.75rem; }
+  .subcats { display: grid; gap: 0.25rem; }
+  .subcats a { color: var(--orange); font-weight: 700; }
+  @media (max-width: 800px) { .cat-page { grid-template-columns: 1fr; } }
+</style>
+<style>
+  /* Hero */
+  .cat-hero {
+    padding: 5rem 0 3.5rem;
+    border-bottom: 1px solid var(--border);
+    min-height: 320px;
+    display: flex; align-items: flex-end;
+  }
+  .cat-hero-inner { width: 100%; }
+  .cat-breadcrumb {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .8rem; color: var(--text-muted);
+    margin-bottom: 1.25rem;
+  }
+  .cat-breadcrumb a { color: var(--text-muted); transition: color .2s; }
+  .cat-breadcrumb a:hover { color: var(--gold); }
+  .cat-breadcrumb [aria-current] { color: var(--text-mid); }
+  .cat-title {
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: var(--text); margin: 0 0 1rem;
+  }
+  .cat-desc {
+    font-size: 1rem;
+    color: var(--text-muted);
+    max-width: 52ch;
+    line-height: 1.75;
+    margin: 0 0 1.5rem;
+  }
+  .cat-count {
+    display: inline-flex;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text-subtle);
+    font-weight: 600;
+    padding: .3rem .75rem;
+    border: 1px solid var(--border-mid);
+    border-radius: 100px;
+  }
+
+  /* Category nav strip */
+  .cat-nav-strip {
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border);
+    padding: .875rem 0;
+  }
+  .cat-nav-inner {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+  }
+  .cat-nav-label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text-subtle);
+    font-weight: 600;
+    margin-right: .5rem;
+  }
+  .cat-nav-link {
+    font-size: .82rem;
+    color: var(--text-muted);
+    padding: .35rem .8rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    transition: color .2s, border-color .2s;
+  }
+  .cat-nav-link:hover { color: var(--text); border-color: var(--border-mid); }
+  .cat-nav-all { color: var(--gold); border-color: var(--gold); opacity: .7; }
+  .cat-nav-all:hover { opacity: 1; color: var(--gold); }
+
+  /* Body */
+  .cat-body { padding-top: 3rem; padding-bottom: 6rem; }
+
+  /* Grid */
+  .cat-grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+  .cat-card {
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color .25s, transform .25s var(--ease), box-shadow .25s;
+  }
+  .cat-card:hover {
+    border-color: var(--border-mid);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,.4);
+  }
+  .cat-card-img {
+    aspect-ratio: 4/3;
+    position: relative; overflow: hidden;
+  }
+  .cat-card-view {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(11,11,11,.82);
+    font-size: .875rem; font-weight: 600;
+    color: var(--gold); letter-spacing: .04em;
+    opacity: 0; transition: opacity .25s;
+  }
+  .cat-card:hover .cat-card-view { opacity: 1; }
+  .cat-badge {
+    position: absolute; top: .875rem; left: .875rem;
+    font-size: .7rem; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    padding: .25rem .625rem; border-radius: 3px; z-index: 2;
+  }
+  .cat-badge-out  { background: var(--ember); color: #fff; }
+  .cat-badge-feat { background: var(--gold); color: #0b0b0b; }
+  .cat-card-body {
+    padding: 1rem 1.125rem 1.25rem;
+    display: flex; flex-direction: column; gap: .35rem; flex: 1;
+  }
+  .cat-card-title {
+    font-family: var(--font-display);
+    font-size: 1rem; font-weight: 600;
+    color: var(--text); line-height: 1.25; margin: 0;
+  }
+  .cat-card-price { font-family: var(--font-mono); font-size: .875rem; color: var(--gold); margin-top: auto; }
+  .cat-na { color: var(--text-subtle); }
+
+  /* Empty */
+  .cat-empty { padding: 6rem 1rem; text-align: center; max-width: 400px; margin: 0 auto; }
+  .cat-empty-icon { font-size: 2rem; color: var(--gold); opacity: .35; margin-bottom: 1.25rem; }
+  .cat-empty h2 { margin-bottom: .75rem; }
+  .cat-empty p { color: var(--text-muted); }
+  .cat-empty a { color: var(--gold); }
+
+  /* Responsive */
+  @media (max-width: 1100px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 768px)  { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px)  { .cat-grid { grid-template-columns: 1fr; } }
+</style>

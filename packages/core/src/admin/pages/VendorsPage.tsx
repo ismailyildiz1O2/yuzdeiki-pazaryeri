@@ -31,10 +31,10 @@ import type { Vendor, VendorPaymentAccount, VendorPayout } from "../../types";
 import { T } from "../theme";
 
 const STATUS_OPTIONS = [
-	{ value: "", label: "All statuses" },
-	{ value: "pending", label: "Pending onboarding" },
-	{ value: "active", label: "Active" },
-	{ value: "restricted", label: "Restricted" },
+	{ value: "", label: "Tüm durumlar" },
+	{ value: "pending", label: "Katılım bekliyor" },
+	{ value: "active", label: "Aktif" },
+	{ value: "restricted", label: "Kısıtlı" },
 ];
 
 /** Best-effort initial country for payout onboarding, from the store currency. */
@@ -149,7 +149,7 @@ export function VendorsPage() {
 				await loadVendors();
 				setPageState("ready");
 			} catch (err) {
-				setLoadError(err instanceof Error ? err.message : "Failed to load vendors");
+				setLoadError(err instanceof Error ? err.message : "Satıcılar yüklenemedi");
 				setPageState("error");
 			}
 		})();
@@ -159,16 +159,16 @@ export function VendorsPage() {
 	useEffect(() => {
 		if (pageState !== "ready") return;
 		loadVendors().catch((err) => {
-			toast.error("Could not load vendors", err instanceof Error ? err.message : undefined);
+			toast.error("Satıcılar yüklenemedi", err instanceof Error ? err.message : undefined);
 		});
 	}, [loadVendors, pageState]);
 
-	if (pageState === "loading") return <Loading label="Loading vendors…" />;
+	if (pageState === "loading") return <Loading label="Satıcılar yükleniyor…" />;
 
 	if (pageState === "error") {
 		return (
-			<Card title="Vendors">
-				<Alert type="error" title="Could not load">
+			<Card title="Satıcılar">
+				<Alert type="error" title="Yüklenemedi">
 					{loadError}
 				</Alert>
 			</Card>
@@ -177,9 +177,9 @@ export function VendorsPage() {
 
 	if (pageState === "disabled") {
 		return (
-			<Card title="Vendors">
+			<Card title="Satıcılar">
 				<EmptyState
-					title="Multi-vendor marketplace is off"
+					title="Çok satıcılı pazaryeri kapalı"
 					description="Enable Stripe Connect in Settings, or install a payment provider that supports split payments, to onboard vendors and split payouts on each sale. When disabled, all sales settle to your platform account."
 					action={
 						<a
@@ -219,8 +219,8 @@ export function VendorsPage() {
 				<ProviderVendorCard gate={gate} api={api} onSuccess={loadVendors} />
 			) : null}
 			{linkUrl && (
-				<Card title="Onboarding link">
-					<Alert type="success" title="Send this link to the vendor">
+				<Card title="Katılım bağlantısı">
+					<Alert type="success" title="Bu bağlantıyı satıcıya gönderin">
 						<div style={{ wordBreak: "break-all" }}>
 							<a href={linkUrl} target="_blank" rel="noreferrer">
 								{linkUrl}
@@ -231,9 +231,9 @@ export function VendorsPage() {
 							onClick={async () => {
 								try {
 									await navigator.clipboard.writeText(linkUrl);
-									toast.success("Copied to clipboard");
+									toast.success("Panoya kopyalandı");
 								} catch {
-									toast.warning("Copy failed", "Select and copy manually.");
+									toast.warning("Kopyalanamadı", "Seçip elle kopyalayın.");
 								}
 							}}
 							style={{ marginTop: 8 }}
@@ -243,7 +243,7 @@ export function VendorsPage() {
 					</Alert>
 				</Card>
 			)}
-			<Card title="Vendors">
+			<Card title="Satıcılar">
 				<div
 					style={{
 						display: "flex",
@@ -255,7 +255,7 @@ export function VendorsPage() {
 					<Input
 						value={q}
 						onChange={(e) => setQ(e.currentTarget.value)}
-						placeholder="Search name, email, or Stripe account…"
+						placeholder="Ad, e-posta veya hesap ara…"
 						style={{ flex: "1 1 280px" }}
 					/>
 					<Combobox
@@ -265,14 +265,14 @@ export function VendorsPage() {
 							value: o.value,
 							label: o.label,
 						}))}
-						placeholder="All statuses"
+						placeholder="Tüm durumlar"
 						allowClear
 					/>
 				</div>
 				{vendors.length === 0 ? (
 					<EmptyState
-						title="No vendors match your filters"
-						description="Try clearing filters or onboarding a new vendor above."
+						title="Süzgece uyan satıcı yok"
+						description="Süzgeçleri temizleyin veya yukarıdan satıcı ekleyin."
 					/>
 				) : (
 					<Table<Vendor>
@@ -281,7 +281,7 @@ export function VendorsPage() {
 						columns={[
 							{
 								key: "name",
-								header: "Vendor",
+								header: "Satıcı",
 								render: (v) => (
 									<div>
 										<div style={{ fontWeight: 500 }}>{v.name}</div>
@@ -293,22 +293,22 @@ export function VendorsPage() {
 							},
 							{
 								key: "status",
-								header: "Status",
+								header: "Durum",
 								render: (v) => <StatusBadge status={v.onboardingStatus} />,
 							},
 							{
 								key: "charges",
-								header: "Charges",
+								header: "Tahsilat",
 								render: (v) => (v.chargesEnabled ? "✓" : "—"),
 							},
 							{
 								key: "payouts",
-								header: "Payouts",
+								header: "Hakedişler",
 								render: (v) => (v.payoutsEnabled ? "✓" : "—"),
 							},
 							{
 								key: "fee",
-								header: "Fee %",
+								header: "Komisyon %",
 								render: (v) => `${v.platformFeePercent}%`,
 							},
 							{
@@ -336,11 +336,11 @@ export function VendorsPage() {
 														await api.post<{ vendor: Vendor }>(
 															`admin/vendors/refresh?id=${encodeURIComponent(v.id)}`,
 														);
-														toast.success("Refreshed from Stripe");
+														toast.success("Sağlayıcıdan yenilendi");
 														await loadVendors();
 													} catch (err) {
 														toast.error(
-															"Refresh failed",
+															"Yenilenemedi",
 															err instanceof Error ? err.message : undefined,
 														);
 													} finally {
@@ -352,7 +352,7 @@ export function VendorsPage() {
 													}
 												}}
 											>
-												{pending[`refresh:${v.id}`] ? "Refreshing…" : "Refresh"}
+												{pending[`refresh:${v.id}`] ? "Yenileniyor…" : "Yenile"}
 											</Button>
 										)}
 										<Button
@@ -366,12 +366,12 @@ export function VendorsPage() {
 													);
 													setPayouts((p) => ({ ...p, [v.id]: res.items }));
 													toast.success(
-														"Payouts synced",
+														"Hakedişler eşitlendi",
 														`${res.items.length} payout${res.items.length === 1 ? "" : "s"}`,
 													);
 												} catch (err) {
 													toast.error(
-														"Payout sync failed",
+														"Hakediş eşitlemesi başarısız",
 														err instanceof Error ? err.message : undefined,
 													);
 												} finally {
@@ -389,10 +389,10 @@ export function VendorsPage() {
 											size="sm"
 											onClick={async () => {
 												const ok = await confirm({
-													title: "Generate a new onboarding link?",
+													title: "Yeni katılım bağlantısı üretilsin mi?",
 													description:
-														"Use this to re-invite the vendor after a rejected or stalled Stripe Connect application.",
-													confirmLabel: "Generate link",
+														"Reddedilen veya takılan katılım için satıcıyı yeniden davet edin.",
+													confirmLabel: "Bağlantı üret",
 												});
 												if (!ok) return;
 												try {
@@ -407,10 +407,10 @@ export function VendorsPage() {
 														},
 													);
 													setLinkUrl(res.url);
-													toast.success("Onboarding link ready");
+													toast.success("Katılım bağlantısı hazır");
 												} catch (err) {
 													toast.error(
-														"Could not generate link",
+														"Bağlantı üretilemedi",
 														err instanceof Error ? err.message : undefined,
 													);
 												}
@@ -451,12 +451,12 @@ export function VendorsPage() {
 								`admin/vendors/item?id=${encodeURIComponent(editing.vendor.id)}`,
 								patch,
 							);
-							toast.success("Vendor updated");
+							toast.success("Satıcı güncellendi");
 							setEditing(null);
 							await loadVendors();
 						} catch (err) {
 							toast.error(
-								"Save failed",
+								"Kaydedilemedi",
 								err instanceof Error ? err.message : undefined,
 							);
 						}
@@ -523,7 +523,7 @@ function VendorOnboardingCard({
 			await onSuccess(res.url);
 		} catch (err) {
 			toast.error(
-				"Onboarding failed",
+				"Katılım başarısız",
 				err instanceof Error ? err.message : undefined,
 			);
 		} finally {
@@ -532,16 +532,16 @@ function VendorOnboardingCard({
 	}
 
 	return (
-		<Card title="Onboard a vendor">
-			<FormField label="Vendor name">
+		<Card title="Satıcı ekle">
+			<FormField label="Satıcı adı">
 				<Input
 					value={form.name}
 					onChange={(e) => setState({ ...form, name: e.currentTarget.value })}
-					placeholder="Acme Widgets LLC"
+					placeholder="Örnek Mağaza Ltd."
 					disabled={submitting}
 				/>
 			</FormField>
-			<FormField label="Vendor email">
+			<FormField label="Satıcı e-postası">
 				<Input
 					type="email"
 					value={form.email}
@@ -551,7 +551,7 @@ function VendorOnboardingCard({
 				/>
 			</FormField>
 			<FormField
-				label="Country"
+				label="Ülke"
 				description="Country of the vendor's business. Must match their Stripe Connect eligibility."
 			>
 				<Combobox
@@ -580,7 +580,7 @@ function VendorOnboardingCard({
 				onClick={onboard}
 				disabled={!valid || submitting}
 			>
-				{submitting ? "Generating…" : "Generate onboarding link"}
+				{submitting ? "Üretiliyor…" : "Katılım bağlantısı üret"}
 			</Button>
 		</Card>
 	);
@@ -625,33 +625,33 @@ function ProviderVendorCard({
 					status: "active",
 				},
 			});
-			toast.success("Vendor added");
+			toast.success("Satıcı eklendi");
 			setName("");
 			setEmail("");
 			setAccountReference("");
 			await onSuccess();
 		} catch (err) {
-			toast.error("Could not add vendor", err instanceof Error ? err.message : undefined);
+			toast.error("Satıcı eklenemedi", err instanceof Error ? err.message : undefined);
 		} finally {
 			setSubmitting(false);
 		}
 	}
 
 	return (
-		<Card title="Add a vendor">
+		<Card title="Satıcı ekle">
 			<p style={{ color: T.textMuted, marginTop: 0 }}>
 				Paste the payout account id the provider gave you. For Flutterwave, create a collection
 				subaccount in the dashboard and use its <code>RS_…</code> id.
 			</p>
-			<FormField label="Vendor name">
+			<FormField label="Satıcı adı">
 				<Input
 					value={name}
 					onChange={(e) => setName(e.currentTarget.value)}
-					placeholder="Acme Widgets"
+					placeholder="Örnek Mağaza"
 					disabled={submitting}
 				/>
 			</FormField>
-			<FormField label="Vendor email">
+			<FormField label="Satıcı e-postası">
 				<Input
 					type="email"
 					value={email}
@@ -661,7 +661,7 @@ function ProviderVendorCard({
 				/>
 			</FormField>
 			{gate.splitsProviders.length > 1 && (
-				<FormField label="Payment provider">
+				<FormField label="Ödeme sağlayıcısı">
 					<Select
 						value={providerId}
 						onChange={(e) => setProviderId(e.currentTarget.value)}
@@ -674,7 +674,7 @@ function ProviderVendorCard({
 				</FormField>
 			)}
 			<FormField
-				label="Payout account"
+				label="Hakediş hesabı"
 				description="The provider's account id for this vendor."
 			>
 				<Input
@@ -699,7 +699,7 @@ function ProviderVendorCard({
 				/>
 			</FormField>
 			<Button variant="primary" onClick={add} disabled={!valid || submitting}>
-				{submitting ? "Adding…" : "Add vendor"}
+				{submitting ? "Ekleniyor…" : "Satıcı ekle"}
 			</Button>
 		</Card>
 	);
@@ -766,7 +766,7 @@ function PayoutAccountForm({
 			})
 			.catch((err) => {
 				if (alive) {
-					setError(err instanceof Error ? err.message : "Could not load banks");
+					setError(err instanceof Error ? err.message : "Bankalar yüklenemedi");
 				}
 			});
 		return () => {
@@ -778,7 +778,7 @@ function PayoutAccountForm({
 		return (
 			<div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${T.border}` }}>
 				<Alert type="success" title={`${provider.label} payout account`}>
-					{stored.accountName ?? stored.label ?? "Account"} ·{" "}
+					{stored.accountName ?? stored.label ?? "Hesap"} ·{" "}
 					{stored.bankName ?? stored.bankCode}
 					{stored.maskedAccountNumber ? ` ${stored.maskedAccountNumber}` : ""} ·{" "}
 					{stored.status}
@@ -797,11 +797,11 @@ function PayoutAccountForm({
 							await api.patch(`admin/vendors/item?id=${encodeURIComponent(vendor.id)}`, {
 								paymentAccount: { providerId: provider.id, accountReference: null },
 							});
-							toast.success("Payout account removed");
+							toast.success("Hakediş hesabı kaldırıldı");
 							await onChanged();
 						} catch (err) {
 							toast.error(
-								"Could not remove the account",
+								"Hesap kaldırılamadı",
 								err instanceof Error ? err.message : undefined,
 							);
 						} finally {
@@ -809,7 +809,7 @@ function PayoutAccountForm({
 						}
 					}}
 				>
-					{removing ? "Removing…" : "Remove from vendor"}
+					{removing ? "Kaldırılıyor…" : "Satıcıdan kaldır"}
 				</Button>
 			</div>
 		);
@@ -852,7 +852,7 @@ function PayoutAccountForm({
 		} catch (err) {
 			setVerification({
 				key: verificationKey,
-				error: err instanceof Error ? err.message : "Could not verify the account",
+				error: err instanceof Error ? err.message : "Hesap doğrulanamadı",
 			});
 		} finally {
 			setVerifying(false);
@@ -875,10 +875,10 @@ function PayoutAccountForm({
 				splitType,
 				splitValue: splitType === "percentage" ? (splitValue ?? 0) / 100 : (splitValue ?? 0),
 			});
-			toast.success("Payout account created");
+			toast.success("Hakediş hesabı oluşturuldu");
 			await onChanged();
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Could not create the account");
+			setError(err instanceof Error ? err.message : "Hesap oluşturulamadı");
 		} finally {
 			setCreating(false);
 		}
@@ -888,11 +888,11 @@ function PayoutAccountForm({
 		<div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px solid ${T.border}` }}>
 			<h3 style={{ margin: "0 0 8px", fontSize: "1em" }}>{provider.label} payout account</h3>
 			{formError && (
-				<Alert type="error" title="Could not set up the account">
+				<Alert type="error" title="Hesap kurulamadı">
 					{formError}
 				</Alert>
 			)}
-			<FormField label="Country">
+			<FormField label="Ülke">
 				<Select
 					value={country}
 					onChange={(e) => {
@@ -905,11 +905,11 @@ function PayoutAccountForm({
 				/>
 			</FormField>
 			<FormField
-				label="Bank or mobile money"
+				label="Banka veya mobil ödeme"
 				description={
 					banks === null
-						? "Loading channels…"
-						: "Banks and mobile-money channels the provider supports."
+						? "Kanallar yükleniyor…"
+						: "Sağlayıcının desteklediği banka ve mobil kanallar."
 				}
 			>
 				<Combobox
@@ -919,12 +919,12 @@ function PayoutAccountForm({
 						setVerification(null);
 					}}
 					options={(banks ?? []).map((b) => ({ value: b.code, label: b.name }))}
-					placeholder="Search banks or mobile money…"
+					placeholder="Banka veya mobil ödeme ara…"
 					allowClear
 					disabled={creating || !banks}
 				/>
 			</FormField>
-			<FormField label="Account or mobile number">
+			<FormField label="Hesap veya cep numarası">
 				<Input
 					value={accountNumber}
 					onChange={(e) => {
@@ -941,28 +941,28 @@ function PayoutAccountForm({
 						onClick={verify}
 						disabled={creating || verifying || !bankCode || normalizedAccountNumber.length < 4}
 					>
-						{verifying ? "Verifying…" : "Verify account"}
+						{verifying ? "Doğrulanıyor…" : "Hesabı doğrula"}
 					</Button>
 					{accountName && (
-						<Alert type="success" title="Account verified">
+						<Alert type="success" title="Hesap doğrulandı">
 							{accountName}
 						</Alert>
 					)}
 				</>
 			) : (
-				<Alert type="info" title="Verification is not available">
+				<Alert type="info" title="Doğrulama yok">
 					This provider cannot verify account names here. Check the number with the vendor; the
 					account will be saved as unverified.
 				</Alert>
 			)}
-			<FormField label="Business name">
+			<FormField label="İşletme adı">
 				<Input
 					value={businessName}
 					onChange={(e) => setBusinessName(e.currentTarget.value)}
 					disabled={creating}
 				/>
 			</FormField>
-			<FormField label="Business email">
+			<FormField label="İş e-postası">
 				<Input
 					type="email"
 					value={businessEmail}
@@ -970,7 +970,7 @@ function PayoutAccountForm({
 					disabled={creating}
 				/>
 			</FormField>
-			<FormField label="Business mobile">
+			<FormField label="İş cep telefonu">
 				<Input
 					value={businessMobile}
 					onChange={(e) => setBusinessMobile(e.currentTarget.value)}
@@ -979,7 +979,7 @@ function PayoutAccountForm({
 				/>
 			</FormField>
 			<FormField
-				label="Default split type"
+				label="Varsayılan bölme türü"
 				description="DashCommerce overrides this per payment with the exact vendor amount; it is the account's fallback."
 			>
 				<Select
@@ -1111,8 +1111,8 @@ function EditVendorModal({
 					overflowY: "auto",
 				}}
 			>
-				<h2 style={{ margin: "0 0 12px" }}>Edit vendor</h2>
-				<FormField label="Name">
+				<h2 style={{ margin: "0 0 12px" }}>Satıcıyı düzenle</h2>
+				<FormField label="Ad">
 					<Input
 						value={name}
 						onChange={(e) => setName(e.currentTarget.value)}
@@ -1120,8 +1120,8 @@ function EditVendorModal({
 					/>
 				</FormField>
 				<FormField
-					label="Platform fee"
-					description="Override of the marketplace default for this vendor."
+					label="Platform komisyonu"
+					description="Bu satıcı için pazaryeri varsayılanının üzerine yazar."
 				>
 					<NumberInput
 						value={fee}
@@ -1254,7 +1254,7 @@ function PayoutList({
 				Recent payouts for {vendorId}
 			</h3>
 			{payouts.length === 0 ? (
-				<p style={{ color: T.textMuted, fontSize: "0.9em" }}>No payouts yet.</p>
+				<p style={{ color: T.textMuted, fontSize: "0.9em" }}>Henüz hakediş yok.</p>
 			) : (
 				<Table<VendorPayout>
 					data={payouts}

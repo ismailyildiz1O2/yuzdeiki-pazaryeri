@@ -32,7 +32,7 @@ export function taxLineLabel(line: TaxLineLike): string {
 }
 
 export function taxRows(lines: TaxLineLike[] | undefined, total: Money): TaxRow[] {
-	const shown = (lines ?? []).filter((l) => l.amount.amount !== 0);
+	const shown = (lines ?? []).filter((l) => l.amount.amount !== 0 || l.rate === 0);
 	if (shown.length > 0) return shown.map((l) => ({ label: taxLineLabel(l), amount: l.amount }));
 	return total.amount > 0 ? [{ label: "Tax", amount: total }] : [];
 }

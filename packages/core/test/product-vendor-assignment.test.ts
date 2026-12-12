@@ -85,13 +85,11 @@ describe("assigning a product to a vendor", () => {
 		registerPaymentProvider(splitsProvider());
 		await expect(
 			productBeforeSave(productEvent("v1"), ctxWith(vendor({ paymentAccounts: {} }))),
-		).rejects.toThrow(/no active payout account/);
+		).rejects.toThrow(/aktif hakediş hesabı yok/);
 	});
 
 	it("rejects any vendor when no marketplace is enabled", async () => {
-		await expect(productBeforeSave(productEvent("v1"), ctxWith(vendor()))).rejects.toThrow(
-			/multi-vendor marketplace is disabled/,
-		);
+		await expect(productBeforeSave(productEvent("v1"), ctxWith(vendor()))		).rejects.toThrow(/pazaryeri kapalıyken satıcı atanamaz/);
 	});
 
 	it("still accepts a Stripe vendor when Connect is on", async () => {
@@ -101,6 +99,15 @@ describe("assigning a product to a vendor", () => {
 				ctxWith(vendor({ stripeAccountId: "acct_1", chargesEnabled: true }), true),
 			),
 		).resolves.toBeUndefined();
+	});
+
+	it("accepts the collection field slug vendor_id", async () => {
+		registerPaymentProvider(splitsProvider());
+		const event = productEvent("");
+		const content = event.content as { data: Record<string, unknown> };
+		content.data.vendorId = undefined;
+		content.data.vendor_id = "v1";
+		await expect(productBeforeSave(event, ctxWith(vendor()))).resolves.toBeUndefined();
 	});
 
 	it("accepts an unassigned product in either mode", async () => {

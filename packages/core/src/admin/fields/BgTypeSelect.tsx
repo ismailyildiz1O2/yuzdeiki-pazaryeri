@@ -11,7 +11,7 @@
  * three fields that actually apply to the selected mode.
  *
  * Why a DOM-level hider instead of a proper conditional field system:
- * emdash doesn't expose "show this field only when X" at the schema
+ * emdash doesn't expose "bu alanı yalnızca X iken göster" at the schema
  * level, and refactoring all six sub-fields into a single custom JSON
  * widget would have been a far bigger breaking change (schema migration,
  * seed data rewrite, storefront reshape). Hiding siblings at runtime
@@ -170,9 +170,9 @@ export function BgTypeSelect(props: BgTypeSelectProps) {
 					color: T.inputFg,
 				}}
 			>
-				<option value="gradient" style={{ background: T.inputBg, color: T.inputFg }}>Gradient (CSS)</option>
-				<option value="image" style={{ background: T.inputBg, color: T.inputFg }}>Image</option>
-				<option value="video" style={{ background: T.inputBg, color: T.inputFg }}>Video (URL)</option>
+				<option value="gradient" style={{ background: T.inputBg, color: T.inputFg }}>Renk geçişi (CSS)</option>
+				<option value="image" style={{ background: T.inputBg, color: T.inputFg }}>Görsel</option>
+				<option value="video" style={{ background: T.inputBg, color: T.inputFg }}>Video (adres)</option>
 			</select>
 			<span
 				style={{
@@ -182,10 +182,10 @@ export function BgTypeSelect(props: BgTypeSelectProps) {
 				}}
 			>
 				{mode === "gradient"
-					? "Edit the gradient CSS below."
+					? "Aşağıdaki renk geçişini düzenleyin."
 					: mode === "image"
-						? "Upload an image below, then tune its focal point and overlay."
-						: "Paste an MP4, YouTube, or Vimeo URL below and optionally a poster image."}
+						? "Aşağıya görsel yükleyin, odak ve örtüyü ayarlayın."
+						: "Aşağıya MP4, YouTube veya Vimeo adresi ve isteğe bağlı kapak görseli yapıştırın."}
 			</span>
 		</label>
 	);

@@ -35,13 +35,13 @@ export default function ReviewFormIsland({ productId }: ReviewFormIslandProps) {
 			});
 			const json = (await res.json()) as { error?: string };
 			if (!res.ok) {
-				setError(json.error ?? "Could not submit review");
+				setError(json.error ?? "Yorum gönderilemedi");
 				setState("idle");
 				return;
 			}
 			setState("submitted");
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 			setState("idle");
 		}
 	}
@@ -58,17 +58,17 @@ export default function ReviewFormIsland({ productId }: ReviewFormIslandProps) {
 					borderRadius: "var(--radius-lg, 8px)",
 				}}
 			>
-				<p>Thanks for your review! It'll appear once a moderator approves it.</p>
+				<p>Yorumunuz alındı. Denetimden sonra görünür.</p>
 			</div>
 		);
 	}
 
 	return (
 		<form onSubmit={onSubmit} className="dc-review-form">
-			<h3>Leave a review</h3>
+			<h3>Yorum yazın</h3>
 			{error && <p role="alert" className="dc-review-form__error">{error}</p>}
 			<label>
-				Rating{" "}
+				Puan{" "}
 				<select
 					value={rating}
 					onChange={(e) => setRating(Number(e.currentTarget.value))}
@@ -81,7 +81,7 @@ export default function ReviewFormIsland({ productId }: ReviewFormIslandProps) {
 				</select>
 			</label>
 			<label>
-				Your name{" "}
+				Adınız{" "}
 				<input
 					required
 					value={customerName}
@@ -89,7 +89,7 @@ export default function ReviewFormIsland({ productId }: ReviewFormIslandProps) {
 				/>
 			</label>
 			<label>
-				Your email{" "}
+				E-posta{" "}
 				<input
 					required
 					type="email"
@@ -98,14 +98,14 @@ export default function ReviewFormIsland({ productId }: ReviewFormIslandProps) {
 				/>
 			</label>
 			<label>
-				Title (optional){" "}
+				Başlık (isteğe bağlı){" "}
 				<input
 					value={title}
 					onChange={(e) => setTitle(e.currentTarget.value)}
 				/>
 			</label>
 			<label>
-				Review{" "}
+				Yorum{" "}
 				<textarea
 					required
 					rows={4}
@@ -114,7 +114,7 @@ export default function ReviewFormIsland({ productId }: ReviewFormIslandProps) {
 				/>
 			</label>
 			<button type="submit" disabled={state === "submitting"} className="dc-review-form__submit">
-				{state === "submitting" ? "Submitting…" : "Submit review"}
+				{state === "submitting" ? "Gönderiliyor…" : "Yorumu gönder"}
 			</button>
 			<style>{`
 				.dc-review-form { color: var(--text, #111); }

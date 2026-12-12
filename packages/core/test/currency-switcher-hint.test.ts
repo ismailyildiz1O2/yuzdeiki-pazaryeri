@@ -18,7 +18,7 @@ const componentSource = () =>
 
 describe("currency picker hint", () => {
 	it("tells the shopper how to unlock the picker", () => {
-		expect(CURRENCY_LOCKED_HINT).toBe("Empty your cart to change currency.");
+		expect(CURRENCY_LOCKED_HINT).toBe("Para birimini değiştirmek için sepeti boşaltın.");
 	});
 
 	it("shows no hint and an enabled picker before the cart has items", () => {

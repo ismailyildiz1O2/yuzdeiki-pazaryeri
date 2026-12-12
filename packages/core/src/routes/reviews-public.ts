@@ -71,7 +71,7 @@ function firstNameFromEmail(email: string): string | null {
 /**
  * Storefront author label. Prefer the submitted display name; if that
  * is missing or is itself an email, derive a first name from the
- * address; otherwise "Verified buyer" / "Customer". Never returns the
+ * address; otherwise "Verified buyer" / "Müşteri". Never returns the
  * email.
  */
 export function publicReviewAuthorName(review: {
@@ -85,7 +85,7 @@ export function publicReviewAuthorName(review: {
 	const emailish = looksLikeEmail(name) ? name : (review.customerEmail ?? "");
 	const derived = firstNameFromEmail(emailish);
 	if (derived) return derived;
-	return review.verifiedPurchase ? "Verified buyer" : "Customer";
+	return review.verifiedPurchase ? "Doğrulanmış alıcı" : "Müşteri";
 }
 
 export function toPublicReview(review: Review): PublicReview {
@@ -165,7 +165,7 @@ export const reviewsPublicRoutes = {
 				customerEmail?: string;
 			};
 			if (!input.productId || typeof input.rating !== "number" || !input.body) {
-				return json({ error: "productId, rating, and body are required" }, 400);
+				return json({ error: "Ürün, puan ve metin gerekli" }, 400);
 			}
 			if (!input.customerName || !input.customerEmail) {
 				return json({ error: "customerName and customerEmail are required" }, 400);
@@ -184,10 +184,10 @@ export const reviewsPublicRoutes = {
 				if (err instanceof ReviewValidationError) {
 					return json({ error: err.message }, 400);
 				}
-				ctx.log.error("Review submission failed", {
+				ctx.log.error("Yorum gönderilemedi", {
 					error: err instanceof Error ? err.message : String(err),
 				});
-				return json({ error: "Review submission failed" }, 500);
+				return json({ error: "Yorum gönderilemedi" }, 500);
 			}
 		},
 	},

@@ -71,8 +71,8 @@ export function showsShippingOptions(
 
 /**
  * The summary's shipping row. With the picker off it names the chosen
- * option, and a zero-priced one reads "Free"; otherwise it's a plain
- * "Shipping" row, shown only when shipping costs something.
+ * option, and a zero-priced one reads "Ücretsiz"; otherwise it's a plain
+ * "Kargo" row, shown only when shipping costs something.
  */
 export function shippingTotalRow(
 	shippingPicker: boolean,
@@ -82,11 +82,11 @@ export function shippingTotalRow(
 ): { label: string; value: string } | null {
 	if (!shippingPicker && method) {
 		return {
-			label: `Shipping · ${method.label}`,
-			value: total.amount > 0 ? format(total) : "Free",
+			label: `Kargo · ${method.label}`,
+			value: total.amount > 0 ? format(total) : "Ücretsiz",
 		};
 	}
-	return total.amount > 0 ? { label: "Shipping", value: format(total) } : null;
+	return total.amount > 0 ? { label: "Kargo", value: format(total) } : null;
 }
 
 export interface CheckoutSidebarIslandProps {
@@ -136,7 +136,7 @@ export default function CheckoutSidebarIsland({
 				}
 			}
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		}
 	}, [shippingPicker]);
 
@@ -159,7 +159,7 @@ export default function CheckoutSidebarIsland({
 			});
 			if (!res.ok) {
 				const body = (await res.json().catch(() => ({}))) as { error?: string };
-				setError(body.error ?? `Could not set shipping (${res.status})`);
+				setError(body.error ?? `Kargo seçilemedi (${res.status})`);
 				return;
 			}
 			const body = (await res.json()) as { cart: CartState };
@@ -168,7 +168,7 @@ export default function CheckoutSidebarIsland({
 				new CustomEvent("dashcommerce:cart-updated", { detail: { silent: true } }),
 			);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setPending(false);
 		}
@@ -178,7 +178,7 @@ export default function CheckoutSidebarIsland({
 		return (
 			<aside
 				className="dc-checkout-sidebar"
-				aria-label="Order summary"
+				aria-label="Sipariş özeti"
 				style={{
 					color: "var(--text-muted, #666)",
 					fontSize: "0.9em",
@@ -190,8 +190,8 @@ export default function CheckoutSidebarIsland({
 	}
 
 	return (
-		<aside className="dc-checkout-sidebar" aria-label="Order summary">
-			<h3>Order summary</h3>
+		<aside className="dc-checkout-sidebar" aria-label="Sipariş özeti">
+			<h3>Sipariş özeti</h3>
 			{error && <p role="alert" className="dc-sidebar-error">{error}</p>}
 			<ul className="dc-sidebar-items">
 				{cart.items.map((it) => (
@@ -207,7 +207,7 @@ export default function CheckoutSidebarIsland({
 
 			{showsShippingOptions(shippingPicker, Boolean(cart.shippingAddress), methods.length) && (
 				<section className="dc-sidebar-shipping">
-					<h4>Shipping</h4>
+					<h4>Kargo</h4>
 					<ul>
 						{methods.map((m) => (
 							<li key={m.methodId}>
@@ -243,12 +243,12 @@ export default function CheckoutSidebarIsland({
 
 			<section className="dc-sidebar-totals">
 				<div className="dc-row">
-					<span>Subtotal</span>
+					<span>Ara toplam</span>
 					<span>{formatMoney(cart.subtotal, locale)}</span>
 				</div>
 				{cart.discountTotal.amount > 0 && (
 					<div className="dc-row">
-						<span>Discount</span>
+						<span>İndirim</span>
 						<span>−{formatMoney(cart.discountTotal, locale)}</span>
 					</div>
 				)}
@@ -273,7 +273,7 @@ export default function CheckoutSidebarIsland({
 					</div>
 				))}
 				<div className="dc-row dc-row-grand">
-					<strong>Total</strong>
+					<strong>Toplam</strong>
 					<strong>{formatMoney(cart.total, locale)}</strong>
 				</div>
 			</section>

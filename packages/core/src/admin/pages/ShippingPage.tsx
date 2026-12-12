@@ -44,10 +44,10 @@ import { normalizeShippingShape, type ShippingShape } from "../shipping-shape";
 import { T } from "../theme";
 
 const METHOD_TYPE_LABELS: Record<ShippingMethodType, string> = {
-	flat_rate: "Flat rate",
-	free_shipping: "Free shipping",
-	local_pickup: "Local pickup",
-	weight_based: "Weight-based",
+	flat_rate: "Sabit ücret",
+	free_shipping: "Ücretsiz kargo",
+	local_pickup: "Gel-al",
+	weight_based: "Ağırlığa göre",
 };
 
 export function ShippingPage() {
@@ -78,7 +78,7 @@ export function ShippingPage() {
 			}
 			setError(null);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Could not load shipping");
+			setError(err instanceof Error ? err.message : "Kargo yüklenemedi");
 		}
 	}, [api]);
 
@@ -86,7 +86,7 @@ export function ShippingPage() {
 		reload();
 	}, [reload]);
 
-	if (error) return <Alert type="error" title="Shipping unavailable">{error}</Alert>;
+	if (error) return <Alert type="error" title="Kargo yok">{error}</Alert>;
 	if (!data) return <Loading />;
 
 	const methodsByZone = new Map<string, ShippingMethod[]>();
@@ -100,25 +100,25 @@ export function ShippingPage() {
 		const methodCount = methodsByZone.get(zone.id)?.length ?? 0;
 		if (methodCount > 0) {
 			toast.error(
-				"Zone still has methods",
-				"Delete or move the methods first.",
+				"Bölgede hâlâ yöntem var",
+				"Önce yöntemleri silin veya taşıyın.",
 			);
 			return;
 		}
 		const ok = await confirm({
-			title: "Delete shipping zone?",
+			title: "Kargo bölgesi silinsin mi?",
 			description: `Zone "${zone.name}" will be removed. Customers whose address matched this zone will fall back to the default zone.`,
-			confirmLabel: "Delete zone",
+			confirmLabel: "Bölgeyi sil",
 			destructive: true,
 		});
 		if (!ok) return;
 		try {
 			await api.delete(`admin/shipping/zones/item?id=${encodeURIComponent(zone.id)}`);
-			toast.success("Zone deleted");
+			toast.success("Bölge silindi");
 			await reload();
 		} catch (err) {
 			toast.error(
-				"Delete failed",
+				"Silinemedi",
 				err instanceof Error ? err.message : undefined,
 			);
 		}
@@ -126,19 +126,19 @@ export function ShippingPage() {
 
 	async function deleteMethod(method: ShippingMethod) {
 		const ok = await confirm({
-			title: "Delete shipping method?",
+			title: "Kargo yöntemi silinsin mi?",
 			description: `"${method.title}" will no longer be offered at checkout.`,
-			confirmLabel: "Delete",
+			confirmLabel: "Sil",
 			destructive: true,
 		});
 		if (!ok) return;
 		try {
 			await api.delete(`admin/shipping/methods/item?id=${encodeURIComponent(method.id)}`);
-			toast.success("Method deleted");
+			toast.success("Yöntem silindi");
 			await reload();
 		} catch (err) {
 			toast.error(
-				"Delete failed",
+				"Silinemedi",
 				err instanceof Error ? err.message : undefined,
 			);
 		}
@@ -146,19 +146,19 @@ export function ShippingPage() {
 
 	async function deleteClass(cls: ShippingClass) {
 		const ok = await confirm({
-			title: "Delete shipping class?",
+			title: "Kargo sınıfı silinsin mi?",
 			description: `Class "${cls.name}" (slug: ${cls.slug}) will be removed. Products pointing at this slug will fall back to the default class.`,
-			confirmLabel: "Delete class",
+			confirmLabel: "Sınıfı sil",
 			destructive: true,
 		});
 		if (!ok) return;
 		try {
 			await api.delete(`admin/shipping/classes/item?id=${encodeURIComponent(cls.id)}`);
-			toast.success("Class deleted");
+			toast.success("Sınıf silindi");
 			await reload();
 		} catch (err) {
 			toast.error(
-				"Delete failed",
+				"Silinemedi",
 				err instanceof Error ? err.message : undefined,
 			);
 		}
@@ -166,7 +166,7 @@ export function ShippingPage() {
 
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-			<Card title="Zones">
+			<Card title="Bölgeler">
 				<div
 					style={{
 						display: "flex",
@@ -185,8 +185,8 @@ export function ShippingPage() {
 				</div>
 				{data.zones.length === 0 ? (
 					<EmptyState
-						title="No shipping zones"
-						description="Create at least one zone so customers see shipping options at checkout."
+						title="Kargo bölgesi yok"
+						description="Müşteriler ödemede kargo görsün diye en az bir bölge oluşturun."
 						action={
 							<Button variant="primary" onClick={() => setCreatingZone(true)}>
 								Add the first zone
@@ -215,7 +215,7 @@ export function ShippingPage() {
 				)}
 			</Card>
 
-			<Card title="Shipping classes">
+			<Card title="Kargo sınıfları">
 				<div
 					style={{
 						display: "flex",
@@ -235,19 +235,19 @@ export function ShippingPage() {
 				</div>
 				{data.classes.length === 0 ? (
 					<EmptyState
-						title="No shipping classes"
-						description="Classes are optional — skip if all products ship the same way."
+						title="Kargo sınıfı yok"
+						description="Sınıflar isteğe bağlıdır. Tüm ürünler aynı kargolanıyorsa atlayın."
 					/>
 				) : (
 					<Table<ShippingClass>
 						data={data.classes}
 						getRowKey={(c) => c.id}
 						columns={[
-							{ key: "slug", header: "Slug", render: (c) => <code>{c.slug}</code> },
-							{ key: "name", header: "Name", render: (c) => c.name },
+							{ key: "slug", header: "Kısa ad", render: (c) => <code>{c.slug}</code> },
+							{ key: "name", header: "Ad", render: (c) => c.name },
 							{
 								key: "desc",
-								header: "Description",
+								header: "Açıklama",
 								render: (c) => c.description ?? "—",
 							},
 							{
@@ -288,17 +288,17 @@ export function ShippingPage() {
 									`admin/shipping/zones/item?id=${encodeURIComponent(editingZone.id)}`,
 									patch,
 								);
-								toast.success("Zone updated");
+								toast.success("Bölge güncellendi");
 							} else {
 								await api.post("admin/shipping/zones", patch);
-								toast.success("Zone added");
+								toast.success("Bölge eklendi");
 							}
 							setEditingZone(null);
 							setCreatingZone(false);
 							await reload();
 						} catch (err) {
 							toast.error(
-								"Save failed",
+								"Kaydedilemedi",
 								err instanceof Error ? err.message : undefined,
 							);
 						}
@@ -325,16 +325,16 @@ export function ShippingPage() {
 									`admin/shipping/methods/item?id=${encodeURIComponent(editingMethod.method.id)}`,
 									payload,
 								);
-								toast.success("Method updated");
+								toast.success("Yöntem güncellendi");
 							} else {
 								await api.post("admin/shipping/methods", payload);
-								toast.success("Method added");
+								toast.success("Yöntem eklendi");
 							}
 							setEditingMethod(null);
 							await reload();
 						} catch (err) {
 							toast.error(
-								"Save failed",
+								"Kaydedilemedi",
 								err instanceof Error ? err.message : undefined,
 							);
 						}
@@ -357,17 +357,17 @@ export function ShippingPage() {
 									`admin/shipping/classes/item?id=${encodeURIComponent(editingClass.id)}`,
 									patch,
 								);
-								toast.success("Class updated");
+								toast.success("Sınıf güncellendi");
 							} else {
 								await api.post("admin/shipping/classes", patch);
-								toast.success("Class added");
+								toast.success("Sınıf eklendi");
 							}
 							setEditingClass(null);
 							setCreatingClass(false);
 							await reload();
 						} catch (err) {
 							toast.error(
-								"Save failed",
+								"Kaydedilemedi",
 								err instanceof Error ? err.message : undefined,
 							);
 						}
@@ -397,7 +397,7 @@ function ZoneCard({
 }) {
 	const covers =
 		zone.locations.length === 0
-			? "Everywhere (fallback)"
+			? "Her yer (yedek)"
 			: zone.locations.map((l) => l.country).join(", ");
 
 	return (
@@ -459,7 +459,7 @@ function ZoneCard({
 						columns={[
 							{
 								key: "title",
-								header: "Title",
+								header: "Başlık",
 								render: (m) => (
 									<span>
 										{m.title}
@@ -479,12 +479,12 @@ function ZoneCard({
 							},
 							{
 								key: "type",
-								header: "Type",
+								header: "Tür",
 								render: (m) => METHOD_TYPE_LABELS[m.type],
 							},
 							{
 								key: "cost",
-								header: "Cost",
+								header: "Maliyet",
 								render: (m) => <MethodCostSummary method={m} />,
 							},
 							{
@@ -529,11 +529,11 @@ function MethodCostSummary({ method }: { method: ShippingMethod }) {
 						/>
 					</span>
 				);
-			return <span>Free</span>;
+			return <span>Ücretsiz</span>;
 		case "local_pickup":
 			if (c.amount)
 				return <MoneyMinor amount={c.amount.amount} currency={c.amount.currency} />;
-			return <span>Free pickup</span>;
+			return <span>Ücretsiz gel-al</span>;
 		case "weight_based":
 			return (
 				<span>
@@ -569,7 +569,7 @@ function ZoneEditor({
 
 	return (
 		<EditorShell
-			title={initial ? "Edit zone" : "Add zone"}
+			title={initial ? "Bölgeyi düzenle" : "Bölge ekle"}
 			onClose={onClose}
 			saving={saving}
 			canSave={valid}
@@ -589,16 +589,16 @@ function ZoneEditor({
 				}
 			}}
 		>
-			<FormField label="Name">
+			<FormField label="Ad">
 				<Input
 					value={name}
 					onChange={(e) => setName(e.currentTarget.value)}
-					placeholder="e.g. United States"
+					placeholder="ör. Türkiye"
 					disabled={saving}
 				/>
 			</FormField>
 			<FormField
-				label="Countries"
+				label="Ülkeler"
 				description="Leave empty for a fallback 'everywhere' zone — only do this once per store."
 			>
 				<MultiSelect
@@ -813,15 +813,15 @@ function MethodEditor({
 				}
 			}}
 		>
-			<FormField label="Title">
+			<FormField label="Başlık">
 				<Input
 					value={title}
 					onChange={(e) => setTitle(e.currentTarget.value)}
-					placeholder="Shown to customers at checkout"
+					placeholder="Ödemede müşteriye görünür"
 					disabled={saving}
 				/>
 			</FormField>
-			<FormField label="Type">
+			<FormField label="Tür">
 				<Select
 					value={type}
 					options={(
@@ -836,7 +836,7 @@ function MethodEditor({
 
 			{type === "flat_rate" && (
 				<>
-					<FormField label="Currency">
+					<FormField label="Para birimi">
 						<Combobox
 							value={flatCurrency}
 							onChange={setFlatCurrency}
@@ -844,7 +844,7 @@ function MethodEditor({
 							disabled={saving}
 						/>
 					</FormField>
-					<FormField label="Amount (in minor units)" description="USD cents, GBP pence, JPY yen.">
+					<FormField label="Tutar (kuruş)" description="Tutarlar kuruştur (₺ için 100 kuruş = 1 lira).">
 						<NumberInput
 							value={flatAmount}
 							onChange={(v) => setFlatAmount(v ?? 0)}
@@ -855,8 +855,8 @@ function MethodEditor({
 					</FormField>
 					{classes.length > 0 && (
 						<FormField
-							label="Per-class overrides"
-							description="Leave blank to use the amount above. Overrides use the same currency."
+							label="Sınıf bazlı farklar"
+							description="Yukarıdaki tutar için boş bırakın. Aynı para birimi kullanılır."
 						>
 							<div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
 								{classes.map((cls) => (
@@ -897,14 +897,14 @@ function MethodEditor({
 			{type === "free_shipping" && (
 				<>
 					<Toggle
-						label="Require minimum order value"
+						label="Asgari sipariş tutarı iste"
 						checked={freeMinEnabled}
 						onChange={setFreeMinEnabled}
 						disabled={saving}
 					/>
 					{freeMinEnabled && (
 						<>
-							<FormField label="Minimum currency">
+							<FormField label="Asgari para birimi">
 								<Combobox
 									value={freeMinCurrency}
 									onChange={setFreeMinCurrency}
@@ -912,7 +912,7 @@ function MethodEditor({
 									disabled={saving}
 								/>
 							</FormField>
-							<FormField label="Minimum amount (minor units)">
+							<FormField label="Asgari tutar (kuruş)">
 								<NumberInput
 									value={freeMinAmount}
 									onChange={(v) => setFreeMinAmount(v ?? 0)}
@@ -924,7 +924,7 @@ function MethodEditor({
 						</>
 					)}
 					<Toggle
-						label="Requires a coupon"
+						label="Kupon gerekir"
 						checked={freeRequiresCoupon}
 						onChange={setFreeRequiresCoupon}
 						disabled={saving}
@@ -935,14 +935,14 @@ function MethodEditor({
 			{type === "local_pickup" && (
 				<>
 					<Toggle
-						label="Charge for pickup"
+						label="Gel-al ücreti"
 						checked={pickupHasCost}
 						onChange={setPickupHasCost}
 						disabled={saving}
 					/>
 					{pickupHasCost && (
 						<>
-							<FormField label="Currency">
+							<FormField label="Para birimi">
 								<Combobox
 									value={pickupCurrency}
 									onChange={setPickupCurrency}
@@ -950,7 +950,7 @@ function MethodEditor({
 									disabled={saving}
 								/>
 							</FormField>
-							<FormField label="Amount (minor units)">
+							<FormField label="Tutar (kuruş)">
 								<NumberInput
 									value={pickupAmount}
 									onChange={(v) => setPickupAmount(v ?? 0)}
@@ -966,7 +966,7 @@ function MethodEditor({
 
 			{type === "weight_based" && (
 				<>
-					<FormField label="Currency">
+					<FormField label="Para birimi">
 						<Combobox
 							value={weightCurrency}
 							onChange={setWeightCurrency}
@@ -974,7 +974,7 @@ function MethodEditor({
 							disabled={saving}
 						/>
 					</FormField>
-					<FormField label="Base amount (minor units)">
+					<FormField label="Taban tutar (kuruş)">
 						<NumberInput
 							value={weightBase}
 							onChange={(v) => setWeightBase(v ?? 0)}
@@ -984,8 +984,8 @@ function MethodEditor({
 						/>
 					</FormField>
 					<FormField
-						label="Per-gram rate (minor units / gram)"
-						description="E.g. 2 means 2 cents per gram of total cart weight."
+						label="Gram başı ücret (kuruş / gram)"
+						description="Örneğin 2, toplam ağırlığın her gramı için 2 kuruş demektir."
 					>
 						<NumberInput
 							value={weightPerGram}
@@ -998,7 +998,7 @@ function MethodEditor({
 				</>
 			)}
 
-			<FormField label="Display order" description="Lower numbers show higher in the checkout list.">
+			<FormField label="Sıra" description="Küçük sayı ödeme listesinde üstte görünür.">
 				<NumberInput
 					value={order}
 					onChange={(v) => setOrder(v ?? 0)}
@@ -1009,7 +1009,7 @@ function MethodEditor({
 				/>
 			</FormField>
 			<Toggle
-				label="Enabled"
+				label="Açık"
 				checked={enabled}
 				onChange={setEnabled}
 				disabled={saving}
@@ -1041,7 +1041,7 @@ function ClassEditor({
 
 	return (
 		<EditorShell
-			title={initial ? "Edit class" : "Add class"}
+			title={initial ? "Sınıfı düzenle" : "Sınıf ekle"}
 			onClose={onClose}
 			saving={saving}
 			canSave={valid}
@@ -1060,29 +1060,29 @@ function ClassEditor({
 			}}
 		>
 			<FormField
-				label="Slug"
-				description="Unique, lowercase identifier used on product records. Changing this will orphan products pointing at the old slug."
+				label="Kısa ad"
+				description="Ürün kayıtlarındaki küçük harfli kısa ad. Değiştirirseniz eski adı kullanan ürünler bağsız kalır."
 			>
 				<Input
 					value={slug}
 					onChange={(e) => setSlug(e.currentTarget.value)}
-					placeholder="e.g. bulky"
+					placeholder="ör. ağır"
 					disabled={saving || Boolean(initial)}
 				/>
 			</FormField>
-			<FormField label="Name">
+			<FormField label="Ad">
 				<Input
 					value={name}
 					onChange={(e) => setName(e.currentTarget.value)}
-					placeholder="Display name"
+					placeholder="Görünen ad"
 					disabled={saving}
 				/>
 			</FormField>
-			<FormField label="Description">
+			<FormField label="Açıklama">
 				<Input
 					value={description}
 					onChange={(e) => setDescription(e.currentTarget.value)}
-					placeholder="Optional notes"
+					placeholder="İsteğe bağlı not"
 					disabled={saving}
 				/>
 			</FormField>
@@ -1156,7 +1156,7 @@ function EditorShell({
 						disabled={!canSave || saving}
 						onClick={onSave}
 					>
-						{saving ? "Saving…" : "Save"}
+						{saving ? "Kaydediliyor…" : "Kaydet"}
 					</Button>
 				</div>
 			</div>

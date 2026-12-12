@@ -119,7 +119,7 @@ export default function CartDrawerIsland({
 			}
 			applyCart(body.cart ?? null);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setPending(false);
 		}
@@ -143,7 +143,7 @@ export default function CartDrawerIsland({
 			}
 			applyCart(body.cart ?? null);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setPending(false);
 		}
@@ -151,7 +151,7 @@ export default function CartDrawerIsland({
 
 	async function clearCart() {
 		const confirmed = window.confirm(
-			"Remove everything from your cart?",
+			"Sepetteki her şey silinsin mi?",
 		);
 		if (!confirmed) return;
 		setPending(true);
@@ -171,7 +171,7 @@ export default function CartDrawerIsland({
 			}
 			applyCart(body.cart ?? null);
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 		} finally {
 			setPending(false);
 		}
@@ -185,14 +185,14 @@ export default function CartDrawerIsland({
 				type="button"
 				className="dc-cart-trigger"
 				onClick={() => setOpen(!open)}
-				aria-label="Cart"
+				aria-label="Sepet"
 			>
-				Cart {itemCount > 0 && <span>({itemCount})</span>}
+				Sepetim {itemCount > 0 && <span className="dc-cart-badge">{itemCount}</span>}
 			</button>
 			{open && (
-				<aside className="dc-cart-drawer" aria-label="Shopping cart">
+				<aside className="dc-cart-drawer" aria-label="Sepet">
 					<header>
-						<h3>Cart</h3>
+						<h3>Sepet</h3>
 						<button
 							type="button"
 							onClick={() => setOpen(false)}
@@ -249,7 +249,7 @@ export default function CartDrawerIsland({
 												type="button"
 												className="dc-remove"
 												aria-label={`Remove ${it.title}`}
-												title="Remove"
+												title="Kaldır"
 												disabled={pending}
 												onClick={() => removeLine(it.lineId)}
 											>
@@ -261,37 +261,37 @@ export default function CartDrawerIsland({
 							</ul>
 							<footer>
 								<div className="dc-total-row dc-grand">
-									<strong>Total</strong>
+									<strong>Toplam</strong>
 									<strong>{formatMoney(cart.total)}</strong>
 								</div>
 								<a className="dc-checkout-button" href={checkoutHref}>
-									Checkout
+									Ödemeye geç
 								</a>
 								<div className="dc-cart-secondary">
 									<a href={cartHref} className="dc-view-cart">
-										View cart →
+										Sepete git
 									</a>
 									<button
 										type="button"
 										className="dc-clear-cart"
 										onClick={clearCart}
 										disabled={pending}
-										aria-label="Clear cart"
+										aria-label="Sepeti boşalt"
 									>
-										Clear cart
+										Sepeti boşalt
 									</button>
 								</div>
 							</footer>
 						</>
 					) : (
 						<div className="dc-cart-drawer-empty">
-							<p>Your cart is empty.</p>
+							<p>Sepetiniz boş.</p>
 							<a
 								href="/shop"
 								className="dc-checkout-button"
 								onClick={() => setOpen(false)}
 							>
-								Continue shopping
+								Alışverişe devam
 							</a>
 						</div>
 					)}

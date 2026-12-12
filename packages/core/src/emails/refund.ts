@@ -19,15 +19,15 @@ export function composeRefundReceipt(
 	input: ComposeRefundInput,
 ): ComposedEmail {
 	const { order, refund, siteName } = input;
-	const subject = `Refund for order ${order.orderNumber}`;
+	const subject = `${order.orderNumber} siparişi için iade`;
 
 	const text = [
 		greet(order.billingAddress.firstName),
 		"",
-		`We've issued a refund of ${formatMoney(refund.amount)} against order ${order.orderNumber}.`,
-		refund.reason ? `Reason: ${refund.reason}` : "",
+		`${order.orderNumber} siparişi için ${formatMoney(refund.amount)} iade edildi.`,
+		refund.reason ? `Gerekçe: ${refund.reason}` : "",
 		"",
-		"Depending on your bank, funds typically arrive within 5–10 business days.",
+		"Bankanıza göre tutar genellikle 5–10 iş günü içinde hesabınıza geçer.",
 		"",
 		`— ${siteName}`,
 	]
@@ -35,19 +35,19 @@ export function composeRefundReceipt(
 		.join("\n");
 
 	const body = `
-	<h1>Refund processed</h1>
+	<h1>İade yapıldı</h1>
 	<p>${escapeHtml(greet(order.billingAddress.firstName))}</p>
-	<p>We've issued a refund of <strong>${escapeHtml(formatMoney(refund.amount))}</strong> against order <strong>${escapeHtml(order.orderNumber)}</strong>.</p>
-	${refund.reason ? `<p class="muted">Reason: ${escapeHtml(refund.reason)}</p>` : ""}
-	<p>Depending on your bank, funds typically arrive within <strong>5–10 business days</strong>.</p>
-	<p class="muted" style="margin-top:24px;">If you have questions about this refund, just reply to this email.</p>`;
+	<p><strong>${escapeHtml(order.orderNumber)}</strong> siparişi için <strong>${escapeHtml(formatMoney(refund.amount))}</strong> iade edildi.</p>
+	${refund.reason ? `<p class="muted">Gerekçe: ${escapeHtml(refund.reason)}</p>` : ""}
+	<p>Bankanıza göre tutar genellikle <strong>5–10 iş günü</strong> içinde hesabınıza geçer.</p>
+	<p class="muted" style="margin-top:24px;">İade hakkında sorunuz varsa bu e-postayı yanıtlayın.</p>`;
 
 	return {
 		subject,
 		text,
 		html: renderHtml({
 			siteName,
-			preheader: `Refund ${formatMoney(refund.amount)} for ${order.orderNumber}`,
+			preheader: `${order.orderNumber} için ${formatMoney(refund.amount)} iade`,
 			body,
 		}),
 	};

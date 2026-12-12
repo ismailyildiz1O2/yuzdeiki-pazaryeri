@@ -26,6 +26,19 @@ export type RegionCode = string; // subdivision code (ISO 3166-2 part)
 
 export type IsoDateTime = string; // ISO 8601 UTC
 
+export interface CartBuyer {
+	phone?: string;
+	/** TC Kimlik No. Empty at checkout; iyzico receives the placeholder. */
+	identityNumber?: string;
+	invoiceType?: "bireysel" | "kurumsal";
+	taxOffice?: string;
+	taxNumber?: string;
+	companyTitle?: string;
+	neighborhood?: string;
+	acceptedDistanceSalesAt?: string;
+	acceptedPreInfoAt?: string;
+}
+
 export interface Address {
 	firstName: string;
 	lastName: string;
@@ -90,7 +103,14 @@ export interface ProductFields {
 	lowStockThreshold: number | null;
 	belowThresholdAt: IsoDateTime | null; // set when stock first crosses below threshold
 	weightGrams: number | null;
+	/** Volumetric weight. Shipping charges the higher of kilograms and desi. */
+	desi?: number | null;
 	taxClass: string; // references ShippingClass.slug
+	/** Shelf-price KDV percent. Null uses the category default. */
+	kdvRate?: number | null;
+	brand?: string;
+	/** Product category slug. Commission and the default KDV read this. */
+	categorySlug?: string;
 	shippingClassSlug: string | null;
 	featured: boolean;
 	isDownloadable: boolean;
@@ -113,10 +133,12 @@ export interface ProductVariant {
 	id: string;
 	productId: string;
 	sku: string;
+	/** Optional retail barcode. Also copied onto attributes.Barkod when set. */
+	barcode?: string;
 	prices: PriceMap;
 	stockQuantity: number | null;
 	weightGrams: number | null;
-	/** e.g. `{ size: "M", color: "red" }` */
+	/** e.g. `{ Beden: "M", Renk: "Siyah" }` */
 	attributes: Record<string, string>;
 	imageMediaId?: string;
 	isActive: boolean;
@@ -142,6 +164,12 @@ export interface CartLineItem {
 	subscriptionConfig?: SubscriptionConfig;
 	shippingClassSlug?: string | null;
 	weightGrams?: number | null;
+	/** Volumetric weight used for desi bands. Falls back to kilograms. */
+	desi?: number | null;
+	/** Inclusive KDV percent stamped when the line is added. */
+	taxRate?: number;
+	/** Category used for commission and the KDV default. */
+	categorySlug?: string;
 }
 
 export interface AppliedCoupon {
@@ -173,6 +201,11 @@ export interface CartState {
 	total: Money;
 	customerEmail?: string; // set when user hits checkout email step
 	notes?: string;
+	/**
+	 * Turkey checkout identity. Prices stay on the address; this carries
+	 * KDV invoice type, TCKN and the legal-consent timestamps.
+	 */
+	buyer?: CartBuyer;
 	createdAt: IsoDateTime;
 	updatedAt: IsoDateTime;
 	abandonedEmailSentAt?: IsoDateTime;
@@ -424,6 +457,14 @@ export type ShippingMethodConfig =
 			amount: Money;
 			/** Optional per-shipping-class overrides. */
 			shippingClassRates?: Record<string, Money>;
+			/** Per-vendor subtotal at or above this amount ships free. */
+			freeOver?: Money;
+			/**
+			 * Per-vendor charge by volumetric weight. The first band whose
+			 * maxDesi is at least the shipment desi wins. Without bands the
+			 * flat amount is used.
+			 */
+			bands?: Array<{ maxDesi: number; amount: Money }>;
 	  }
 	| {
 			type: "free_shipping";
@@ -641,6 +682,15 @@ export interface Vendor {
 	 * Stripe Connect keeps its own fields above.
 	 */
 	paymentAccounts?: Record<string, VendorPaymentAccount>;
+	phone?: string;
+	legalType?: "PERSONAL" | "PRIVATE_COMPANY" | "LIMITED_OR_JOINT_STOCK_COMPANY";
+	iban?: string;
+	identityNumber?: string;
+	taxOffice?: string;
+	taxNumber?: string;
+	companyTitle?: string;
+	city?: string;
+	address?: string;
 	createdAt: IsoDateTime;
 	updatedAt: IsoDateTime;
 }

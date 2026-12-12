@@ -1,0 +1,152 @@
+---
+import Shop from "../layouts/Shop.astro";
+import iller from "../data/iller.json";
+export const prerender = false;
+---
+<Shop title="Ödeme" description="Teslimat, fatura ve ödeme.">
+  <div class="container odeme">
+    <h1>Ödeme</h1>
+    <p class="lead">Fiyatlar KDV dahildir. Oran ürüne ve kategoriye göredir: basılı kitap %0, genel oran %20.</p>
+    <form id="odeme-form">
+      <fieldset>
+        <legend>Teslimat</legend>
+        <label>Ad <input name="first" required /></label>
+        <label>Soyad <input name="last" required /></label>
+        <label>E-posta <input name="email" type="email" required /></label>
+        <label>Telefon <input name="phone" required placeholder="+90 5xx xxx xx xx" /></label>
+        <label>İl
+          <select name="il" id="il" required>
+            <option value="">Seçin</option>
+            {iller.map((row) => <option value={row.il}>{row.il}</option>)}
+          </select>
+        </label>
+        <label>İlçe <select name="ilce" id="ilce" required><option value="">Önce il seçin</option></select></label>
+        <label>Mahalle <input name="mahalle" /></label>
+        <label>Açık adres <input name="adres" required /></label>
+        <label>Posta kodu <small>(isteğe bağlı)</small> <input name="posta" inputmode="numeric" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>Fatura</legend>
+        <label><input type="radio" name="fatura" value="bireysel" checked /> Bireysel</label>
+        <label><input type="radio" name="fatura" value="kurumsal" /> Kurumsal</label>
+        <label>T.C. Kimlik No <small>(isteğe bağlı)</small> <input name="tckn" inputmode="numeric" maxlength="11" /></label>
+        <div id="kurumsal" hidden>
+          <label>Ünvan <input name="unvan" /></label>
+          <label>Vergi dairesi <input name="vd" /></label>
+          <label>Vergi no <input name="vkn" /></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Kargo</legend>
+        <div id="kargo"></div>
+        <p id="kargo-hata" role="alert"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Onay</legend>
+        <label><input type="checkbox" name="mesafeli" required /> <a href="/yasal/mesafeli-satis" target="_blank">Mesafeli Satış Sözleşmesi</a>’ni okudum, onaylıyorum.</label>
+        <label><input type="checkbox" name="onbilgi" required /> <a href="/yasal/on-bilgilendirme" target="_blank">Ön Bilgilendirme Formu</a>’nu okudum, onaylıyorum.</label>
+      </fieldset>
+      <p id="odeme-hata" role="alert"></p>
+      <button type="submit" id="ode">Ödemeye geç</button>
+    </form>
+    <aside id="ozet"></aside>
+  </div>
+</Shop>
+<script define:vars={{ iller }}>
+  const API = "/_emdash/api/plugins/dashcommerce";
+  const il = document.getElementById("il");
+  const ilce = document.getElementById("ilce");
+  il?.addEventListener("change", () => {
+    const row = iller.find((item) => item.il === il.value);
+    ilce.innerHTML = `<option value="">İlçe seçin</option>` + (row?.ilceler ?? []).map((name) => `<option>${name}</option>`).join("");
+  });
+  document.querySelectorAll('input[name="fatura"]').forEach((input) => {
+    input.addEventListener("change", () => {
+      document.getElementById("kurumsal").hidden = document.querySelector('input[name="fatura"]:checked').value !== "kurumsal";
+    });
+  });
+  const form = document.getElementById("odeme-form");
+  const hata = document.getElementById("odeme-hata");
+  const kargoHata = document.getElementById("kargo-hata");
+  function phone(value) {
+    const digits = value.replace(/\D/g, "");
+    if (digits.startsWith("90")) return `+${digits}`;
+    if (digits.startsWith("0")) return `+90${digits.slice(1)}`;
+    return `+90${digits}`;
+  }
+  async function yukleKargo() {
+    const data = new FormData(form);
+    const res = await fetch(`${API}/cart/shipping-location`, {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json", "X-EmDash-Request": "1" },
+      body: JSON.stringify({ country: "TR", postalCode: String(data.get("posta") || "") }),
+    });
+    if (!res.ok) { kargoHata.textContent = "Kargo bölgesi bulunamadı."; return; }
+    const methods = await fetch(`${API}/cart/shipping-methods`, { method: "POST", credentials: "include" });
+    const body = await methods.json();
+    const box = document.getElementById("kargo");
+    box.innerHTML = (body.options ?? []).map((opt, i) => {
+      const tutar = new Intl.NumberFormat("tr-TR", { style: "currency", currency: opt.amount.currency }).format(opt.amount.amount / 100);
+      return `<label><input type="radio" name="kargo" value="${opt.methodId}" ${i === 0 ? "checked" : ""}/> ${opt.label} — ${tutar}</label>`;
+    }).join("") || "<p>Bu adres için kargo yok.</p>";
+  }
+  il?.addEventListener("change", yukleKargo);
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    hata.textContent = "";
+    const data = new FormData(form);
+    const selected = form.querySelector('input[name="kargo"]:checked');
+    if (!selected) { hata.textContent = "Kargo firması seçin."; return; }
+    const address = {
+      firstName: String(data.get("first")),
+      lastName: String(data.get("last")),
+      line1: String(data.get("adres")),
+      line2: String(data.get("mahalle") || ""),
+      city: String(data.get("ilce")),
+      region: String(data.get("il")),
+      postalCode: String(data.get("posta") || ""),
+      country: "TR",
+      phone: phone(String(data.get("phone"))),
+      ...(data.get("fatura") === "kurumsal" ? { company: String(data.get("unvan") || "") } : {}),
+    };
+    const contact = await fetch(`${API}/cart/contact`, {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json", "X-EmDash-Request": "1" },
+      body: JSON.stringify({
+        email: data.get("email"),
+        shippingAddress: address,
+        billingAddress: address,
+        buyer: {
+          phone: address.phone,
+          identityNumber: String(data.get("tckn") || ""),
+          invoiceType: data.get("fatura"),
+          taxOffice: String(data.get("vd") || ""),
+          taxNumber: String(data.get("vkn") || ""),
+          companyTitle: String(data.get("unvan") || ""),
+          neighborhood: String(data.get("mahalle") || ""),
+          acceptedDistanceSalesAt: new Date().toISOString(),
+          acceptedPreInfoAt: new Date().toISOString(),
+        },
+      }),
+    });
+    if (!contact.ok) { hata.textContent = "Adres kaydedilemedi."; return; }
+    const ship = await fetch(`${API}/cart/shipping-method`, {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json", "X-EmDash-Request": "1" },
+      body: JSON.stringify({ methodId: selected.value }),
+    });
+    if (!ship.ok) { hata.textContent = "Kargo seçilemedi."; return; }
+    const pay = await fetch(`${API}/checkout/create-session`, {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json", "X-EmDash-Request": "1" },
+      body: JSON.stringify({ customerEmail: data.get("email") }),
+    });
+    const payBody = await pay.json();
+    if (!pay.ok) { hata.textContent = payBody.error || "Ödeme başlatılamadı."; return; }
+    if (payBody.url) window.location.href = payBody.url;
+  });
+</script>
+<style>
+  .odeme { max-width: 46rem; margin: 1rem auto 2rem; padding: 1rem; display: grid; gap: 1rem; background: #fff; border-radius: 16px; }
+  fieldset { border: 1px solid var(--border); border-radius: 12px; display: grid; gap: .6rem; background: #fff; }
+  label { display: grid; gap: .25rem; font-size: .92rem; }
+  input, select { padding: .55rem .7rem; border-radius: 8px; border: 1px solid var(--border-mid); background: #fff; color: var(--text); }
+  button { background: var(--orange); color: #fff; border: 0; border-radius: 8px; padding: .8rem 1rem; font-weight: 700; }
+  #odeme-hata, #kargo-hata { color: var(--ember); }
+</style>

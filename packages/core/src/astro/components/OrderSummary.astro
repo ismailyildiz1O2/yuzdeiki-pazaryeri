@@ -9,8 +9,9 @@ import OrderSummaryIsland from "../islands/OrderSummaryIsland.tsx";
 
 interface Props {
   orderDraftId: string;
+  locale?: string;
 }
 
-const { orderDraftId } = Astro.props;
+const { orderDraftId, locale } = Astro.props;
 ---
-<OrderSummaryIsland client:load orderDraftId={orderDraftId} />
+<OrderSummaryIsland client:load orderDraftId={orderDraftId} locale={locale} />

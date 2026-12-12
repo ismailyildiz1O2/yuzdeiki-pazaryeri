@@ -20,7 +20,7 @@ export function LowStockAlerts() {
 	}, [api]);
 
 	if (rows === null) return <Loading />;
-	if (rows.length === 0) return <p style={{ margin: 0 }}>All products above threshold ✓</p>;
+	if (rows.length === 0) return <p style={{ margin: 0 }}>Tüm ürünler eşiğin üstünde ✓</p>;
 
 	return (
 		<ul style={{ margin: 0, paddingLeft: 18 }}>

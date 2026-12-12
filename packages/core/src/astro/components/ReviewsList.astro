@@ -38,7 +38,7 @@ const dtFmt = (iso: string) => new Date(iso).toLocaleDateString(locale ?? "en-US
   )}
 
   {reviews.length === 0 ? (
-    <p class="dc-no-reviews">No reviews yet. Be the first to review.</p>
+    <p class="dc-no-reviews">Henüz yorum yok. İlk yorumu siz yazın.</p>
   ) : (
     <ul class="dc-review-list">
       {reviews.map((r) => (

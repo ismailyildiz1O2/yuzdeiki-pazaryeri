@@ -1,0 +1,61 @@
+{
+	"name": "@yuzdeiki/store",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Yüzde İki trial marketplace — EmDash + DashCommerce on Cloudflare Workers, D1 and R2.",
+	"type": "module",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"build:cf": "DEPLOY_TARGET=cloudflare astro build && node scripts/patch-wrangler-config.mjs",
+		"preview": "astro preview",
+		"start": "node ./dist/server/entry.mjs",
+		"seed": "emdash seed --on-conflict=update",
+		"seed:skip": "emdash seed --on-conflict=skip",
+		"bootstrap": "emdash init && dashcommerce-merge-seed && emdash seed --on-conflict=update",
+		"cf:deploy": "bun run build:cf && wrangler deploy --config dist/server/wrangler.json",
+		"cf:dev": "bun run build:cf && wrangler dev --config dist/server/wrangler.json --port 8787",
+		"cf:d1:create": "wrangler d1 create yuzdeiki",
+		"cf:d1:seed": "node scripts/cf-d1-seed.mjs",
+		"cf:d1:seed:local": "node scripts/cf-d1-dump.mjs && wrangler d1 execute yuzdeiki --local --file=.emdash/d1-seed.sql",
+		"typecheck": "astro check",
+		"test": "bun test"
+	},
+	"emdash": {
+		"label": "Yüzde İki",
+		"description": "Trial multi-vendor marketplace for LGS exam books.",
+		"seed": ".emdash/seed.json",
+		"preview": "https://yuzdeiki.com"
+	},
+	"dependencies": {
+		"@astrojs/cloudflare": "^13.1.10",
+		"@astrojs/node": "^10.0.0",
+		"@astrojs/react": "^5.0.0",
+		"@astrojs/sitemap": "^3.4.0",
+		"@dashcommerce/core": "workspace:*",
+		"@emdash-cms/cloudflare": "1.7.1",
+		"@stripe/react-stripe-js": "^6.0.0",
+		"@stripe/stripe-js": "^9.0.0",
+		"astro": "^6.0.0",
+		"emdash": "1.7.1",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.0",
+		"@cloudflare/workers-types": "^4.20260305.1",
+		"@types/node": "^22.0.0",
+		"@types/react": "^19.0.0",
+		"@types/react-dom": "^19.0.0",
+		"typescript": "^5.9.0",
+		"wrangler": "^4.83.0"
+	},
+	"keywords": [
+		"emdash",
+		"astro",
+		"dashcommerce",
+		"ecommerce",
+		"starter"
+	],
+	"license": "MIT"
+}

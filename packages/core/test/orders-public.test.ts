@@ -101,6 +101,8 @@ describe("GET /orders/by-draft (issue #68)", () => {
 			customerEmail: "j***@example.com",
 			currency: "USD",
 			total: { currency: "USD", amount: 2000 },
+			taxLines: [],
+			taxTotal: { currency: "USD", amount: 0 },
 		});
 		expect(body.items).toEqual([
 			{

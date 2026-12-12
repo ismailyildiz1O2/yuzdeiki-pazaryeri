@@ -109,24 +109,25 @@ export function dashcommerce(options: DashCommerceOptions = {}): PluginDescripto
 		// Only list routes that make sense in the EmDash sidebar. Detail screens
 		// (/orders/:id, etc.) stay in admin/entry.tsx for in-app navigation only.
 		adminPages: [
-			{ path: "/orders", label: "Orders", icon: "shopping-bag" },
-			{ path: "/customers", label: "Customers", icon: "users" },
-			{ path: "/coupons", label: "Coupons", icon: "tag" },
-			{ path: "/shipping", label: "Shipping", icon: "truck" },
-			{ path: "/tax", label: "Tax", icon: "percent" },
-			{ path: "/subscriptions", label: "Subscriptions", icon: "repeat" },
-			{ path: "/reviews", label: "Reviews", icon: "message-square" },
-			{ path: "/vendors", label: "Vendors", icon: "store" },
-			{ path: "/menus", label: "Menus", icon: "list" },
-			{ path: "/reports", label: "Reports", icon: "bar-chart" },
-			{ path: "/settings", label: "Settings", icon: "settings" },
+			{ path: "/orders", label: "Siparişler", icon: "shopping-bag" },
+			{ path: "/customers", label: "Müşteriler", icon: "users" },
+			{ path: "/coupons", label: "Kuponlar", icon: "tag" },
+			{ path: "/shipping", label: "Kargo", icon: "truck" },
+			{ path: "/tax", label: "KDV", icon: "percent" },
+			{ path: "/subscriptions", label: "Abonelikler", icon: "repeat" },
+			{ path: "/reviews", label: "Yorumlar", icon: "message-square" },
+			{ path: "/vendors", label: "Satıcılar", icon: "store" },
+			{ path: "/menus", label: "Menüler", icon: "list" },
+			{ path: "/reports", label: "Raporlar", icon: "bar-chart" },
+			{ path: "/settings", label: "Ayarlar", icon: "settings" },
+			{ path: "/password", label: "Şifre", icon: "lock" },
 		],
 		adminWidgets: [
-			{ id: "revenue-snapshot", title: "Revenue", size: "half" },
-			{ id: "low-stock-alerts", title: "Low Stock", size: "half" },
-			{ id: "recent-orders", title: "Recent Orders", size: "full" },
-			{ id: "pending-reviews", title: "Pending Reviews", size: "third" },
-			{ id: "failed-subscriptions", title: "Failed Renewals", size: "third" },
+			{ id: "revenue-snapshot", title: "Ciro", size: "half" },
+			{ id: "low-stock-alerts", title: "Düşük stok", size: "half" },
+			{ id: "recent-orders", title: "Son siparişler", size: "full" },
+			{ id: "pending-reviews", title: "Bekleyen yorumlar", size: "third" },
+			{ id: "failed-subscriptions", title: "Başarısız yenilemeler", size: "third" },
 		],
 		// Custom content-field widgets. Schemas opt in via
 		// `widget: "dashcommerce:<name>"` on any matching field. The React
@@ -134,45 +135,45 @@ export function dashcommerce(options: DashCommerceOptions = {}): PluginDescripto
 		fieldWidgets: [
 			{
 				name: "vendor-select",
-				label: "Vendor picker",
+				label: "Satıcı seçici",
 				fieldTypes: ["string"],
 			},
 			{
 				name: "price-map",
-				label: "Price map (multi-currency)",
+				label: "Fiyat haritası (çoklu para birimi)",
 				fieldTypes: ["json"],
 			},
 		],
 		portableTextBlocks: [
 			{
 				type: "product-embed",
-				label: "Embed Product",
+				label: "Ürün göm",
 				icon: "package",
-				description: "Embed a single product card inline.",
+				description: "Metin içine tek bir ürün kartı yerleştirir.",
 				fields: [
 					{
 						type: "text_input",
 						action_id: "product_slug",
-						label: "Product slug",
-						placeholder: "my-awesome-mug",
+						label: "Ürün kısa adı",
+						placeholder: "lgs-matematik",
 					},
 				],
 			},
 			{
 				type: "product-grid",
-				label: "Product Grid",
+				label: "Ürün ızgarası",
 				icon: "grid",
-				description: "Grid of products from a category.",
+				description: "Bir kategorideki ürünlerin ızgarası.",
 				fields: [
 					{
 						type: "text_input",
 						action_id: "category_slug",
-						label: "Category slug",
+						label: "Kategori kısa adı",
 					},
 					{
 						type: "number_input",
 						action_id: "limit",
-						label: "Max items",
+						label: "En fazla ürün",
 						initial_value: 6,
 						min: 1,
 						max: 24,
@@ -181,14 +182,14 @@ export function dashcommerce(options: DashCommerceOptions = {}): PluginDescripto
 			},
 			{
 				type: "review-quote",
-				label: "Review Quote",
+				label: "Yorum alıntısı",
 				icon: "message-circle",
-				description: "Inline quote from an approved review.",
+				description: "Onaylı bir yorumdan alıntı.",
 				fields: [
 					{
 						type: "text_input",
 						action_id: "review_id",
-						label: "Review id",
+						label: "Yorum kimliği",
 					},
 				],
 			},
@@ -302,5 +303,20 @@ export {
 	ZERO_DECIMAL_CURRENCIES,
 	zero,
 } from "./money";
+
+export {
+	PASSWORD_ITERATIONS,
+	PASSWORD_LOCK_FAILURES,
+	PASSWORD_LOCK_MS,
+	assessLockout,
+	dummyPasswordHash,
+	emptyLockout,
+	hashPassword,
+	recordAttempt,
+	timingSafeEqualBytes,
+	timingSafeEqualHex,
+	verifyPassword,
+} from "./auth/password";
+export type { LockoutState, PasswordHash } from "./auth/password";
 
 export default dashcommerce;

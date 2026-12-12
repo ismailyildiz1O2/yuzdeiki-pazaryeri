@@ -46,7 +46,7 @@ export function renderHtml({
 	const safePreheader = preheader ? escapeHtml(preheader) : "";
 	const safeFooter = footer
 		? footer
-		: `This is an automated message from ${safeSiteName}.`;
+		: `Bu ileti ${safeSiteName} tarafından otomatik gönderildi.`;
 	return `<!doctype html>
 <html>
 <head>

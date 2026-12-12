@@ -15,6 +15,7 @@
 import type { PluginContext, StorageCollection } from "emdash";
 import { type Money, money, percent as pct } from "../money";
 import type { PaymentProviderSplitAllocation } from "../payment-provider";
+import { resolveCommissionPercent } from "../turkey/rates";
 import type { CartLineItem, CartState, CurrencyCode, Vendor } from "../types";
 
 type VendorStore = StorageCollection<Vendor>;
@@ -76,7 +77,7 @@ export async function computeProviderSplit(
 ): Promise<ProviderSplitPlan> {
 	const currency = cart.currency.trim().toUpperCase();
 	if (!/^[A-Z]{3}$/u.test(currency)) {
-		throw new Error("Cart currency must be an ISO 4217 code");
+		throw new Error("Sepet para birimi ISO 4217 kodu olmalıdır");
 	}
 	if (cart.total.currency.toUpperCase() !== currency) {
 		throw new Error("Cart total currency does not match the cart currency");
@@ -94,6 +95,8 @@ export async function computeProviderSplit(
 	}
 
 	const globalFeePercent = await readGlobalFee(ctx);
+	const categoryCommission =
+		(await ctx.kv.get<Record<string, number>>("settings:categoryCommissionRates")) ?? null;
 	const allocations: PaymentProviderSplitAllocation[] = [];
 	let allocated = 0;
 
@@ -120,12 +123,20 @@ export async function computeProviderSplit(
 		}
 
 		const subtotal = sumSubtotal(items, currency);
-		const feePercent = vendor.platformFeePercent > 0 ? vendor.platformFeePercent : globalFeePercent;
-		if (!Number.isFinite(feePercent) || feePercent < 0 || feePercent > 100) {
-			throw new Error(`Vendor ${vendor.name} has an invalid platform fee percentage`);
+		let platformFeeMinor = 0;
+		for (const line of items) {
+			const feePercent = resolveCommissionPercent(
+				line.categorySlug,
+				vendor.platformFeePercent,
+				globalFeePercent,
+				categoryCommission,
+			);
+			if (!Number.isFinite(feePercent) || feePercent < 0 || feePercent > 100) {
+				throw new Error(`Vendor ${vendor.name} has an invalid platform fee percentage`);
+			}
+			platformFeeMinor += pct(line.lineSubtotal, feePercent).amount;
 		}
-		const platformFee = pct(subtotal, feePercent);
-		const vendorAmount = subtotal.amount - platformFee.amount;
+		const vendorAmount = subtotal.amount - platformFeeMinor;
 		if (!Number.isSafeInteger(vendorAmount) || vendorAmount <= 0) {
 			throw new Error(
 				`Vendor ${vendor.name}'s share must be positive; check the platform fee and the line prices`,

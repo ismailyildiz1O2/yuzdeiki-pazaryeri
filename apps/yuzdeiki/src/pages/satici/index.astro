@@ -1,0 +1,93 @@
+---
+import Shop from "../../layouts/Shop.astro";
+export const prerender = false;
+---
+<Shop title="Satıcı paneli">
+  <div class="container panel">
+    <h1>Satıcı paneli</h1>
+    <p id="durum">Yükleniyor…</p>
+    <section>
+      <h2>Ürün ekle</h2>
+      <form id="urun">
+        <label>Başlık <input name="title" required /></label>
+        <label>Marka <input name="brand" /></label>
+        <label>SKU <input name="sku" required /></label>
+        <label>Kategori
+          <select name="categorySlug" required>
+            <option value="kitap">Kitap (KDV %0)</option>
+            <option value="kirtasiye">Kırtasiye</option>
+            <option value="elektronik">Elektronik (KDV %20)</option>
+            <option value="giyim">Giyim (KDV %10)</option>
+            <option value="ev-yasam">Ev & Yaşam</option>
+            <option value="kozmetik">Kozmetik</option>
+            <option value="anne-bebek">Anne & Bebek</option>
+            <option value="spor">Spor</option>
+            <option value="oyuncak">Oyuncak</option>
+            <option value="temel-gida">Temel gıda (KDV %1)</option>
+          </select>
+        </label>
+        <label>KDV % (boşsa kategori) <input name="kdvRate" type="number" min="0" max="100" /></label>
+        <label>Fiyat (kuruş, KDV dahil) <input name="priceMinor" type="number" min="1" required /></label>
+        <label>Stok <input name="stock" type="number" value="30" /></label>
+        <label>Ağırlık (g) <input name="weightGrams" type="number" value="500" /></label>
+        <label>Desi <input name="desi" type="number" value="1" /></label>
+        <label>Varyantlar (isteğe bağlı, her satır: SKU, barkod, kuruş, stok, Beden, Renk)
+          <textarea name="variants" rows="3" placeholder="TSH-M-SYH, 8690000000001, 39900, 5, M, Siyah"></textarea>
+        </label>
+        <button>Kaydet</button>
+      </form>
+      <p id="urun-sonuc"></p>
+    </section>
+    <section>
+      <h2>Hakediş</h2>
+      <ul id="ledger"></ul>
+    </section>
+  </div>
+</Shop>
+<script>
+  const fmt = (amount) => new Intl.NumberFormat("tr-TR", { style: "currency", currency: amount.currency }).format(amount.amount / 100);
+  const durum = document.getElementById("durum");
+  const me = await fetch("/_emdash/api/plugins/dashcommerce/vendor/me", { credentials: "include" });
+  if (me.status === 401) window.location.href = "/satici/giris";
+  else {
+    const body = await me.json();
+    durum.textContent = `${body.vendor.name} · ${body.vendor.onboardingStatus === "active" ? "Aktif" : "Onay bekliyor"}`;
+    document.getElementById("ledger").innerHTML = (body.ledger ?? []).map((row) =>
+      `<li>${row.kind === "hakedis" ? "Hakediş" : "Komisyon"} · sipariş ${row.orderNumber} · ${fmt(row.amount)} · ${row.status}</li>`
+    ).join("") || "<li>Henüz hareket yok.</li>";
+  }
+  document.getElementById("urun")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+    data.priceMinor = Number(data.priceMinor);
+    data.stock = Number(data.stock);
+    data.weightGrams = Number(data.weightGrams);
+    data.desi = Number(data.desi);
+    if (data.kdvRate === "") delete data.kdvRate;
+    else data.kdvRate = Number(data.kdvRate);
+    const lines = String(data.variants ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+    delete data.variants;
+    if (lines.length) {
+      data.variants = lines.map((line) => {
+        const [sku, barcode, priceMinor, stock, beden, renk] = line.split(",").map((part) => part.trim());
+        return {
+          sku, barcode, priceMinor: Number(priceMinor), stock: Number(stock),
+          attributes: { ...(beden ? { Beden: beden } : {}), ...(renk ? { Renk: renk } : {}) },
+        };
+      });
+    }
+    const res = await fetch("/_emdash/api/plugins/dashcommerce/vendor/products", {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json", "X-EmDash-Request": "1" },
+      body: JSON.stringify(data),
+    });
+    const body = await res.json();
+    document.getElementById("urun-sonuc").textContent = res.ok
+      ? "Ürün kaydedildi. Taslak kaldıysa yönetici yayımlar."
+      : (body.error || "Kaydedilemedi");
+  });
+</script>
+<style>
+  .panel { max-width: 40rem; margin: 2rem auto 4rem; display: grid; gap: 1.2rem; padding: 0 1rem; }
+  form { display: grid; gap: .6rem; }
+  label { display: grid; gap: .25rem; }
+</style>

@@ -37,9 +37,9 @@ interface CustomersFilters {
 }
 
 const GUEST_OPTIONS: { value: CustomersFilters["guest"]; label: string }[] = [
-	{ value: "", label: "All customers" },
-	{ value: "false", label: "Registered only" },
-	{ value: "true", label: "Guest only" },
+	{ value: "", label: "Tüm müşteriler" },
+	{ value: "false", label: "Yalnızca kayıtlılar" },
+	{ value: "true", label: "Yalnızca misafir" },
 ];
 
 const INITIAL: CustomersFilters = { search: "", guest: "", from: "", to: "" };
@@ -90,7 +90,7 @@ function CustomersList() {
 	const body = listBody({ itemCount: items.length, loading, error });
 
 	return (
-		<Card title="Customers">
+		<Card title="Müşteriler">
 			<div
 				style={{
 					display: "grid",
@@ -100,13 +100,13 @@ function CustomersList() {
 				}}
 			>
 				<Input
-					label="Search"
-					placeholder="Email or name"
+					label="Ara"
+					placeholder="E-posta veya ad"
 					value={filters.search}
 					onChange={(e) => setFilter("search", e.currentTarget.value)}
 				/>
 				<Select
-					label="Account"
+					label="Hesap"
 					value={filters.guest}
 					options={GUEST_OPTIONS}
 					onChange={(e) =>
@@ -117,13 +117,13 @@ function CustomersList() {
 					}
 				/>
 				<Input
-					label="Joined from"
+					label="Kayıt başlangıcı"
 					type="date"
 					value={filters.from}
 					onChange={(e) => setFilter("from", e.currentTarget.value)}
 				/>
 				<Input
-					label="Joined to"
+					label="Kayıt bitişi"
 					type="date"
 					value={filters.to}
 					onChange={(e) => setFilter("to", e.currentTarget.value)}
@@ -149,7 +149,7 @@ function CustomersList() {
 			)}
 
 			{error && (
-				<Alert type="error" title="Could not load customers">
+				<Alert type="error" title="Müşteriler yüklenemedi">
 					{error}
 				</Alert>
 			)}
@@ -157,12 +157,12 @@ function CustomersList() {
 			{body === "none" ? null : body === "empty" ? (
 				<EmptyState
 					title={
-						activeFilters > 0 ? "No customers match" : "No customers yet"
+						activeFilters > 0 ? "Eşleşen müşteri yok" : "Henüz müşteri yok"
 					}
 					description={
 						activeFilters > 0
-							? "Try widening your filters."
-							: "Customers appear here after their first order or signup."
+							? "Süzgeçleri genişletin."
+							: "Müşteriler ilk sipariş veya kayıttan sonra burada görünür."
 					}
 				/>
 			) : (
@@ -174,22 +174,22 @@ function CustomersList() {
 							window.location.hash = `/customers/${c.id}`;
 						}}
 						columns={[
-							{ key: "email", header: "Email", render: (c) => c.email },
+							{ key: "email", header: "E-posta", render: (c) => c.email },
 							{
 								key: "name",
-								header: "Name",
+								header: "Ad",
 								render: (c) =>
 									`${c.firstName ?? ""} ${c.lastName ?? ""}`.trim() || "—",
 							},
 							{
 								key: "acc",
-								header: "Account",
-								render: (c) => (c.userId ? "Registered" : "Guest"),
+								header: "Hesap",
+								render: (c) => (c.userId ? "Kayıtlı" : "Misafir"),
 							},
-							{ key: "orders", header: "Orders", render: (c) => c.ordersCount },
+							{ key: "orders", header: "Siparişler", render: (c) => c.ordersCount },
 							{
 								key: "created",
-								header: "Joined",
+								header: "Kayıt",
 								render: (c) => new Date(c.createdAt).toLocaleDateString(),
 							},
 						]}
@@ -202,7 +202,7 @@ function CustomersList() {
 						}}
 					>
 						{loading ? (
-							<Loading label="Loading…" />
+							<Loading label="Yükleniyor…" />
 						) : hasMore ? (
 							<Button variant="secondary" onClick={loadMore}>
 								Load more

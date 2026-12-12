@@ -36,16 +36,16 @@ describe("CouponBox", () => {
 			/>,
 		);
 		expect(html).toContain("<code>SAVE10</code>");
-		expect(html).toContain('aria-label="Remove coupon SAVE10"');
+		expect(html).toContain('aria-label="SAVE10 kuponunu kaldır"');
 		expect(html).toContain("500.00");
-		expect(html).toContain("(free shipping)");
-		expect(html).toContain('aria-label="Remove coupon SHIPFREE"');
+		expect(html).toContain("(ücretsiz kargo)");
+		expect(html).toContain('aria-label="SHIPFREE kuponunu kaldır"');
 	});
 
 	it("shows the code form, with Apply disabled until a code is typed", () => {
 		const html = renderToStaticMarkup(<CouponBox coupons={[]} onCart={() => {}} />);
-		expect(html).toContain("Have a code?");
-		expect(html).toMatch(/<button type="submit" disabled="">Apply<\/button>/);
+		expect(html).toContain("Kuponunuz var mı?");
+		expect(html).toMatch(/<button type="submit" disabled="">Uygula<\/button>/);
 		expect(html).not.toContain('<ul class="dc-applied-coupons">');
 	});
 
@@ -60,15 +60,15 @@ describe("CouponBox", () => {
 			/>,
 		);
 		expect(html).toMatch(/<input type="text"[^>]*disabled=""/);
-		expect(html).toMatch(/<button type="button" disabled=""[^>]*aria-label="Remove coupon SAVE10"/);
+		expect(html).toMatch(/<button type="button" disabled=""[^>]*aria-label="SAVE10 kuponunu kaldır"/);
 	});
 
 	it("uses the heading level it is given", () => {
 		expect(
 			renderToStaticMarkup(<CouponBox coupons={[]} onCart={() => {}} headingLevel={4} />),
-		).toContain("<h4>Coupon</h4>");
+		).toContain("<h4>Kupon</h4>");
 		expect(renderToStaticMarkup(<CouponBox coupons={[]} onCart={() => {}} />)).toContain(
-			"<h3>Coupon</h3>",
+			"<h3>Kupon</h3>",
 		);
 	});
 });
@@ -107,7 +107,7 @@ describe("CouponBox with the cart/coupon route", () => {
 			<CouponBox coupons={cart.coupons} onCart={() => {}} locale="en-KE" />,
 		);
 		expect(html).toContain("<code>SAVE10</code>");
-		expect(html).toContain('aria-label="Remove coupon SAVE10"');
+		expect(html).toContain('aria-label="SAVE10 kuponunu kaldır"');
 		expect(html).toContain("150.00");
 	});
 });

@@ -72,7 +72,7 @@ function ConfirmDialog() {
 		if (!state) return;
 		function onKey(e: KeyboardEvent): void {
 			if (e.key === "Escape") finish(false);
-			if (e.key === "Enter") finish(true);
+			if (e.key === "Girin") finish(true);
 		}
 		document.addEventListener("keydown", onKey);
 		return () => document.removeEventListener("keydown", onKey);
@@ -156,7 +156,7 @@ function ConfirmDialog() {
 							cursor: "pointer",
 						}}
 					>
-						{state.cancelLabel ?? "Cancel"}
+						{state.cancelLabel ?? "Vazgeç"}
 					</button>
 					<button
 						type="button"
@@ -172,7 +172,7 @@ function ConfirmDialog() {
 							cursor: "pointer",
 						}}
 					>
-						{state.confirmLabel ?? (state.destructive ? "Delete" : "Confirm")}
+						{state.confirmLabel ?? (state.destructive ? "Sil" : "Onayla")}
 					</button>
 				</div>
 			</div>
@@ -324,7 +324,7 @@ function Toaster() {
 							<strong style={{ flex: 1 }}>{t.title}</strong>
 							<button
 								type="button"
-								aria-label="Dismiss"
+								aria-label="Kapat"
 								onClick={() => dismissToast(t.id)}
 								style={{
 									border: "none",

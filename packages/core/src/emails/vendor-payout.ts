@@ -22,10 +22,10 @@ export function composeVendorPayout(
 	input: ComposeVendorPayoutInput,
 ): ComposedEmail {
 	const { vendor, payout, siteName, dashboardUrl } = input;
-	const subject = `Payout sent — ${formatMoney(payout.amount)}`;
+	const subject = `Hakediş gönderildi — ${formatMoney(payout.amount)}`;
 
 	const arrival = payout.arrivalDate
-		? new Date(payout.arrivalDate).toLocaleDateString("en-US", {
+		? new Date(payout.arrivalDate).toLocaleDateString("tr-TR", {
 				year: "numeric",
 				month: "long",
 				day: "numeric",
@@ -33,11 +33,11 @@ export function composeVendorPayout(
 		: null;
 
 	const text = [
-		`Hi ${vendor.name || "there"},`,
+		`Merhaba${vendor.name ? ` ${vendor.name}` : ""},`,
 		"",
-		`A payout of ${formatMoney(payout.amount)} has been sent to your connected bank account.`,
-		arrival ? `Expected arrival: ${arrival}` : "",
-		dashboardUrl ? `Full history: ${dashboardUrl}` : "",
+		`${formatMoney(payout.amount)} tutarındaki hakediş bağlı banka hesabınıza gönderildi.`,
+		arrival ? `Beklenen varış: ${arrival}` : "",
+		dashboardUrl ? `Geçmiş: ${dashboardUrl}` : "",
 		"",
 		`— ${siteName}`,
 	]
@@ -45,18 +45,18 @@ export function composeVendorPayout(
 		.join("\n");
 
 	const body = `
-	<h1>Payout sent</h1>
-	<p>Hi ${escapeHtml(vendor.name || "there")},</p>
-	<p>A payout of <strong>${escapeHtml(formatMoney(payout.amount))}</strong> has been sent to your connected bank account.</p>
-	${arrival ? `<p class="muted">Expected arrival: <strong>${escapeHtml(arrival)}</strong></p>` : ""}
-	${dashboardUrl ? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(dashboardUrl)}">Open seller dashboard</a></p>` : ""}`;
+	<h1>Hakediş gönderildi</h1>
+	<p>Merhaba ${escapeHtml(vendor.name || "")},</p>
+	<p><strong>${escapeHtml(formatMoney(payout.amount))}</strong> tutarındaki hakediş bağlı banka hesabınıza gönderildi.</p>
+	${arrival ? `<p class="muted">Beklenen varış: <strong>${escapeHtml(arrival)}</strong></p>` : ""}
+	${dashboardUrl ? `<p style="margin-top:20px;"><a class="btn" href="${escapeHtml(dashboardUrl)}">Satıcı panelini aç</a></p>` : ""}`;
 
 	return {
 		subject,
 		text,
 		html: renderHtml({
 			siteName,
-			preheader: `Payout ${formatMoney(payout.amount)}`,
+			preheader: `Hakediş ${formatMoney(payout.amount)}`,
 			body,
 		}),
 	};

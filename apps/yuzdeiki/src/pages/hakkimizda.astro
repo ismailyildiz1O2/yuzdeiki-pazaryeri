@@ -1,0 +1,25 @@
+---
+import Shop from "../layouts/Shop.astro";
+---
+<Shop title="Hakkımızda" description="Yüzde İki, Türkiye’de çok satıcılı bir pazaryeridir.">
+	<article class="container about">
+		<h1>Hakkımızda</h1>
+		<p>
+			Yüzde İki, farklı satıcıların ürünlerini tek vitrinde buluşturan bir pazaryeridir.
+			Kitap, elektronik, giyim, ev, kozmetik, anne ve bebek, spor, oyuncak ve market
+			kategorilerinde alışveriş yapılır.
+		</p>
+		<p>
+			Fiyatlara KDV dahildir. Oran ürüne ve kategoriye göre değişir. Kargo, satıcı başına
+			ve desiye göre hesaplanır. Ödeme adımında mesafeli satış ve ön bilgilendirme onayı alınır.
+		</p>
+		<p>
+			Satıcı olmak için <a href="/satici/basvuru">başvuru formunu</a> doldurabilirsiniz.
+			Yasal metinler taslaktır ve <a href="/yasal/kvkk">KVKK</a> sayfasından okunur.
+		</p>
+	</article>
+</Shop>
+<style>
+	.about { background: #fff; border: 1px solid var(--border); border-radius: 16px; margin: 1rem auto 2rem; padding: 1.5rem; max-width: 46rem; }
+	.about a { color: var(--orange); font-weight: 700; }
+</style>

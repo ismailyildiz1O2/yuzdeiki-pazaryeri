@@ -27,16 +27,37 @@ import type { TaxMode, TaxRate } from "../../types";
 import { T } from "../theme";
 
 const TAX_CLASS_OPTIONS = [
-	{ value: "standard", label: "Standard" },
-	{ value: "reduced", label: "Reduced" },
-	{ value: "zero", label: "Zero-rated" },
-	{ value: "shipping", label: "Shipping" },
+	{ value: "standard", label: "Standart" },
+	{ value: "reduced", label: "İndirimli" },
+	{ value: "zero", label: "Sıfır oran" },
+	{ value: "shipping", label: "Kargo" },
 ];
 
 interface TaxSettings {
 	taxMode: TaxMode;
 	flatTaxRatePercent: number;
 	taxAppliesToShipping: boolean;
+	categoryKdvRates: Record<string, number> | null;
+	categoryCommissionRates: Record<string, number> | null;
+}
+
+function mapToText(map: Record<string, number> | null): string {
+	if (!map) return "";
+	return Object.entries(map)
+		.map(([slug, rate]) => `${slug} ${rate}`)
+		.join("\n");
+}
+
+function textToMap(text: string): Record<string, number> {
+	const out: Record<string, number> = {};
+	for (const line of text.split("\n")) {
+		const trimmed = line.trim();
+		if (!trimmed || trimmed.startsWith("#")) continue;
+		const [slug, rate] = trimmed.split(/\s+/);
+		if (!slug || rate === undefined) continue;
+		out[slug] = Number(rate);
+	}
+	return out;
 }
 
 export function TaxPage() {
@@ -49,6 +70,9 @@ export function TaxPage() {
 		| { loading: false; ok: false; error: string }
 	>({ loading: true });
 	const [savingSetting, setSavingSetting] = useState<string | null>(null);
+	const [kdvText, setKdvText] = useState("");
+	const [feeText, setFeeText] = useState("");
+	const [mapsReady, setMapsReady] = useState(false);
 	const [editing, setEditing] = useState<TaxRate | null>(null);
 	const [creating, setCreating] = useState(false);
 
@@ -60,7 +84,15 @@ export function TaxPage() {
 		setSettings({
 			taxMode: (s.taxMode as TaxMode) ?? "flat",
 			flatTaxRatePercent:
-				typeof s.flatTaxRatePercent === "number" ? (s.flatTaxRatePercent as number) : 0,
+				typeof s.flatTaxRatePercent === "number" ? (s.flatTaxRatePercent as number) : 20,
+			categoryKdvRates:
+				s.categoryKdvRates && typeof s.categoryKdvRates === "object"
+					? (s.categoryKdvRates as Record<string, number>)
+					: null,
+			categoryCommissionRates:
+				s.categoryCommissionRates && typeof s.categoryCommissionRates === "object"
+					? (s.categoryCommissionRates as Record<string, number>)
+					: null,
 			taxAppliesToShipping: s.taxAppliesToShipping === true,
 		});
 		setRates(rs.items ?? []);
@@ -69,6 +101,13 @@ export function TaxPage() {
 	useEffect(() => {
 		reload();
 	}, [reload]);
+
+	useEffect(() => {
+		if (!settings || mapsReady) return;
+		setKdvText(mapToText(settings.categoryKdvRates));
+		setFeeText(mapToText(settings.categoryCommissionRates));
+		setMapsReady(true);
+	}, [settings, mapsReady]);
 
 	const checkStripeStatus = useCallback(async () => {
 		setStripeStatus({ loading: true });
@@ -91,7 +130,7 @@ export function TaxPage() {
 			setStripeStatus({
 				loading: false,
 				ok: false,
-				error: err instanceof Error ? err.message : "Stripe check failed",
+				error: err instanceof Error ? err.message : "Bağlantı sınaması başarısız",
 			});
 		}
 	}, [api]);
@@ -116,13 +155,13 @@ export function TaxPage() {
 			if (err && typeof err === "object" && "body" in err) {
 				const body = (err as { body?: { errors?: Record<string, string> } }).body;
 				if (body?.errors?.[key]) {
-					toast.error("Invalid value", body.errors[key]);
+					toast.error("Geçersiz değer", body.errors[key]);
 					setSettings(settings);
 					return;
 				}
 			}
 			toast.error(
-				"Could not save",
+				"Kaydedilemedi",
 				err instanceof Error ? err.message : undefined,
 			);
 			setSettings(settings);
@@ -135,9 +174,9 @@ export function TaxPage() {
 
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-			<Card title="Tax mode">
+			<Card title="KDV yöntemi">
 				<FormField
-					label="Strategy"
+					label="Yöntem"
 					description="Flat rate is the simplest — a single percentage applies to every sale. Rate table lets you configure by country/region. Stripe Tax automates rates using Stripe's service."
 				>
 					<Select
@@ -154,7 +193,7 @@ export function TaxPage() {
 				{settings.taxMode === "flat" && (
 					<FormField
 						label="Flat rate"
-						description="Applied as a percentage to every taxable line item."
+						description="Üründe ve kategorisinde oran yoksa kullanılır. Genel oran %20’dir. Fiyatlar KDV dahildir."
 					>
 						<NumberInput
 							value={settings.flatTaxRatePercent}
@@ -177,6 +216,44 @@ export function TaxPage() {
 						/>
 					</FormField>
 				)}
+			</Card>
+			<Card title="Kategori KDV ve komisyon">
+				<p style={{ color: T.textMuted, marginTop: 0 }}>
+					Her satır: kısa ad ve yüzde. Örnek kitap 0, elektronik 20, giyim 10. Boş bırakılan kategori kodun varsayılanını kullanır. Komisyon, satıcı oranından ve mağaza varsayılanından önce gelir. Fiyatlar KDV dahildir.
+				</p>
+				<FormField label="Kategori KDV">
+					<textarea
+						value={kdvText}
+						onChange={(e) => setKdvText(e.currentTarget.value)}
+						rows={6}
+						style={{ width: "100%", fontFamily: "ui-monospace, monospace" }}
+					/>
+				</FormField>
+				<FormField label="Kategori komisyonu">
+					<textarea
+						value={feeText}
+						onChange={(e) => setFeeText(e.currentTarget.value)}
+						rows={6}
+						style={{ width: "100%", fontFamily: "ui-monospace, monospace" }}
+					/>
+				</FormField>
+				<Button
+					onClick={() => {
+						void (async () => {
+							try {
+								await api.post("admin/settings", {
+									categoryKdvRates: textToMap(kdvText),
+									categoryCommissionRates: textToMap(feeText),
+								});
+								toast.success("Kategori oranları kaydedildi");
+							} catch (err) {
+								toast.error("Kaydedilemedi", err instanceof Error ? err.message : undefined);
+							}
+						})();
+					}}
+				>
+					Oranları kaydet
+				</Button>
 			</Card>
 
 			{settings.taxMode === "flat" && (
@@ -243,12 +320,12 @@ export function TaxPage() {
 								{ key: "pct", header: "Rate", render: (r) => `${r.rate}%` },
 								{
 									key: "ship",
-									header: "On shipping",
+									header: "Kargo dahil",
 									render: (r) => (r.appliesToShipping ? "yes" : "no"),
 								},
 								{
 									key: "compound",
-									header: "Compound",
+									header: "Bileşik",
 									render: (r) => (r.compound ? "yes" : "no"),
 								},
 								{
@@ -264,19 +341,19 @@ export function TaxPage() {
 												variant="danger"
 												onClick={async () => {
 													const ok = await confirm({
-														title: "Delete tax rate?",
+														title: "KDV oranı silinsin mi?",
 														description: `Rate "${r.name}" (${r.country}${r.region ? ` / ${r.region}` : ""}) will no longer be applied.`,
-														confirmLabel: "Delete",
+														confirmLabel: "Sil",
 														destructive: true,
 													});
 													if (!ok) return;
 													try {
 														await api.delete(`admin/tax/rates/item?id=${encodeURIComponent(r.id)}`);
-														toast.success("Rate deleted");
+														toast.success("Oran silindi");
 														await reload();
 													} catch (err) {
 														toast.error(
-															"Delete failed",
+															"Silinemedi",
 															err instanceof Error ? err.message : undefined,
 														);
 													}
@@ -294,21 +371,21 @@ export function TaxPage() {
 			)}
 
 			{settings.taxMode === "stripe_tax" && (
-				<Card title="Stripe Tax">
+				<Card title="Stripe vergi">
 					<p style={{ color: T.textMuted, fontSize: "0.9em", margin: "0 0 12px" }}>
 						Stripe Tax calculates rates at checkout using your Stripe account's
 						nexus and product tax codes. Make sure your account has tax
 						registrations configured in the Stripe dashboard.
 					</p>
 					{stripeStatus.loading ? (
-						<Loading label="Checking Stripe status…" />
+						<Loading label="Ödeme durumu kontrol ediliyor…" />
 					) : stripeStatus.ok ? (
-						<Alert type="success" title="Connected">
+						<Alert type="success" title="Bağlandı">
 							Stripe account <code>{stripeStatus.accountId}</code> —{" "}
 							charges {stripeStatus.chargesEnabled ? "enabled" : "disabled"}.
 						</Alert>
 					) : (
-						<Alert type="error" title="Stripe not reachable">
+						<Alert type="error" title="Sağlayıcıya ulaşılamadı">
 							{stripeStatus.error} — configure your Stripe secret key on the
 							Settings page.
 						</Alert>
@@ -336,17 +413,17 @@ export function TaxPage() {
 									`admin/tax/rates/item?id=${encodeURIComponent(editing.id)}`,
 									patch,
 								);
-								toast.success("Rate updated");
+								toast.success("Oran güncellendi");
 							} else {
 								await api.post("admin/tax/rates", patch);
-								toast.success("Rate added");
+								toast.success("Oran eklendi");
 							}
 							setEditing(null);
 							setCreating(false);
 							await reload();
 						} catch (err) {
 							toast.error(
-								"Save failed",
+								"Kaydedilemedi",
 								err instanceof Error ? err.message : undefined,
 							);
 						}
@@ -419,17 +496,17 @@ function TaxRateEditor({
 				}}
 			>
 				<h2 style={{ margin: "0 0 12px" }}>
-					{initial ? "Edit tax rate" : "Add tax rate"}
+					{initial ? "KDV oranını düzenle" : "KDV oranı ekle"}
 				</h2>
-				<FormField label="Name">
+				<FormField label="Ad">
 					<Input
 						value={name}
 						onChange={(e) => setName(e.currentTarget.value)}
-						placeholder="e.g. California Sales Tax"
+						placeholder="ör. İstanbul KDV"
 						disabled={saving}
 					/>
 				</FormField>
-				<FormField label="Country">
+				<FormField label="Ülke">
 					<Combobox
 						value={country}
 						onChange={(next) => setCountry(next)}
@@ -438,8 +515,8 @@ function TaxRateEditor({
 					/>
 				</FormField>
 				<FormField
-					label="Region / state"
-					description="Optional. Leave blank to apply to the whole country."
+					label="İl / bölge"
+					description="İsteğe bağlı. Tüm ülke için boş bırakın."
 				>
 					<Input
 						value={region}
@@ -449,8 +526,8 @@ function TaxRateEditor({
 					/>
 				</FormField>
 				<FormField
-					label="Postal code prefix"
-					description="Optional. Matches if the shipping postal code starts with this."
+					label="Posta kodu öneki"
+					description="İsteğe bağlı. Posta kodu bununla başlarsa eşleşir."
 				>
 					<Input
 						value={postal}
@@ -459,7 +536,7 @@ function TaxRateEditor({
 						disabled={saving}
 					/>
 				</FormField>
-				<FormField label="Tax class">
+				<FormField label="Vergi sınıfı">
 					<Select
 						value={taxClass}
 						options={TAX_CLASS_OPTIONS}
@@ -467,7 +544,7 @@ function TaxRateEditor({
 						disabled={saving}
 					/>
 				</FormField>
-				<FormField label="Rate">
+				<FormField label="Oran">
 					<NumberInput
 						value={rate}
 						onChange={(v) => setRate(v ?? 0)}
@@ -479,8 +556,8 @@ function TaxRateEditor({
 					/>
 				</FormField>
 				<FormField
-					label="Priority"
-					description="Lower numbers run first. Use priorities when multiple rates could match the same order."
+					label="Öncelik"
+					description="Küçük sayı önce uygulanır. Birden fazla oran tutarsa öncelik verin."
 				>
 					<NumberInput
 						value={priority}
@@ -493,13 +570,13 @@ function TaxRateEditor({
 				</FormField>
 				<div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
 					<Toggle
-						label="Compound"
+						label="Bileşik"
 						checked={compound}
 						onChange={setCompound}
 						disabled={saving}
 					/>
 					<Toggle
-						label="Applies to shipping"
+						label="Kargoya uygulanır"
 						checked={appliesToShipping}
 						onChange={setAppliesToShipping}
 						disabled={saving}
@@ -539,7 +616,7 @@ function TaxRateEditor({
 							}
 						}}
 					>
-						{saving ? "Saving…" : "Save"}
+						{saving ? "Kaydediliyor…" : "Kaydet"}
 					</Button>
 				</div>
 			</div>

@@ -6,7 +6,7 @@
  * state + retry button. Revenue and MRR render inline SVG sparklines so
  * operators get a shape-at-a-glance without pulling in a chart library.
  *
- * Per-card "Export CSV" uses a blob download so it works offline from
+ * Per-card "CSV indir" uses a blob download so it works offline from
  * the admin shell's network context.
  */
 
@@ -62,7 +62,7 @@ export function ReportsPage() {
 
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-			<Card title="Date range">
+			<Card title="Tarih aralığı">
 				<DateRangePicker value={range} onChange={setRange} />
 			</Card>
 			<RevenueCard range={rangeQuery} groupBy={groupBy} onGroupByChange={setGroupBy} />
@@ -128,7 +128,7 @@ function useAsyncFetch<T>(
 
 function ErrorRetry({ error, onRetry }: { error: string; onRetry: () => void }) {
 	return (
-		<Alert type="error" title="Could not load">
+		<Alert type="error" title="Yüklenemedi">
 			<div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
 				<span>{error}</span>
 				<div>
@@ -201,7 +201,7 @@ function RevenueCard({
 	}
 
 	return (
-		<Card title="Revenue">
+		<Card title="Ciro">
 			<div
 				style={{
 					display: "flex",
@@ -212,18 +212,18 @@ function RevenueCard({
 				}}
 			>
 				<Select
-					label="Group by"
+					label="Grupla"
 					value={groupBy}
 					options={[
-						{ value: "day", label: "Day" },
-						{ value: "week", label: "Week" },
-						{ value: "month", label: "Month" },
+						{ value: "day", label: "Gün" },
+						{ value: "week", label: "Hafta" },
+						{ value: "month", label: "Ay" },
 					]}
 					onChange={(e) => onGroupByChange(e.currentTarget.value as GroupBy)}
 				/>
 				{currencies.length > 1 && (
 					<Select
-						label="Sparkline currency"
+						label="Mini grafik para birimi"
 						value={focusCurrency}
 						options={currencies.map((c) => ({ value: c, label: c }))}
 						onChange={(e) => setFocusCurrency(e.currentTarget.value)}
@@ -241,8 +241,8 @@ function RevenueCard({
 				<ErrorRetry error={error} onRetry={reload} />
 			) : !data || !Array.isArray(data.series) || data.series.length === 0 ? (
 				<EmptyState
-					title="No paid orders in this range"
-					description="Widen the date range or wait for fresh orders to show up."
+					title="Bu aralıkta ödenmiş sipariş yok"
+					description="Tarih aralığını genişletin veya yeni siparişleri bekleyin."
 				/>
 			) : (
 				<>
@@ -255,10 +255,10 @@ function RevenueCard({
 						data={data.series}
 						getRowKey={(s) => s.bucket}
 						columns={[
-							{ key: "b", header: "Bucket", render: (s) => s.bucket },
+							{ key: "b", header: "Grup", render: (s) => s.bucket },
 							{
 								key: "amt",
-								header: "Revenue",
+								header: "Ciro",
 								render: (s) => (
 									<div
 										style={{
@@ -294,25 +294,25 @@ function MrrCard() {
 	);
 	const entries = data ? Object.entries(data.mrr) : [];
 	return (
-		<Card title="MRR (active subscriptions)">
+		<Card title="Aylık yinelenen gelir (aktif abonelikler)">
 			{loading ? (
 				<Loading />
 			) : error ? (
 				<ErrorRetry error={error} onRetry={reload} />
 			) : entries.length === 0 ? (
 				<EmptyState
-					title="No active subscriptions yet"
-					description="MRR appears once customers start subscriptions."
+					title="Henüz aktif abonelik yok"
+					description="Müşteriler abonelik başlatınca görünür."
 				/>
 			) : (
 				<Table
 					data={entries.map(([cc, amt]) => ({ cc, amt: amt as number }))}
 					getRowKey={(r) => r.cc}
 					columns={[
-						{ key: "cc", header: "Currency", render: (r) => r.cc },
+						{ key: "cc", header: "Para birimi", render: (r) => r.cc },
 						{
 							key: "mrr",
-							header: "MRR",
+							header: "Aylık yinelenen gelir",
 							render: (r) => <MoneyMinor amount={r.amt} currency={r.cc} />,
 						},
 					]}
@@ -352,7 +352,7 @@ function TopProductsCard({
 		]);
 	}
 	return (
-		<Card title="Top products">
+		<Card title="En çok satanlar">
 			<div style={{ marginBottom: 12 }}>
 				{items.length > 0 && (
 					<Button size="sm" variant="secondary" onClick={exportCsv}>
@@ -366,19 +366,19 @@ function TopProductsCard({
 				<ErrorRetry error={error} onRetry={reload} />
 			) : items.length === 0 ? (
 				<EmptyState
-					title="No products in this range"
-					description="Try a wider date range once orders start coming in."
+					title="Bu aralıkta ürün yok"
+					description="Siparişler geldikçe tarih aralığını genişletin."
 				/>
 			) : (
 				<Table
 					data={items}
 					getRowKey={(p) => p.productId}
 					columns={[
-						{ key: "name", header: "Product", render: (p) => p.name },
-						{ key: "units", header: "Units", render: (p) => p.units },
+						{ key: "name", header: "Ürün", render: (p) => p.name },
+						{ key: "units", header: "Adet", render: (p) => p.units },
 						{
 							key: "rev",
-							header: "Revenue",
+							header: "Ciro",
 							render: (p) => (
 								<MoneyMinor amount={p.revenue} currency={p.currency} />
 							),
@@ -417,7 +417,7 @@ function TopCustomersCard() {
 		downloadCsv("top-customers.csv", rows);
 	}
 	return (
-		<Card title="Top customers">
+		<Card title="En çok alışveriş yapanlar">
 			<div style={{ marginBottom: 12 }}>
 				{items.length > 0 && (
 					<Button size="sm" variant="secondary" onClick={exportCsv}>
@@ -430,16 +430,16 @@ function TopCustomersCard() {
 			) : error ? (
 				<ErrorRetry error={error} onRetry={reload} />
 			) : items.length === 0 ? (
-				<EmptyState title="No customers yet" />
+				<EmptyState title="Henüz müşteri yok" />
 			) : (
 				<Table
 					data={items}
 					getRowKey={(c) => c.id}
 					columns={[
-						{ key: "email", header: "Email", render: (c) => c.email },
+						{ key: "email", header: "E-posta", render: (c) => c.email },
 						{
 							key: "spent",
-							header: "Lifetime",
+							header: "Tüm zamanlar",
 							render: (c) => (
 								<div
 									style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
@@ -454,7 +454,7 @@ function TopCustomersCard() {
 								</div>
 							),
 						},
-						{ key: "count", header: "Orders", render: (c) => c.ordersCount },
+						{ key: "count", header: "Siparişler", render: (c) => c.ordersCount },
 					]}
 				/>
 			)}
@@ -495,7 +495,7 @@ function Sparkline({
 			height={height}
 			preserveAspectRatio="none"
 			role="img"
-			aria-label="Sparkline of revenue over time"
+			aria-label="Zamana göre ciro grafiği"
 		>
 			<polygon points={areaPoints} fill={T.accentSoft} />
 			<polyline

@@ -1,0 +1,2399 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Yüzde İki",
+		"description": "Yüzde İki, her kategoriden ürünün satıldığı Türkiye pazaryeri.",
+		"author": "Yüzde İki"
+	},
+	"settings": {
+		"title": "Yüzde İki",
+		"tagline": "Her kategoriden ürün. Fiyatlar KDV dahildir.",
+		"postsPerPage": 9,
+		"social": {
+			"instagram": "https://instagram.com/",
+			"twitter": "https://x.com/"
+		},
+		"seo": {
+			"titleSeparator": " — "
+		}
+	},
+	"collections": [
+		{
+			"slug": "products",
+			"label": "Ürünler",
+			"labelSingular": "Ürün",
+			"urlPattern": "/shop/{slug}",
+			"supports": [
+				"drafts",
+				"revisions",
+				"search",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Başlık",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "featured_image",
+					"label": "Kapak görseli",
+					"type": "image",
+					"help": "Ürün sayfasında ve vitrinde kullanılan kapak görseli."
+				},
+				{
+					"slug": "gallery_2",
+					"label": "Galeri görseli 2",
+					"type": "image"
+				},
+				{
+					"slug": "gallery_3",
+					"label": "Galeri görseli 3",
+					"type": "image"
+				},
+				{
+					"slug": "gallery_4",
+					"label": "Galeri görseli 4",
+					"type": "image"
+				},
+				{
+					"slug": "gallery_5",
+					"label": "Galeri görseli 5",
+					"type": "image"
+				},
+				{
+					"slug": "description",
+					"label": "Açıklama",
+					"type": "portableText",
+					"searchable": true
+				},
+				{
+					"slug": "type",
+					"label": "Ürün türü",
+					"type": "select",
+					"required": true,
+					"options": [
+						{
+							"value": "simple",
+							"label": "simple"
+						},
+						{
+							"value": "variable",
+							"label": "variable"
+						},
+						{
+							"value": "grouped",
+							"label": "grouped"
+						},
+						{
+							"value": "external",
+							"label": "external"
+						},
+						{
+							"value": "subscription",
+							"label": "subscription"
+						}
+					],
+					"default": "simple"
+				},
+				{
+					"slug": "sku",
+					"label": "SKU",
+					"type": "string",
+					"required": true,
+					"unique": true,
+					"help": "Stok kodu. Tüm ürünlerde benzersiz olmalıdır."
+				},
+				{
+					"slug": "prices",
+					"label": "Fiyatlar",
+					"type": "json",
+					"required": true,
+					"widget": "dashcommerce:price-map",
+					"help": "Mağazanın kabul ettiği her para birimine fiyat girin. Fiyatı olmayan para biriminde ürün sepete eklenemez. Tutarlar kuruştur."
+				},
+				{
+					"slug": "manage_stock",
+					"label": "Stok takibi",
+					"type": "boolean",
+					"default": true
+				},
+				{
+					"slug": "stock_quantity",
+					"label": "Stok adedi",
+					"type": "integer"
+				},
+				{
+					"slug": "stock_status",
+					"label": "Stok durumu",
+					"type": "select",
+					"required": true,
+					"default": "instock",
+					"options": [
+						{
+							"value": "instock",
+							"label": "Stokta"
+						},
+						{
+							"value": "outofstock",
+							"label": "Stokta yok"
+						},
+						{
+							"value": "onbackorder",
+							"label": "Sipariş üzerine"
+						}
+					]
+				},
+				{
+					"slug": "backorders",
+					"label": "Ön sipariş",
+					"type": "select",
+					"default": "no",
+					"options": [
+						{
+							"value": "no",
+							"label": "İzin verme"
+						},
+						{
+							"value": "notify",
+							"label": "İzin ver, müşteriyi uyar"
+						},
+						{
+							"value": "yes",
+							"label": "İzin ver"
+						}
+					]
+				},
+				{
+					"slug": "low_stock_threshold",
+					"label": "Düşük stok eşiği",
+					"type": "integer",
+					"help": "Stok bu değerin altına düşünce düşük stok uyarısı çıkar."
+				},
+				{
+					"slug": "weight_grams",
+					"label": "Ağırlık (g)",
+					"type": "integer",
+					"help": "Ağırlığa göre kargo hesabında kullanılır."
+				},
+				{
+					"slug": "tax_class",
+					"label": "Vergi sınıfı",
+					"type": "string",
+					"default": "standard"
+				},
+				{
+					"slug": "shipping_class_slug",
+					"label": "Kargo sınıfı",
+					"type": "string",
+					"help": "DashCommerce → Kargo altındaki bir kargo sınıfının kısa adıyla aynı olmalıdır."
+				},
+				{
+					"slug": "featured",
+					"label": "Öne çıkan",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"slug": "is_downloadable",
+					"label": "İndirilebilir",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"slug": "is_virtual",
+					"label": "Sanal (kargo yok)",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"slug": "downloadable_files",
+					"label": "İndirilebilir dosyalar",
+					"type": "json",
+					"help": "JSON dizi. Her kayıtta name ve mediaId veya url olur. Yalnızca indirilebilir ürünlerde kullanılır."
+				},
+				{
+					"slug": "subscription_config",
+					"label": "Abonelik ayarı",
+					"type": "json",
+					"help": "Abonelik ürünlerinde zorunlu. Aralık day, week, month veya year olabilir."
+				},
+				{
+					"slug": "child_product_ids",
+					"label": "Alt ürünler (grup türü)",
+					"type": "json",
+					"help": "Ürün kimliklerinin JSON dizisi. Yalnızca grup türünde kullanılır."
+				},
+				{
+					"slug": "product_url",
+					"label": "Ürün adresi (dış tür)",
+					"type": "string",
+					"help": "Dış bağlantı. Yalnızca dış ürün türünde kullanılır."
+				},
+				{
+					"slug": "button_text",
+					"label": "Düğme yazısı (dış tür)",
+					"type": "string",
+					"default": "Satın al"
+				},
+				{
+					"slug": "vendor_id",
+					"label": "Satıcı",
+					"type": "string",
+					"widget": "dashcommerce:vendor-select",
+					"help": "Bu ürünün hakedişini alacak satıcı. Pazaryeri açıkken kullanılır."
+				},
+				{
+					"slug": "brand",
+					"label": "Marka",
+					"type": "string"
+				},
+				{
+					"slug": "category_slug",
+					"label": "Kategori",
+					"type": "string",
+					"help": "Kategori kısa adı. KDV ve komisyon buna göre düşer."
+				},
+				{
+					"slug": "kdv_rate",
+					"label": "KDV oranı",
+					"type": "integer",
+					"help": "Boşsa kategori varsayılanı. Fiyat KDV dahildir."
+				},
+				{
+					"slug": "desi",
+					"label": "Desi",
+					"type": "integer"
+				}
+			],
+			"taxonomies": [
+				"product_category",
+				"product_tag"
+			]
+		},
+		{
+			"slug": "hero_slides",
+			"label": "Manşet slaytları",
+			"labelSingular": "Hero Slide",
+			"description": "Ana sayfanın üstünde dönen manşet.",
+			"icon": "image",
+			"supports": [
+				"drafts"
+			],
+			"fields": [
+				{
+					"slug": "eyebrow",
+					"label": "Üst yazı",
+					"type": "string",
+					"required": false,
+					"help": "Başlığın üstündeki kısa etiket."
+				},
+				{
+					"slug": "headline",
+					"label": "Başlık",
+					"type": "text",
+					"required": true,
+					"help": "Ana metin. Satır kırmak için satır sonu kullanın."
+				},
+				{
+					"slug": "subtitle",
+					"label": "Alt başlık",
+					"type": "text",
+					"required": false,
+					"help": "Başlığın altındaki kısa açıklama."
+				},
+				{
+					"slug": "cta_label",
+					"label": "Düğme yazısı",
+					"type": "string",
+					"required": false,
+					"defaultValue": "Alışverişe başla"
+				},
+				{
+					"slug": "cta_href",
+					"label": "Düğme bağlantısı",
+					"type": "string",
+					"required": false,
+					"defaultValue": "/shop",
+					"help": "Birincil düğmenin gideceği adres."
+				},
+				{
+					"slug": "bg_type",
+					"label": "Arka plan türü",
+					"type": "select",
+					"required": false,
+					"defaultValue": "gradient",
+					"widget": "dashcommerce:bg-type-select",
+					"options": [
+						{
+							"value": "gradient",
+							"label": "Renk geçişi"
+						},
+						{
+							"value": "image",
+							"label": "Görsel"
+						},
+						{
+							"value": "video",
+							"label": "Video (MP4, YouTube, Vimeo)"
+						}
+					],
+					"help": "Bunu değiştirince yalnızca gereken alanlar açılır. Vitrin sırayla video, görsel ve renk geçişi kullanır."
+				},
+				{
+					"slug": "bg_css",
+					"label": "Gradient / CSS (fallback background)",
+					"type": "string",
+					"required": false,
+					"defaultValue": "radial-gradient(ellipse at 70% 50%, #1a1000 0%, #0b0b0b 70%)",
+					"help": "Görsel veya video yokken kullanılır. Geçerli bir CSS arka planı yapıştırın."
+				},
+				{
+					"slug": "bg_image",
+					"label": "Background image",
+					"type": "image",
+					"required": false,
+					"help": "Doluysa renk geçişinin önüne geçer. Öneri: 2400×1200. Boşsa geçiş kullanılır."
+				},
+				{
+					"slug": "bg_focal_point",
+					"label": "Image focal point",
+					"type": "string",
+					"required": false,
+					"defaultValue": "center",
+					"help": "Arka plan görseli varken uygulanır."
+				},
+				{
+					"slug": "bg_video_url",
+					"label": "Video URL (highest priority)",
+					"type": "string",
+					"required": false,
+					"help": "Doluysa görsel ve geçişin önüne geçer. MP4, YouTube veya Vimeo adresi."
+				},
+				{
+					"slug": "bg_video_poster",
+					"label": "Video poster (fallback image)",
+					"type": "image",
+					"required": false,
+					"help": "Video yüklenirken veya otomatik oynatma kapalıyken görünür."
+				},
+				{
+					"slug": "bg_overlay",
+					"label": "Overlay (over image/video)",
+					"type": "string",
+					"required": false,
+					"defaultValue": "linear-gradient(90deg, rgba(11,11,11,.78) 0%, rgba(11,11,11,.35) 100%)",
+					"help": "Yazı okunsun diye görselin üstüne binen katman."
+				},
+				{
+					"slug": "accent_css",
+					"label": "Accent bar",
+					"type": "string",
+					"required": false,
+					"defaultValue": "linear-gradient(90deg, #c8a46e, #8b6520)",
+					"help": "Slaytın altındaki ince çubuğun rengi."
+				},
+				{
+					"slug": "sort_order",
+					"label": "Sıra",
+					"type": "integer",
+					"required": false,
+					"defaultValue": 0,
+					"help": "Slides display in ascending order. Lower numbers first."
+				}
+			]
+		},
+		{
+			"slug": "posts",
+			"label": "Yazılar",
+			"labelSingular": "Gönderi",
+			"description": "Ana sayfa ve /blog üzerindeki yazılar.",
+			"icon": "file-text",
+			"supports": [
+				"drafts",
+				"revisions",
+				"seo",
+				"search"
+			],
+			"urlPattern": "/blog/{slug}",
+			"hasSeo": true,
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Başlık",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "excerpt",
+					"label": "Özet",
+					"type": "text",
+					"required": false,
+					"help": "Liste kartında görünen kısa özet."
+				},
+				{
+					"slug": "cover_image",
+					"label": "Kapak görseli",
+					"type": "image",
+					"required": false,
+					"help": "Yazının kapak görseli."
+				},
+				{
+					"slug": "cover_gradient",
+					"label": "Cover fallback gradient",
+					"type": "string",
+					"required": false,
+					"defaultValue": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+					"help": "Kapak yokken görünen CSS arka planı."
+				},
+				{
+					"slug": "author_name",
+					"label": "Yazar adı",
+					"type": "string",
+					"required": false,
+					"defaultValue": "Yüzde İki",
+					"help": "Yazar satırı. Gizlemek için boş bırakın."
+				},
+				{
+					"slug": "published_date",
+					"label": "Yayımlanma tarihi",
+					"type": "datetime",
+					"required": false,
+					"help": "Görünen tarihi elle vermek için."
+				},
+				{
+					"slug": "reading_minutes",
+					"label": "Okuma süresi (dakika)",
+					"type": "integer",
+					"required": false,
+					"defaultValue": 4,
+					"help": "Yazar satırının yanında görünen okuma süresi."
+				},
+				{
+					"slug": "body",
+					"label": "Metin",
+					"type": "portableText",
+					"required": false,
+					"help": "Zengin metin: başlık, paragraf, liste, alıntı, görsel."
+				}
+			]
+		},
+		{
+			"slug": "banners",
+			"label": "Afişler",
+			"labelSingular": "Banner",
+			"description": "Sayfalarda kısa adıyla çağrılan tanıtım blokları.",
+			"icon": "megaphone",
+			"supports": [
+				"drafts"
+			],
+			"fields": [
+				{
+					"slug": "internal_name",
+					"label": "İç ad",
+					"type": "string",
+					"required": true,
+					"help": "Yalnızca yönetimde görünen ad."
+				},
+				{
+					"slug": "eyebrow",
+					"label": "Üst yazı",
+					"type": "string",
+					"required": false,
+					"help": "Başlığın üstündeki kısa etiket."
+				},
+				{
+					"slug": "headline",
+					"label": "Başlık",
+					"type": "string",
+					"required": true,
+					"help": "Main banner title. Use `\\n` to force a line break."
+				},
+				{
+					"slug": "body",
+					"label": "Metin",
+					"type": "portableText",
+					"required": false,
+					"help": "Kalın, bağlantı ve kısa liste destekleyen metin."
+				},
+				{
+					"slug": "primary_cta_label",
+					"label": "Birincil düğme yazısı",
+					"type": "string",
+					"required": false
+				},
+				{
+					"slug": "primary_cta_href",
+					"label": "Birincil düğme bağlantısı",
+					"type": "string",
+					"required": false
+				},
+				{
+					"slug": "secondary_cta_label",
+					"label": "İkincil düğme yazısı",
+					"type": "string",
+					"required": false,
+					"help": "İsteğe bağlı ikinci düğme."
+				},
+				{
+					"slug": "secondary_cta_href",
+					"label": "İkincil düğme bağlantısı",
+					"type": "string",
+					"required": false
+				},
+				{
+					"slug": "theme",
+					"label": "Tema",
+					"type": "select",
+					"required": false,
+					"defaultValue": "dark",
+					"options": [
+						{
+							"value": "dark",
+							"label": "Koyu (açık yazı)"
+						},
+						{
+							"value": "light",
+							"label": "Açık (koyu yazı)"
+						}
+					]
+				},
+				{
+					"slug": "alignment",
+					"label": "Metin hizası",
+					"type": "select",
+					"required": false,
+					"defaultValue": "left",
+					"options": [
+						{
+							"value": "left",
+							"label": "Sol"
+						},
+						{
+							"value": "center",
+							"label": "Orta"
+						},
+						{
+							"value": "right",
+							"label": "Sağ"
+						}
+					]
+				},
+				{
+					"slug": "bg_type",
+					"label": "Arka plan türü",
+					"type": "select",
+					"required": false,
+					"defaultValue": "gradient",
+					"widget": "dashcommerce:bg-type-select",
+					"options": [
+						{
+							"value": "gradient",
+							"label": "Renk geçişi"
+						},
+						{
+							"value": "image",
+							"label": "Görsel"
+						},
+						{
+							"value": "video",
+							"label": "Video (MP4, YouTube, Vimeo)"
+						}
+					],
+					"help": "Bunu değiştirince yalnızca gereken alanlar açılır. Vitrin sırayla video, görsel ve renk geçişi kullanır."
+				},
+				{
+					"slug": "bg_css",
+					"label": "Gradient / CSS (fallback background)",
+					"type": "string",
+					"required": false,
+					"defaultValue": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)",
+					"help": "Görsel veya video yokken kullanılan CSS arka planı."
+				},
+				{
+					"slug": "bg_image",
+					"label": "Background image",
+					"type": "image",
+					"required": false,
+					"help": "Doluysa renk geçişinin önüne geçer."
+				},
+				{
+					"slug": "bg_focal_point",
+					"label": "Image focal point",
+					"type": "string",
+					"required": false,
+					"defaultValue": "center",
+					"help": "Arka plan görseli varken uygulanır."
+				},
+				{
+					"slug": "bg_video_url",
+					"label": "Video URL (highest priority)",
+					"type": "string",
+					"required": false,
+					"help": "Doluysa görsel ve geçişin önüne geçer."
+				},
+				{
+					"slug": "bg_video_poster",
+					"label": "Video poster",
+					"type": "image",
+					"required": false
+				},
+				{
+					"slug": "bg_overlay",
+					"label": "Overlay (over image/video)",
+					"type": "string",
+					"required": false,
+					"help": "Yazı okunsun diye görselin üstüne binen katman."
+				}
+			]
+		},
+		{
+			"slug": "trust_items",
+			"label": "Güvence maddeleri",
+			"labelSingular": "Trust Item",
+			"description": "Sayfa altında görünen kısa güvence maddeleri.",
+			"icon": "shield-check",
+			"supports": [
+				"drafts"
+			],
+			"fields": [
+				{
+					"slug": "icon",
+					"label": "Icon / symbol",
+					"type": "string",
+					"required": false,
+					"defaultValue": "✦",
+					"help": "Maddenin işareti olarak tek karakter veya emoji."
+				},
+				{
+					"slug": "title",
+					"label": "Başlık",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "description",
+					"label": "Açıklama",
+					"type": "string",
+					"required": false
+				},
+				{
+					"slug": "sort_order",
+					"label": "Sıra",
+					"type": "integer",
+					"required": false,
+					"defaultValue": 10,
+					"help": "Lower numbers appear first. Leave gaps (10, 20, 30) to make reordering easy."
+				}
+			]
+		},
+		{
+			"slug": "category_tiles",
+			"label": "Kategori kutuları",
+			"labelSingular": "Category Tile",
+			"description": "Ana sayfadaki kategori kutuları.",
+			"icon": "grid-2x2",
+			"supports": [
+				"drafts"
+			],
+			"fields": [
+				{
+					"slug": "label",
+					"label": "Etiket",
+					"type": "string",
+					"required": true,
+					"help": "Kutunun büyük başlığı."
+				},
+				{
+					"slug": "description",
+					"label": "Açıklama",
+					"type": "string",
+					"required": false,
+					"help": "Etiketin üstündeki kısa yazı."
+				},
+				{
+					"slug": "href",
+					"label": "Link",
+					"type": "string",
+					"required": true,
+					"help": "Kutuya tıklanınca gidilen adres."
+				},
+				{
+					"slug": "size",
+					"label": "Size",
+					"type": "select",
+					"required": false,
+					"defaultValue": "large",
+					"options": [
+						{
+							"value": "large",
+							"label": "Large (spans 2 columns)"
+						},
+						{
+							"value": "small",
+							"label": "Small (spans 1 column)"
+						}
+					],
+					"help": "Kutunun ızgaradaki boyutu."
+				},
+				{
+					"slug": "bg_css",
+					"label": "Background gradient / CSS",
+					"type": "string",
+					"required": false,
+					"defaultValue": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+					"help": "Görselin arkasında yedek arka plan."
+				},
+				{
+					"slug": "image",
+					"label": "Background image",
+					"type": "image",
+					"required": false,
+					"help": "İsteğe bağlı kapak görseli."
+				},
+				{
+					"slug": "sort_order",
+					"label": "Sıra",
+					"type": "integer",
+					"required": false,
+					"defaultValue": 10
+				}
+			]
+		},
+		{
+			"slug": "announcements",
+			"label": "Duyurular",
+			"labelSingular": "Announcement",
+			"description": "Üst şerit ve kayan yazı duyuruları. Silmeden gizlemek için enabled kapatılır.",
+			"icon": "megaphone",
+			"supports": [
+				"drafts"
+			],
+			"fields": [
+				{
+					"slug": "message",
+					"label": "Message",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "location",
+					"label": "Show in",
+					"type": "select",
+					"required": false,
+					"defaultValue": "both",
+					"options": [
+						{
+							"value": "top_bar",
+							"label": "Yalnızca üst şerit"
+						},
+						{
+							"value": "marquee",
+							"label": "Yalnızca kayan yazı"
+						},
+						{
+							"value": "both",
+							"label": "Both"
+						}
+					]
+				},
+				{
+					"slug": "href",
+					"label": "Bağlantı (isteğe bağlı)",
+					"type": "string",
+					"required": false,
+					"help": "Doluysa duyuru bir bağlantı olur."
+				},
+				{
+					"slug": "enabled",
+					"label": "Açık",
+					"type": "boolean",
+					"required": false,
+					"defaultValue": true
+				},
+				{
+					"slug": "sort_order",
+					"label": "Sıra",
+					"type": "integer",
+					"required": false,
+					"defaultValue": 10
+				}
+			]
+		},
+		{
+			"slug": "site_text",
+			"label": "Site metni",
+			"labelSingular": "Site metni",
+			"description": "Alt bilgi metinleri: bülten, telif şablonu ve slogan. Kimlik site ayarlarındadır. Ana sayfa başlıkları Bölüm başlıkları koleksiyonundadır.",
+			"icon": "type",
+			"supports": [
+				"drafts"
+			],
+			"fields": [
+				{
+					"slug": "footer_tagline",
+					"label": "Footer tagline override",
+					"type": "text",
+					"help": "Boşsa site sloganı kullanılır. Alt bilgi için ayrıca yazın."
+				},
+				{
+					"slug": "footer_newsletter_title",
+					"label": "Footer newsletter title",
+					"type": "string",
+					"defaultValue": "Haberdar olun"
+				},
+				{
+					"slug": "footer_newsletter_body",
+					"label": "Footer newsletter body",
+					"type": "text",
+					"defaultValue": "Yeni ürünler ve seçilmiş öneriler."
+				},
+				{
+					"slug": "footer_newsletter_placeholder",
+					"label": "Footer newsletter input placeholder",
+					"type": "string",
+					"defaultValue": "ornek@eposta.com"
+				},
+				{
+					"slug": "footer_newsletter_cta",
+					"label": "Footer newsletter button label",
+					"type": "string",
+					"defaultValue": "Kaydol"
+				},
+				{
+					"slug": "footer_copyright",
+					"label": "Footer copyright template",
+					"type": "string",
+					"defaultValue": "© {year} {title}. Tüm hakları saklıdır.",
+					"help": "Yer tutucular: `{year}` yıl, `{title}` site adı."
+				},
+				{
+					"slug": "social_pinterest",
+					"label": "Social · Pinterest URL",
+					"type": "string",
+					"required": false,
+					"help": "Diğer sosyal hesaplar site ayarlarındadır. Pinterest burada durur."
+				}
+			]
+		},
+		{
+			"slug": "section_headers",
+			"label": "Bölüm başlıkları",
+			"labelSingular": "Section Header",
+			"description": "Her içerik bandı için üst yazı, başlık ve isteğe bağlı düğme. Arka plan da eklenebilir.",
+			"icon": "layout-template",
+			"supports": [
+				"drafts"
+			],
+			"fields": [
+				{
+					"slug": "label",
+					"label": "Admin label",
+					"type": "string",
+					"required": true,
+					"help": "Yönetim listesindeki iç ad. Sitede görünmez."
+				},
+				{
+					"slug": "eyebrow",
+					"label": "Üst yazı",
+					"type": "string",
+					"required": false,
+					"help": "Başlığın üstündeki kısa etiket."
+				},
+				{
+					"slug": "title",
+					"label": "Başlık",
+					"type": "string",
+					"required": true,
+					"help": "Ana başlık. Satır kırmak için \\n kullanın."
+				},
+				{
+					"slug": "subtitle",
+					"label": "Alt başlık",
+					"type": "text",
+					"required": false,
+					"help": "Başlığın altındaki isteğe bağlı paragraf."
+				},
+				{
+					"slug": "cta_label",
+					"label": "Düğme yazısı",
+					"type": "string",
+					"required": false
+				},
+				{
+					"slug": "cta_href",
+					"label": "CTA URL",
+					"type": "string",
+					"required": false
+				},
+				{
+					"slug": "render_mode",
+					"label": "Render style",
+					"type": "select",
+					"required": false,
+					"defaultValue": "compact",
+					"options": [
+						{
+							"value": "compact",
+							"label": "Compact (simple eyebrow + title)"
+						},
+						{
+							"value": "band",
+							"label": "Şerit (tam genişlik)"
+						}
+					],
+					"help": "Compact mirrors the plain section intros of most e-commerce sites. Band wraps the header in a full-width panel using the background fields below — use this when the items below have their own strong visuals (e.g. the Bento tiles)."
+				},
+				{
+					"slug": "theme",
+					"label": "Tema (şerit olarak)",
+					"type": "select",
+					"required": false,
+					"defaultValue": "dark",
+					"options": [
+						{
+							"value": "dark",
+							"label": "Dark text on light bg"
+						},
+						{
+							"value": "light",
+							"label": "Light text on dark bg"
+						}
+					]
+				},
+				{
+					"slug": "alignment",
+					"label": "Metin hizası",
+					"type": "select",
+					"required": false,
+					"defaultValue": "left",
+					"options": [
+						{
+							"value": "left",
+							"label": "Sol"
+						},
+						{
+							"value": "center",
+							"label": "Orta"
+						},
+						{
+							"value": "right",
+							"label": "Sağ"
+						}
+					]
+				},
+				{
+					"slug": "bg_type",
+					"label": "Arka plan türü",
+					"type": "select",
+					"required": false,
+					"defaultValue": "gradient",
+					"widget": "dashcommerce:bg-type-select",
+					"options": [
+						{
+							"value": "gradient",
+							"label": "Renk geçişi"
+						},
+						{
+							"value": "image",
+							"label": "Görsel"
+						},
+						{
+							"value": "video",
+							"label": "Video (MP4, YouTube, Vimeo)"
+						}
+					],
+					"help": "Yalnızca şerit görünümünde uygulanır."
+				},
+				{
+					"slug": "bg_css",
+					"label": "Renk geçişi",
+					"type": "string",
+					"required": false,
+					"defaultValue": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)"
+				},
+				{
+					"slug": "bg_image",
+					"label": "Background image",
+					"type": "image",
+					"required": false
+				},
+				{
+					"slug": "bg_focal_point",
+					"label": "Image focal point",
+					"type": "string",
+					"required": false,
+					"defaultValue": "center",
+					"help": "CSS object-position (e.g. 'center', 'top right', '30% 60%')."
+				},
+				{
+					"slug": "bg_video_url",
+					"label": "Video URL",
+					"type": "string",
+					"required": false,
+					"help": "MP4/WebM direct URL, YouTube, or Vimeo link."
+				},
+				{
+					"slug": "bg_video_poster",
+					"label": "Video poster",
+					"type": "image",
+					"required": false
+				},
+				{
+					"slug": "bg_overlay",
+					"label": "Overlay (over image/video)",
+					"type": "string",
+					"required": false,
+					"defaultValue": "linear-gradient(180deg, rgba(11,11,11,.55) 0%, rgba(11,11,11,.8) 100%)",
+					"help": "Yazı okunsun diye görselin üstüne binen katman."
+				}
+			]
+		}
+	],
+	"taxonomies": [
+		{
+			"name": "product_category",
+			"label": "Ürün kategorileri",
+			"labelSingular": "Ürün kategorisi",
+			"hierarchical": true,
+			"collections": [
+				"products"
+			],
+			"terms": [
+				{
+					"slug": "kitap-kirtasiye",
+					"label": "Kitap & Kırtasiye",
+					"description": "Kitap ve kırtasiye."
+				},
+				{
+					"slug": "kitap",
+					"label": "Kitap",
+					"description": "Basılı kitap. KDV %0."
+				},
+				{
+					"slug": "kirtasiye",
+					"label": "Kırtasiye",
+					"description": "Defter, kalem ve ofis."
+				},
+				{
+					"slug": "elektronik",
+					"label": "Elektronik",
+					"description": "Elektronik. KDV %20."
+				},
+				{
+					"slug": "telefon",
+					"label": "Telefon",
+					"description": "Telefon ve aksesuar."
+				},
+				{
+					"slug": "bilgisayar",
+					"label": "Bilgisayar",
+					"description": "Bilgisayar ve çevre birimi."
+				},
+				{
+					"slug": "moda",
+					"label": "Moda / Giyim",
+					"description": "Giyim ve ayakkabı. KDV %10."
+				},
+				{
+					"slug": "giyim",
+					"label": "Giyim",
+					"description": "Beden ve renk seçenekli giyim."
+				},
+				{
+					"slug": "ayakkabi",
+					"label": "Ayakkabı",
+					"description": "Ayakkabı."
+				},
+				{
+					"slug": "ev-yasam",
+					"label": "Ev & Yaşam",
+					"description": "Ev ve yaşam."
+				},
+				{
+					"slug": "kozmetik",
+					"label": "Kozmetik",
+					"description": "Kozmetik. KDV %20."
+				},
+				{
+					"slug": "anne-bebek",
+					"label": "Anne & Bebek",
+					"description": "Anne ve bebek. KDV %10."
+				},
+				{
+					"slug": "spor",
+					"label": "Spor",
+					"description": "Spor ürünleri."
+				},
+				{
+					"slug": "oyuncak",
+					"label": "Oyuncak",
+					"description": "Oyuncak."
+				},
+				{
+					"slug": "super-market",
+					"label": "Süpermarket",
+					"description": "Market ürünleri."
+				},
+				{
+					"slug": "temel-gida",
+					"label": "Temel gıda",
+					"description": "Temel gıda. KDV %1."
+				}
+			]
+		},
+		{
+			"name": "product_tag",
+			"label": "Ürün etiketleri",
+			"labelSingular": "Ürün etiketi",
+			"hierarchical": false,
+			"collections": [
+				"products"
+			],
+			"terms": [
+				{
+					"slug": "new-arrival",
+					"label": "Yeni",
+					"description": "Mağazaya yeni eklenenler."
+				},
+				{
+					"slug": "bestseller",
+					"label": "Çok satan",
+					"description": "Bu dönemin çok satanları."
+				},
+				{
+					"slug": "sale",
+					"label": "İndirimde",
+					"description": "İndirimli ürünler, stok bitene kadar."
+				},
+				{
+					"slug": "limited-edition",
+					"label": "Sınırlı",
+					"description": "Kısa süreli ürünler."
+				},
+				{
+					"slug": "eco-friendly",
+					"label": "Çevre dostu",
+					"description": "Düşük etkili malzemeden üretilenler."
+				},
+				{
+					"slug": "gift",
+					"label": "Hediye",
+					"description": "Hediye olarak seçilenler."
+				}
+			]
+		},
+		{
+			"name": "post_category",
+			"label": "Yazı kategorileri",
+			"labelSingular": "Yazı kategorisi",
+			"hierarchical": false,
+			"collections": [
+				"posts"
+			],
+			"terms": [
+				{
+					"slug": "behind-the-scenes",
+					"label": "Atölye",
+					"description": "Pazaryerinin nasıl hazırlandığı."
+				},
+				{
+					"slug": "product-stories",
+					"label": "Ürün notları",
+					"description": "Bir ürünün neden vitrinde olduğu."
+				},
+				{
+					"slug": "buying-guides",
+					"label": "Alışveriş rehberi",
+					"description": "Hangi ürünün hangi işe yaradığı."
+				}
+			]
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "Ana menü",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Mağaza",
+					"url": "/shop",
+					"children": [
+						{
+							"type": "custom",
+							"label": "Kitap & Kırtasiye",
+							"url": "/category/kitap-kirtasiye",
+							"titleAttr": "Kitap ve kırtasiye",
+							"cssClasses": "grad-amber"
+						},
+						{
+							"type": "custom",
+							"label": "Elektronik",
+							"url": "/category/elektronik",
+							"titleAttr": "Telefon, bilgisayar ve aksesuar",
+							"cssClasses": "grad-blue"
+						},
+						{
+							"type": "custom",
+							"label": "Moda / Giyim",
+							"url": "/category/moda",
+							"titleAttr": "Giyim ve ayakkabı",
+							"cssClasses": "grad-green"
+						},
+						{
+							"type": "custom",
+							"label": "Ev & Yaşam",
+							"url": "/category/ev-yasam",
+							"titleAttr": "Ev için ürünler",
+							"cssClasses": "grad-purple"
+						},
+						{
+							"type": "custom",
+							"label": "Kozmetik",
+							"url": "/category/kozmetik",
+							"titleAttr": "Bakım ve kozmetik",
+							"cssClasses": "grad-amber"
+						},
+						{
+							"type": "custom",
+							"label": "Anne & Bebek",
+							"url": "/category/anne-bebek",
+							"titleAttr": "Anne ve bebek",
+							"cssClasses": "grad-blue"
+						},
+						{
+							"type": "custom",
+							"label": "Spor",
+							"url": "/category/spor",
+							"titleAttr": "Spor ürünleri",
+							"cssClasses": "grad-green"
+						},
+						{
+							"type": "custom",
+							"label": "Oyuncak",
+							"url": "/category/oyuncak",
+							"titleAttr": "Oyuncak",
+							"cssClasses": "grad-purple"
+						},
+						{
+							"type": "custom",
+							"label": "Süpermarket",
+							"url": "/category/super-market",
+							"titleAttr": "Market ve temel gıda",
+							"cssClasses": "grad-amber"
+						}
+					]
+				},
+				{
+					"type": "custom",
+					"label": "Yeni",
+					"url": "/shop?sort=newest",
+					"cssClasses": "is-accent"
+				},
+				{
+					"type": "custom",
+					"label": "Yazılar",
+					"url": "/blog",
+					"titleAttr": "Ürün notları ve alışveriş rehberleri"
+				},
+				{
+					"type": "custom",
+					"label": "Hakkımızda",
+					"url": "/hakkimizda"
+				}
+			]
+		},
+		{
+			"name": "footer-shop",
+			"label": "Alt bilgi · Mağaza",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Tüm ürünler",
+					"url": "/shop"
+				},
+				{
+					"type": "custom",
+					"label": "Kitap & Kırtasiye",
+					"url": "/category/kitap-kirtasiye"
+				},
+				{
+					"type": "custom",
+					"label": "Elektronik",
+					"url": "/category/elektronik"
+				},
+				{
+					"type": "custom",
+					"label": "Moda / Giyim",
+					"url": "/category/moda"
+				},
+				{
+					"type": "custom",
+					"label": "Ev & Yaşam",
+					"url": "/category/ev-yasam"
+				},
+				{
+					"type": "custom",
+					"label": "Kozmetik",
+					"url": "/category/kozmetik"
+				},
+				{
+					"type": "custom",
+					"label": "Anne & Bebek",
+					"url": "/category/anne-bebek"
+				},
+				{
+					"type": "custom",
+					"label": "Spor",
+					"url": "/category/spor"
+				},
+				{
+					"type": "custom",
+					"label": "Oyuncak",
+					"url": "/category/oyuncak"
+				},
+				{
+					"type": "custom",
+					"label": "Süpermarket",
+					"url": "/category/super-market"
+				}
+			]
+		},
+		{
+			"name": "footer-account",
+			"label": "Alt bilgi · Hesap",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Hesabım",
+					"url": "/account"
+				},
+				{
+					"type": "custom",
+					"label": "Siparişlerim",
+					"url": "/orders/lookup"
+				},
+				{
+					"type": "custom",
+					"label": "Satıcı girişi",
+					"url": "/satici/giris"
+				}
+			]
+		},
+		{
+			"name": "footer-help",
+			"label": "Alt bilgi · Yardım",
+			"items": [
+				{
+					"type": "custom",
+					"label": "Sık sorulanlar",
+					"url": "/yasal/on-bilgilendirme"
+				},
+				{
+					"type": "custom",
+					"label": "Kargo",
+					"url": "/yasal/mesafeli-satis"
+				},
+				{
+					"type": "custom",
+					"label": "İade",
+					"url": "/yasal/iade"
+				},
+				{
+					"type": "custom",
+					"label": "İletişim",
+					"url": "/satici/basvuru"
+				}
+			]
+		},
+		{
+			"name": "footer-legal",
+			"label": "Alt bilgi · Yasal",
+			"items": [
+				{
+					"type": "custom",
+					"label": "KVKK",
+					"url": "/yasal/kvkk"
+				},
+				{
+					"type": "custom",
+					"label": "Çerezler",
+					"url": "/yasal/cerez"
+				},
+				{
+					"type": "custom",
+					"label": "Mesafeli satış",
+					"url": "/yasal/mesafeli-satis"
+				},
+				{
+					"type": "custom",
+					"label": "Ön bilgilendirme",
+					"url": "/yasal/on-bilgilendirme"
+				},
+				{
+					"type": "custom",
+					"label": "İade",
+					"url": "/yasal/iade"
+				},
+				{
+					"type": "custom",
+					"label": "Satıcı sözleşmesi",
+					"url": "/yasal/satici-sozlesmesi"
+				}
+			]
+		}
+	],
+	"content": {
+		"products": [
+			{
+				"id": "yk-kitap",
+				"slug": "cagdas-roman",
+				"status": "published",
+				"data": {
+					"title": "Çağdaş Roman",
+					"type": "simple",
+					"sku": "KIT-001",
+					"brand": "Yüzde İki",
+					"category_slug": "kitap",
+					"kdv_rate": 0,
+					"prices": {
+						"TRY": {
+							"amount": 28900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 420,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"kitap"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-defter",
+				"slug": "kareli-defter",
+				"status": "published",
+				"data": {
+					"title": "Kareli Defter 80 Yaprak",
+					"type": "simple",
+					"sku": "KRT-001",
+					"brand": "Mavi Çizgi",
+					"category_slug": "kirtasiye",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 8900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 180,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"kirtasiye"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-kulaklik",
+				"slug": "kablosuz-kulaklik",
+				"status": "published",
+				"data": {
+					"title": "Kablosuz Kulaklık",
+					"type": "simple",
+					"sku": "ELK-001",
+					"brand": "SesDalga",
+					"category_slug": "elektronik",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 129900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 220,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": true,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"elektronik"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-sarj",
+				"slug": "hizli-sarj-aleti",
+				"status": "published",
+				"data": {
+					"title": "20W Hızlı Şarj Aleti",
+					"type": "simple",
+					"sku": "ELK-002",
+					"brand": "Akım",
+					"category_slug": "telefon",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 49900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 150,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"telefon"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-tisort",
+				"slug": "pamuklu-tisort",
+				"status": "published",
+				"data": {
+					"title": "Pamuklu Tişört",
+					"type": "simple",
+					"sku": "GYM-001",
+					"brand": "Atölye",
+					"category_slug": "giyim",
+					"kdv_rate": 10,
+					"prices": {
+						"TRY": {
+							"amount": 39900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 250,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"giyim"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-krem",
+				"slug": "nemlendirici-krem",
+				"status": "published",
+				"data": {
+					"title": "Nemlendirici Krem 50 ml",
+					"type": "simple",
+					"sku": "KOZ-001",
+					"brand": "İnci",
+					"category_slug": "kozmetik",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 34900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 120,
+					"desi": 1,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"kozmetik"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-bebek",
+				"slug": "bebek-battaniye",
+				"status": "published",
+				"data": {
+					"title": "Bebek Battaniyesi",
+					"type": "simple",
+					"sku": "BB-001",
+					"brand": "Yuva",
+					"category_slug": "anne-bebek",
+					"kdv_rate": 10,
+					"prices": {
+						"TRY": {
+							"amount": 45900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 600,
+					"desi": 2,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"anne-bebek"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-top",
+				"slug": "futbol-topu",
+				"status": "published",
+				"data": {
+					"title": "5 Numara Futbol Topu",
+					"type": "simple",
+					"sku": "SPR-001",
+					"brand": "Saha",
+					"category_slug": "spor",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 59900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 450,
+					"desi": 3,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"spor"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-oyuncak",
+				"slug": "ahsap-bloklar",
+				"status": "published",
+				"data": {
+					"title": "Ahşap Blok Seti",
+					"type": "simple",
+					"sku": "OYN-001",
+					"brand": "Odun",
+					"category_slug": "oyuncak",
+					"kdv_rate": 20,
+					"prices": {
+						"TRY": {
+							"amount": 27900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 800,
+					"desi": 2,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"oyuncak"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			},
+			{
+				"id": "yk-zeytin",
+				"slug": "sizma-zeytinyagi",
+				"status": "published",
+				"data": {
+					"title": "Sızma Zeytinyağı 1 L",
+					"type": "simple",
+					"sku": "GDA-001",
+					"brand": "Zeytinlik",
+					"category_slug": "temel-gida",
+					"kdv_rate": 1,
+					"prices": {
+						"TRY": {
+							"amount": 32900
+						}
+					},
+					"manage_stock": true,
+					"stock_quantity": 40,
+					"stock_status": "instock",
+					"backorders": "no",
+					"low_stock_threshold": 5,
+					"weight_grams": 1100,
+					"desi": 2,
+					"tax_class": "standard",
+					"shipping_class_slug": null,
+					"featured": false,
+					"is_downloadable": false,
+					"is_virtual": false
+				},
+				"taxonomies": {
+					"product_category": [
+						"temel-gida"
+					],
+					"product_tag": [
+						"new-arrival"
+					]
+				}
+			}
+		],
+		"hero_slides": [
+			{
+				"id": "slide-new-arrivals",
+				"slug": "slide-new-arrivals",
+				"status": "published",
+				"data": {
+					"eyebrow": "Yüzde İki",
+					"headline": "Her kategoriden\ntek pazaryeri",
+					"subtitle": "Kitaptan elektroniğe, giyimden markete. Fiyatlar KDV dahildir.",
+					"cta_label": "Alışverişe başla",
+					"cta_href": "/shop",
+					"bg_type": "gradient",
+					"bg_css": "radial-gradient(ellipse at 70% 50%, #1a1000 0%, #0b0b0b 70%)",
+					"accent_css": "linear-gradient(90deg, #c8a46e, #8b6520)",
+					"sort_order": 10
+				}
+			},
+			{
+				"id": "slide-digital-goods",
+				"slug": "slide-digital-goods",
+				"status": "published",
+				"data": {
+					"eyebrow": "Elektronik",
+					"headline": "Yeni\nürünler",
+					"subtitle": "Kulaklık, şarj aleti ve daha fazlası. KDV dahil.",
+					"cta_label": "Elektroniğe bak",
+					"cta_href": "/category/elektronik",
+					"bg_type": "gradient",
+					"bg_css": "radial-gradient(ellipse at 30% 60%, #00102a 0%, #0b0b0b 70%)",
+					"accent_css": "linear-gradient(90deg, #5b9bd5, #1a4a8a)",
+					"sort_order": 20
+				}
+			},
+			{
+				"id": "slide-subscriptions",
+				"slug": "slide-subscriptions",
+				"status": "published",
+				"data": {
+					"eyebrow": "Moda",
+					"headline": "Beden ve renk\nseçenekleriyle",
+					"subtitle": "Giyimde KDV %10. Kargo desiye göre, satıcı başına.",
+					"cta_label": "Giyime bak",
+					"cta_href": "/category/giyim",
+					"bg_type": "gradient",
+					"bg_css": "radial-gradient(ellipse at 60% 40%, #001a0a 0%, #0b0b0b 70%)",
+					"accent_css": "linear-gradient(90deg, #4caf78, #1a5c35)",
+					"sort_order": 30
+				}
+			}
+		],
+		"posts": [
+			{
+				"id": "post-kategoriler",
+				"slug": "kategorilere-gore-alisveris",
+				"status": "published",
+				"data": {
+					"title": "Kategoriye göre alışveriş",
+					"excerpt": "Kitaptan elektroniğe, marketten giyime aynı vitrin.",
+					"cover_gradient": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)",
+					"author_name": "Yüzde İki",
+					"published_date": "2026-03-12T09:00:00.000Z",
+					"reading_minutes": 3,
+					"body": [
+						{
+							"_type": "block",
+							"_key": "b0",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "s0",
+									"marks": [],
+									"text": "Her ürün bir ana kategoridedir. Fiyatın içindeki KDV, ürüne ve kategoriye göre değişir. Basılı kitapta oran sıfır, genel ürünlerde yüzde yirmidir."
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"post_category": [
+						"buying-guides"
+					]
+				}
+			},
+			{
+				"id": "post-kargo",
+				"slug": "kargo-nasil-hesaplanir",
+				"status": "published",
+				"data": {
+					"title": "Kargo nasıl hesaplanır",
+					"excerpt": "Ücret satıcı başına ve desiye göredir.",
+					"cover_gradient": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)",
+					"author_name": "Yüzde İki",
+					"published_date": "2026-03-12T09:00:00.000Z",
+					"reading_minutes": 3,
+					"body": [
+						{
+							"_type": "block",
+							"_key": "b0",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "s0",
+									"marks": [],
+									"text": "Sepette birden fazla satıcı varsa her satıcının gönderisi ayrı hesaplanır. Desi bandı yükseldikçe ücret artar. Bir satıcının ara toplamı eşiği geçerse o gönderi ücretsiz olur."
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"post_category": [
+						"buying-guides"
+					]
+				}
+			},
+			{
+				"id": "post-satici",
+				"slug": "satici-olmak",
+				"status": "published",
+				"data": {
+					"title": "Satıcı olmak",
+					"excerpt": "Başvuru, onay ve vitrin.",
+					"cover_gradient": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)",
+					"author_name": "Yüzde İki",
+					"published_date": "2026-03-12T09:00:00.000Z",
+					"reading_minutes": 3,
+					"body": [
+						{
+							"_type": "block",
+							"_key": "b0",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "s0",
+									"marks": [],
+									"text": "Satıcı başvurusu panelden yapılır. Yönetici onayından sonra ürünler taslak olarak kaydolur ve yayımlandığında vitrine çıkar. Hakediş, teslimattan sonra onaylanır."
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"post_category": [
+						"behind-the-scenes"
+					]
+				}
+			}
+		],
+		"banners": [
+			{
+				"id": "banner-home-promise",
+				"slug": "home-promise",
+				"status": "published",
+				"data": {
+					"internal_name": "Ana sayfa · Sözümüz",
+					"eyebrow": "Sözümüz",
+					"headline": "Her kategoriden\nürün, tek vitrin.",
+					"body": [
+						{
+							"_type": "block",
+							"_key": "pb1",
+							"style": "normal",
+							"markDefs": [],
+							"children": [
+								{
+									"_type": "span",
+									"_key": "ps1",
+									"marks": [],
+									"text": "Fiyatlar KDV dahildir. Oran ürüne ve kategoriye göredir."
+								}
+							]
+						}
+					],
+					"primary_cta_label": "Kataloğa bak",
+					"primary_cta_href": "/shop",
+					"secondary_cta_label": "Hikâyemizi okuyun",
+					"secondary_cta_href": "/about",
+					"theme": "dark",
+					"alignment": "left",
+					"bg_type": "gradient",
+					"bg_css": "linear-gradient(135deg, #1a1000 0%, #0b0b0b 100%)"
+				}
+			}
+		],
+		"trust_items": [
+			{
+				"id": "trust-shipping",
+				"slug": "free-shipping",
+				"status": "published",
+				"data": {
+					"icon": "✦",
+					"title": "Kargo",
+					"description": "Seçenek ve ücret ödemede görünür",
+					"sort_order": 10
+				}
+			},
+			{
+				"id": "trust-checkout",
+				"slug": "secure-checkout",
+				"status": "published",
+				"data": {
+					"icon": "◈",
+					"title": "Güvenli ödeme",
+					"description": "Ödeme güvenli sağlayıcı üzerinden alınır",
+					"sort_order": 20
+				}
+			},
+			{
+				"id": "trust-returns",
+				"slug": "returns",
+				"status": "published",
+				"data": {
+					"icon": "↺",
+					"title": "14 gün cayma",
+					"description": "Koşullar iade sayfasında",
+					"sort_order": 30
+				}
+			},
+			{
+				"id": "trust-downloads",
+				"slug": "instant-downloads",
+				"status": "published",
+				"data": {
+					"icon": "◈",
+					"title": "Çok satıcılı gönderi",
+					"description": "Her satıcının kargosu ayrı hesaplanır",
+					"sort_order": 40
+				}
+			}
+		],
+		"category_tiles": [
+			{
+				"id": "tile-kitap-kirtasiye",
+				"slug": "kitap-kirtasiye",
+				"status": "published",
+				"data": {
+					"label": "Kitap & Kırtasiye",
+					"description": "Kitap ve kırtasiye",
+					"href": "/category/kitap-kirtasiye",
+					"size": "large",
+					"bg_css": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+					"sort_order": 10
+				}
+			},
+			{
+				"id": "tile-elektronik",
+				"slug": "elektronik",
+				"status": "published",
+				"data": {
+					"label": "Elektronik",
+					"description": "Telefon, bilgisayar ve aksesuar",
+					"href": "/category/elektronik",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
+					"sort_order": 20
+				}
+			},
+			{
+				"id": "tile-moda",
+				"slug": "moda",
+				"status": "published",
+				"data": {
+					"label": "Moda / Giyim",
+					"description": "Giyim ve ayakkabı",
+					"href": "/category/moda",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
+					"sort_order": 30
+				}
+			},
+			{
+				"id": "tile-ev-yasam",
+				"slug": "ev-yasam",
+				"status": "published",
+				"data": {
+					"label": "Ev & Yaşam",
+					"description": "Ev için ürünler",
+					"href": "/category/ev-yasam",
+					"size": "large",
+					"bg_css": "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
+					"sort_order": 40
+				}
+			},
+			{
+				"id": "tile-kozmetik",
+				"slug": "kozmetik",
+				"status": "published",
+				"data": {
+					"label": "Kozmetik",
+					"description": "Bakım ve kozmetik",
+					"href": "/category/kozmetik",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+					"sort_order": 50
+				}
+			},
+			{
+				"id": "tile-anne-bebek",
+				"slug": "anne-bebek",
+				"status": "published",
+				"data": {
+					"label": "Anne & Bebek",
+					"description": "Anne ve bebek",
+					"href": "/category/anne-bebek",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
+					"sort_order": 60
+				}
+			},
+			{
+				"id": "tile-spor",
+				"slug": "spor",
+				"status": "published",
+				"data": {
+					"label": "Spor",
+					"description": "Spor ürünleri",
+					"href": "/category/spor",
+					"size": "large",
+					"bg_css": "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
+					"sort_order": 70
+				}
+			},
+			{
+				"id": "tile-oyuncak",
+				"slug": "oyuncak",
+				"status": "published",
+				"data": {
+					"label": "Oyuncak",
+					"description": "Oyuncak",
+					"href": "/category/oyuncak",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
+					"sort_order": 80
+				}
+			},
+			{
+				"id": "tile-super-market",
+				"slug": "super-market",
+				"status": "published",
+				"data": {
+					"label": "Süpermarket",
+					"description": "Market ve temel gıda",
+					"href": "/category/super-market",
+					"size": "small",
+					"bg_css": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+					"sort_order": 90
+				}
+			}
+		],
+		"announcements": [
+			{
+				"id": "ann-shipping",
+				"slug": "kargo",
+				"status": "published",
+				"data": {
+					"message": "Kargo seçenekleri ve ücreti ödemede görünür",
+					"location": "top_bar",
+					"enabled": true,
+					"sort_order": 10
+				}
+			},
+			{
+				"id": "ann-returns",
+				"slug": "cayma",
+				"status": "published",
+				"data": {
+					"message": "14 gün içinde cayma hakkı",
+					"location": "top_bar",
+					"enabled": true,
+					"sort_order": 20
+				}
+			},
+			{
+				"id": "ann-pay",
+				"slug": "guvenli-odeme",
+				"status": "published",
+				"data": {
+					"message": "Güvenli ödeme",
+					"location": "top_bar",
+					"enabled": true,
+					"sort_order": 30
+				}
+			},
+			{
+				"id": "ann-kdv",
+				"slug": "kdv-dahil",
+				"status": "published",
+				"data": {
+					"message": "Fiyatlar KDV dahildir",
+					"location": "both",
+					"enabled": true,
+					"sort_order": 40
+				}
+			},
+			{
+				"id": "ann-cat-0",
+				"slug": "m-0",
+				"status": "published",
+				"data": {
+					"message": "Kitap & Kırtasiye",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 100
+				}
+			},
+			{
+				"id": "ann-cat-1",
+				"slug": "m-1",
+				"status": "published",
+				"data": {
+					"message": "Elektronik",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 110
+				}
+			},
+			{
+				"id": "ann-cat-2",
+				"slug": "m-2",
+				"status": "published",
+				"data": {
+					"message": "Moda",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 120
+				}
+			},
+			{
+				"id": "ann-cat-3",
+				"slug": "m-3",
+				"status": "published",
+				"data": {
+					"message": "Ev & Yaşam",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 130
+				}
+			},
+			{
+				"id": "ann-cat-4",
+				"slug": "m-4",
+				"status": "published",
+				"data": {
+					"message": "Kozmetik",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 140
+				}
+			},
+			{
+				"id": "ann-cat-5",
+				"slug": "m-5",
+				"status": "published",
+				"data": {
+					"message": "Anne & Bebek",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 150
+				}
+			},
+			{
+				"id": "ann-cat-6",
+				"slug": "m-6",
+				"status": "published",
+				"data": {
+					"message": "Spor",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 160
+				}
+			},
+			{
+				"id": "ann-cat-7",
+				"slug": "m-7",
+				"status": "published",
+				"data": {
+					"message": "Oyuncak",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 170
+				}
+			},
+			{
+				"id": "ann-cat-8",
+				"slug": "m-8",
+				"status": "published",
+				"data": {
+					"message": "Süpermarket",
+					"location": "marquee",
+					"enabled": true,
+					"sort_order": 180
+				}
+			}
+		],
+		"site_text": [
+			{
+				"id": "site-text-main",
+				"slug": "main",
+				"status": "published",
+				"data": {
+					"footer_newsletter_title": "Haberdar olun",
+					"footer_newsletter_body": "Yeni ürünler, kampanyalar ve seçilmiş öneriler.",
+					"footer_newsletter_placeholder": "ornek@eposta.com",
+					"footer_newsletter_cta": "Kaydol",
+					"footer_copyright": "© {year} {title}. Tüm hakları saklıdır.",
+					"social_pinterest": "https://pinterest.com/"
+				}
+			}
+		],
+		"section_headers": [
+			{
+				"id": "section-homepage-bento",
+				"slug": "homepage-bento",
+				"status": "published",
+				"data": {
+					"label": "Ana sayfa · Kategoriler",
+					"eyebrow": "Kategoriler",
+					"title": "Her kategoriden\ntek vitrin",
+					"subtitle": "Kitap, elektronik, giyim, ev, market ve daha fazlası.",
+					"render_mode": "band",
+					"theme": "light",
+					"alignment": "left",
+					"bg_type": "gradient",
+					"bg_css": "radial-gradient(ellipse at 20% 0%, #1a1000 0%, #0b0b0b 55%, #000 100%)",
+					"bg_overlay": "linear-gradient(180deg, rgba(11,11,11,0) 0%, rgba(11,11,11,.25) 100%)"
+				}
+			},
+			{
+				"id": "section-homepage-products",
+				"slug": "homepage-products",
+				"status": "published",
+				"data": {
+					"label": "Ana sayfa · Ürünler",
+					"eyebrow": "Seçki",
+					"title": "Bu dönem\nyeni gelenler",
+					"render_mode": "compact",
+					"theme": "dark",
+					"alignment": "left",
+					"cta_label": "Tüm ürünler",
+					"cta_href": "/shop"
+				}
+			},
+			{
+				"id": "section-homepage-journal",
+				"slug": "homepage-journal",
+				"status": "published",
+				"data": {
+					"label": "Ana sayfa · Yazılar",
+					"eyebrow": "Yazılar",
+					"title": "Editörden",
+					"subtitle": "Ürün notları, alışveriş rehberleri ve pazaryerinden kısa yazılar.",
+					"render_mode": "compact",
+					"theme": "dark",
+					"alignment": "left",
+					"cta_label": "Tüm yazılar",
+					"cta_href": "/blog"
+				}
+			}
+		]
+	}
+}

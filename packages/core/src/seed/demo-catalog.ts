@@ -25,60 +25,60 @@ export interface DemoProductEntry {
 export const DEMO_PRODUCT_CATEGORY_TERMS: DemoTaxonomyTerm[] = [
 	{
 		slug: "physical-goods",
-		label: "Physical Goods",
+		label: "Basılı kitaplar",
 		description:
-			"Tangible products that ship — apparel, ceramics, accessories, and everyday objects.",
+			"Kargoyla giden basılı kitaplar.",
 	},
 	{
 		slug: "digital-downloads",
-		label: "Digital Downloads",
+		label: "Dijital indirmeler",
 		description:
-			"Instantly-delivered files — templates, presets, fonts, e-books, or any downloadable asset.",
+			"Satın alınca indirilen dijital dosyalar.",
 	},
 	{
 		slug: "subscriptions",
-		label: "Subscriptions",
+		label: "Abonelikler",
 		description:
-			"Recurring products — monthly boxes, memberships, and any product billed on a schedule.",
+			"Düzenli aralıklarla yenilenen yayınlar.",
 	},
 	{
 		slug: "bundles",
-		label: "Bundles & Sets",
+		label: "Setler",
 		description:
-			"Grouped products sold together as a set, typically at a discount.",
+			"Birlikte satılan setler.",
 	},
 ];
 
 export const DEMO_PRODUCT_TAG_TERMS: DemoTaxonomyTerm[] = [
 	{
 		slug: "new-arrival",
-		label: "New Arrival",
-		description: "Fresh additions to the shop.",
+		label: "Yeni",
+		description: "Mağazaya yeni eklenenler.",
 	},
 	{
 		slug: "bestseller",
-		label: "Bestseller",
-		description: "Our most-loved products of the season.",
+		label: "Çok satan",
+		description: "Bu dönemin en çok çözülenleri.",
 	},
 	{
 		slug: "sale",
-		label: "On Sale",
-		description: "Discounted products — while stocks last.",
+		label: "İndirimde",
+		description: "İndirimli ürünler, stok bitene kadar.",
 	},
 	{
 		slug: "limited-edition",
-		label: "Limited Edition",
-		description: "Small-run drops. Once they're gone, they're gone.",
+		label: "Sınırlı",
+		description: "Kısa süreli baskılar.",
 	},
 	{
 		slug: "eco-friendly",
-		label: "Eco-Friendly",
-		description: "Made from recycled, renewable, or low-impact materials.",
+		label: "Çevre dostu",
+		description: "Düşük etkili malzemeden üretilenler.",
 	},
 	{
 		slug: "gift",
-		label: "Great as a Gift",
-		description: "Thoughtful picks that make good presents.",
+		label: "Hediye",
+		description: "Hediye olarak seçilenler.",
 	},
 ];
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { taxRows } from "../tax-rows";
 
 interface Money {
 	currency: string;
@@ -17,6 +18,8 @@ interface Order {
 	customerEmail: string;
 	total: Money;
 	currency: string;
+	taxLines?: Array<{ label: string; amount: Money; rate?: number }>;
+	taxTotal?: Money;
 }
 type PollResponse =
 	| { status: "ready"; order: Order; items: Item[] }
@@ -27,6 +30,7 @@ export interface OrderSummaryIslandProps {
 	orderDraftId: string;
 	pollIntervalMs?: number;
 	maxDurationMs?: number;
+	locale?: string;
 }
 
 function formatMoney(m: Money, locale = "en-US") {
@@ -44,14 +48,61 @@ export default function OrderSummaryIsland({
 	orderDraftId,
 	pollIntervalMs = 800,
 	maxDurationMs = 60_000,
+	locale = "en-US",
 }: OrderSummaryIslandProps) {
+	const tr = locale.toLowerCase().startsWith("tr");
 	const [result, setResult] = useState<PollResponse | null>(null);
 	const [timedOut, setTimedOut] = useState(false);
+	const [mockNote, setMockNote] = useState<string | null>(null);
 	const timerRef = useRef<number | null>(null);
 	const notifiedRef = useRef(false);
 
 	useEffect(() => {
 		const deadline = Date.now() + maxDurationMs;
+		async function confirmMockPayment(): Promise<void> {
+			const params = new URLSearchParams(window.location.search);
+			if (params.get("mock") !== "1") return;
+			setMockNote("Deneme ödemesi onaylanıyor…");
+			const amount = Number(params.get("mock_amount"));
+			const currency = (params.get("mock_currency") ?? "USD").toUpperCase();
+			const email = params.get("mock_email") ?? "";
+			let splitSettlement: unknown;
+			const encoded = params.get("mock_split");
+			if (encoded) {
+				try {
+					splitSettlement = JSON.parse(atob(encoded));
+				} catch {
+					splitSettlement = undefined;
+				}
+			}
+			const body = {
+				id: `evt_mock_${orderDraftId}`,
+				type: "charge.succeeded",
+				orderDraftId,
+				paymentReference: `mock_pay_${orderDraftId}`,
+				checkoutReference: `mock_ref_${orderDraftId}`,
+				amount: Number.isSafeInteger(amount) ? amount : 0,
+				currency,
+				...(email ? { email } : {}),
+				...(splitSettlement ? { splitSettlement } : {}),
+			};
+			const res = await fetch("/_emdash/api/plugins/dashcommerce/checkout/webhook?provider=mock", {
+				method: "POST",
+				headers: {
+					"content-type": "application/json",
+					"x-mock-signature": "t=demo,v1=ok",
+				},
+				body: JSON.stringify(body),
+			});
+			if (!res.ok) {
+				const text = await res.text();
+				throw new Error(text || `Test payment confirmation failed (${res.status})`);
+			}
+			setMockNote(
+				"Deneme ödemesi onaylandı. Kart çekilmedi.",
+			);
+		}
+
 		async function poll() {
 			if (Date.now() > deadline) {
 				setTimedOut(true);
@@ -95,7 +146,13 @@ export default function OrderSummaryIsland({
 				timerRef.current = window.setTimeout(poll, pollIntervalMs);
 			}
 		}
-		poll();
+		confirmMockPayment()
+			.catch((err: unknown) => {
+				setMockNote(err instanceof Error ? err.message : "Deneme ödemesi onaylanamadı");
+			})
+			.finally(() => {
+				poll();
+			});
 		return () => {
 			if (timerRef.current !== null) window.clearTimeout(timerRef.current);
 		};
@@ -104,11 +161,10 @@ export default function OrderSummaryIsland({
 	if (timedOut) {
 		return (
 			<div role="alert">
-				<h2>Processing your payment</h2>
+				<h2>Ödemeniz işleniyor</h2>
 				<p>
-					Your payment is still being confirmed. You'll receive a receipt email
-					shortly. If you have any concern, contact support with reference{" "}
-					<code>{orderDraftId}</code>.
+					Ödemeniz hâlâ doğrulanıyor. Makbuz e-postası kısa sürede gelir. Sorunuz olursa
+					destek ekibine <code>{orderDraftId}</code> numarasını iletin.
 				</p>
 			</div>
 		);
@@ -117,8 +173,8 @@ export default function OrderSummaryIsland({
 	if (!result || result.status === "pending") {
 		return (
 			<div>
-				<h2>Confirming your order…</h2>
-				<p>Hold on, we're finalizing your payment.</p>
+				<h2>Siparişiniz doğrulanıyor…</h2>
+				<p>{mockNote ?? "Ödemeniz tamamlanıyor."}</p>
 			</div>
 		);
 	}
@@ -126,10 +182,9 @@ export default function OrderSummaryIsland({
 	if (result.status === "failed") {
 		return (
 			<div role="alert">
-				<h2>We couldn't confirm your payment</h2>
+				<h2>Ödemeniz doğrulanamadı</h2>
 				<p>
-					If you were charged, please contact support with reference{" "}
-					<code>{orderDraftId}</code>.
+					Kartınızdan çekim olduysa destek ekibine <code>{orderDraftId}</code> numarasını iletin.
 				</p>
 			</div>
 		);
@@ -138,19 +193,26 @@ export default function OrderSummaryIsland({
 	const { order, items } = result;
 	return (
 		<section className="dc-order-summary">
-			<h2>Thanks for your order, #{order.orderNumber}</h2>
+				<h2>{`Siparişiniz alındı, #${order.orderNumber}`}</h2>
 			<p>
-				A receipt has been sent to <strong>{order.customerEmail}</strong>.
+				{"Makbuz gönderildi: "}
+				<strong>{order.customerEmail}</strong>.
 			</p>
+			{mockNote ? <p>{mockNote}</p> : null}
 			<ul>
 				{items.map((it) => (
 					<li key={it.id}>
-						{it.quantity} × {it.name} — {formatMoney(it.total)}
+						{it.quantity} × {it.name} — {formatMoney(it.total, tr ? "tr-TR" : locale)}
 					</li>
 				))}
 			</ul>
+			{taxRows(order.taxLines, order.taxTotal ?? { currency: order.currency, amount: 0 }).map((row) => (
+				<p key={row.label}>
+					{row.label}: {formatMoney(row.amount, tr ? "tr-TR" : locale)}
+				</p>
+			))}
 			<p className="dc-total">
-				<strong>Total:</strong> {formatMoney(order.total)}
+				<strong>Toplam (KDV dahil):</strong> {formatMoney(order.total, tr ? "tr-TR" : locale)}
 			</p>
 			<style>{`
         .dc-order-summary {

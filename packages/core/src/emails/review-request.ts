@@ -32,18 +32,18 @@ export function composeReviewRequest(
 	const physicalItems = items.filter((it) => !it.isDigital);
 	const names = physicalItems.map((it) => it.name);
 
-	const subject = `How was your order from ${siteName}?`;
+	const subject = `${siteName} siparişiniz nasıldı?`;
 
 	const text = [
 		greet(order.billingAddress.firstName),
 		"",
-		"Thanks again for your recent order. If you have a minute, we'd love to hear what you thought.",
+		"Siparişiniz için teşekkürler. Bir dakikanız varsa düşüncenizi duymak isteriz.",
 		"",
 		...names.map((n) => `  • ${n}`),
 		"",
-		reviewCtaUrl ? `Leave a review: ${reviewCtaUrl}` : "",
+		reviewCtaUrl ? `Yorum yazın: ${reviewCtaUrl}` : "",
 		"",
-		"Every review helps other shoppers decide with confidence.",
+		"Her yorum diğer okuyucuların seçim yapmasına yardım eder.",
 		"",
 		`— ${siteName}`,
 	]
@@ -55,19 +55,19 @@ export function composeReviewRequest(
 		.join("");
 
 	const body = `
-	<h1>How did we do?</h1>
+	<h1>Siparişiniz nasıldı?</h1>
 	<p>${escapeHtml(greet(order.billingAddress.firstName))}</p>
-	<p>Thanks again for your recent order. If you have a minute, we'd love to hear your thoughts.</p>
+	<p>Siparişiniz için teşekkürler. Bir dakikanız varsa düşüncenizi yazın.</p>
 	<ul style="margin:12px 0 18px 20px; padding:0; color:#3f3f46; font-size:14px; line-height:1.6;">${listHtml}</ul>
-	${reviewCtaUrl ? `<p><a class="btn" href="${escapeHtml(reviewCtaUrl)}">Leave a review</a></p>` : ""}
-	<p class="muted" style="margin-top:16px;">Every review helps other shoppers decide with confidence.</p>`;
+	${reviewCtaUrl ? `<p><a class="btn" href="${escapeHtml(reviewCtaUrl)}">Yorum yazın</a></p>` : ""}
+	<p class="muted" style="margin-top:16px;">Her yorum diğer okuyucuların seçim yapmasına yardım eder.</p>`;
 
 	return {
 		subject,
 		text,
 		html: renderHtml({
 			siteName,
-			preheader: `Share your experience with ${siteName}`,
+			preheader: `${siteName} deneyiminizi paylaşın`,
 			body,
 		}),
 	};

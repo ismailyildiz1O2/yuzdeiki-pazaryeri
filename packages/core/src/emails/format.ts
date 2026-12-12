@@ -8,7 +8,7 @@ import { format as formatMoneyBase, type Money } from "../money";
 import type { Address } from "../types";
 
 export function formatMoney(m: Money): string {
-	return formatMoneyBase(m);
+	return formatMoneyBase(m, m.currency === "TRY" ? "tr-TR" : "en-US");
 }
 
 export function formatAddress(a: Address): string {
@@ -24,6 +24,6 @@ export function formatAddress(a: Address): string {
 	return lines.join("\n");
 }
 
-export function greet(firstName?: string): string {
-	return firstName ? `Hi ${firstName},` : "Hi,";
+export function greet(firstName?: string, _turkish = true): string {
+	return firstName ? `Merhaba ${firstName},` : "Merhaba,";
 }

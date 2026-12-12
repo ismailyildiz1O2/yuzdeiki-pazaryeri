@@ -58,11 +58,11 @@ export function CustomerDetailPage() {
 			</div>
 			<Card title={customer.email}>
 				<p>
-					<strong>Name:</strong>{" "}
+					<strong>Ad:</strong>{" "}
 					{`${customer.firstName ?? ""} ${customer.lastName ?? ""}`.trim() || "—"}
 				</p>
 				<p>
-					<strong>Orders:</strong> {customer.ordersCount}
+					<strong>Sipariş:</strong> {customer.ordersCount}
 				</p>
 				<div
 					style={{
@@ -72,7 +72,7 @@ export function CustomerDetailPage() {
 						flexWrap: "wrap",
 					}}
 				>
-					<strong>Lifetime:</strong>
+					<strong>Tüm zamanlar:</strong>
 					{Object.entries(customer.totalSpent ?? {}).length === 0 ? (
 						<span>—</span>
 					) : (
@@ -83,41 +83,41 @@ export function CustomerDetailPage() {
 				</div>
 			</Card>
 
-			<Card title="Orders">
+			<Card title="Siparişler">
 				<Table<Order>
 					data={orders}
 					getRowKey={(o) => o.id}
-					emptyMessage="No orders yet"
+					emptyMessage="Henüz sipariş yok"
 					onRowClick={(o) => {
 						window.location.hash = `/orders/${o.id}`;
 					}}
 					columns={[
-						{ key: "num", header: "Order", render: (o) => o.orderNumber },
+						{ key: "num", header: "Sipariş", render: (o) => o.orderNumber },
 						{
 							key: "status",
-							header: "Status",
+							header: "Durum",
 							render: (o) => <StatusBadge status={o.status} />,
 						},
-						{ key: "total", header: "Total", render: (o) => <MoneyDisplay value={o.total} /> },
-						{ key: "when", header: "When", render: (o) => new Date(o.createdAt).toLocaleDateString() },
+						{ key: "total", header: "Toplam", render: (o) => <MoneyDisplay value={o.total} /> },
+						{ key: "when", header: "Ne zaman", render: (o) => new Date(o.createdAt).toLocaleDateString() },
 					]}
 				/>
 			</Card>
 
-			<Card title="Subscriptions">
+			<Card title="Abonelikler">
 				<Table<Subscription>
 					data={subscriptions}
 					getRowKey={(s) => s.id}
-					emptyMessage="No subscriptions"
+					emptyMessage="Abonelik yok"
 					columns={[
 						{
 							key: "status",
-							header: "Status",
+							header: "Durum",
 							render: (s) => <StatusBadge status={s.status} />,
 						},
 						{
 							key: "amt",
-							header: "Price",
+							header: "Fiyat",
 							render: (s) => (
 								<>
 									<MoneyDisplay value={renewalAmountOf(s)} /> /{" "}
@@ -127,7 +127,7 @@ export function CustomerDetailPage() {
 						},
 						{
 							key: "next",
-							header: "Next billed",
+							header: "Sonraki tahsilat",
 							render: (s) => new Date(s.currentPeriodEnd).toLocaleDateString(),
 						},
 					]}

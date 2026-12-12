@@ -28,7 +28,7 @@ describe("mergeDashCommerceSeed", () => {
 		});
 		const products = (out.collections as { slug: string; label: string }[]).filter((c) => c.slug === "products");
 		expect(products.length).toBe(1);
-		expect(products[0].label).toBe("Products");
+		expect(products[0].label).toBe("Ürünler");
 	});
 
 	test("withDemoCatalog appends six demo products + populates taxonomy terms", () => {
@@ -105,6 +105,6 @@ describe("mergeDashCommerceSeed", () => {
 		const pc = (out.taxonomies as { name: string; label: string }[]).filter((t) => t.name === "product_category");
 		expect(blog?.label).toBe("Blog");
 		expect(pc.length).toBe(1);
-		expect(pc[0].label).toBe("Product Categories");
+		expect(pc[0].label).toBe("Ürün kategorileri");
 	});
 });

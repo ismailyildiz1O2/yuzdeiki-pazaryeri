@@ -1,0 +1,119 @@
+---
+import CartDrawer from "@dashcommerce/core/astro/components/CartDrawer.astro";
+import CartCount from "./CartCount.astro";
+import { SANDBOXED } from "../lib/edition";
+import SiteLogo from "./SiteLogo.astro";
+import { childrenOf, KATEGORILER } from "../data/kategoriler";
+
+const mains = KATEGORILER.filter((item) => !item.parent);
+const q = Astro.url.searchParams.get("q") ?? "";
+---
+
+<div class="util-bar">
+	<div class="container util-inner">
+		<a href="/satici/basvuru">Satıcı ol</a>
+		<a href="/yasal/on-bilgilendirme">Yardım</a>
+		<a href="/orders/lookup">Siparişlerim</a>
+		<a href="/hakkimizda">Hakkımızda</a>
+	</div>
+</div>
+
+<header class="site-header">
+	<div class="container header-row">
+		<SiteLogo variant="header" class="logo" />
+		<form class="search" action="/shop" method="get" role="search">
+			<input name="q" value={q} placeholder="Ürün, marka veya kategori ara" aria-label="Ara" />
+			<button type="submit">Ara</button>
+		</form>
+		<div class="header-actions">
+			<details class="account">
+				<summary>Giriş Yap / Üye Ol</summary>
+				<div class="account-menu">
+					<a href="/account">Hesabım</a>
+					<a href="/orders/lookup">Siparişlerim</a>
+					<a href="/satici/giris">Satıcı girişi</a>
+					<a href="/satici/basvuru">Satıcı ol</a>
+				</div>
+			</details>
+			{SANDBOXED ? (
+				<a href="/cart" class="sepet-link">Sepetim <CartCount /></a>
+			) : (
+				<div class="sepet-wrap">
+					<CartDrawer checkoutHref="/odeme" />
+				</div>
+			)}
+		</div>
+	</div>
+	<nav class="catbar" aria-label="Kategoriler">
+		<div class="container catbar-row">
+			{mains.map((cat) => {
+				const kids = childrenOf(cat.slug);
+				return (
+					<div class="catbar-item">
+						<a href={`/category/${cat.slug}`}>{cat.label}</a>
+						{kids.length > 0 && (
+							<div class="mega">
+								<p>{cat.label}</p>
+								{kids.map((child) => (
+									<a href={`/category/${child.slug}`}>{child.label}</a>
+								))}
+								<a href={`/category/${cat.slug}`}>Tümünü gör</a>
+							</div>
+						)}
+					</div>
+				);
+			})}
+		</div>
+	</nav>
+</header>
+
+<style>
+	.util-bar { background: #fff; border-bottom: 1px solid var(--border); font-size: 0.78rem; }
+	.util-inner { display: flex; gap: 1rem; justify-content: flex-end; padding-top: 0.35rem; padding-bottom: 0.35rem; color: var(--text-mid); }
+	.util-inner a:hover { color: var(--orange); }
+	.site-header { position: sticky; top: 0; z-index: 40; background: #fff; box-shadow: 0 1px 0 var(--border); }
+	.header-row { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 0.7rem 1rem; }
+	.search { display: flex; min-width: 0; width: 100%; }
+	.header-row { min-width: 0; }
+	.catbar-row { min-width: 0; }
+	.search input {
+		flex: 1; border: 2px solid var(--orange); border-right: 0; border-radius: 8px 0 0 8px;
+		padding: 0.7rem 0.9rem; font-size: 0.95rem; outline: none;
+	}
+	.search button {
+		background: var(--orange); color: #fff; border: 0; border-radius: 0 8px 8px 0;
+		padding: 0 1.2rem; font-weight: 800; font-size: 0.95rem;
+	}
+	.header-actions { display: flex; align-items: center; gap: 0.6rem; }
+	.account { position: relative; }
+	.account summary { list-style: none; cursor: pointer; font-weight: 700; font-size: 0.82rem; }
+	.account summary::-webkit-details-marker { display: none; }
+	.account-menu {
+		position: absolute; right: 0; top: 120%; background: #fff; border: 1px solid var(--border);
+		border-radius: 10px; box-shadow: var(--shadow); min-width: 11rem; padding: 0.4rem; z-index: 5;
+	}
+	.account-menu a { display: block; padding: 0.45rem 0.6rem; border-radius: 6px; }
+	.account-menu a:hover { background: #fff4ec; }
+	.sepet-link { font-weight: 800; }
+	.catbar { border-top: 1px solid var(--border); background: #fff; }
+	.catbar-row { display: flex; gap: 0.2rem; overflow-x: auto; }
+	.catbar-item { position: relative; }
+	.catbar-item > a { display: block; padding: 0.65rem 0.7rem; font-weight: 650; font-size: 0.82rem; white-space: nowrap; }
+	.catbar-item:hover > a { color: var(--orange); }
+	.mega {
+		display: none; position: absolute; top: 100%; left: 0; background: #fff;
+		border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
+		min-width: 14rem; padding: 0.6rem; z-index: 6;
+	}
+	.catbar-item:hover .mega, .catbar-item:focus-within .mega { display: grid; gap: 0.15rem; }
+	.mega p { font-weight: 800; margin: 0 0 0.3rem; }
+	.mega a { padding: 0.3rem 0.4rem; border-radius: 6px; }
+	.mega a:hover { background: #fff4ec; }
+	@media (max-width: 860px) {
+		.util-bar { display: none; }
+		.header-row { grid-template-columns: auto 1fr; }
+		.header-actions { grid-column: 1 / -1; justify-content: space-between; }
+		.account summary { font-size: 0.78rem; }
+		.search input { padding: 0.55rem 0.7rem; }
+	}
+</style>

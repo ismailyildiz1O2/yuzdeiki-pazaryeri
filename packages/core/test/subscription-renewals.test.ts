@@ -239,7 +239,7 @@ describe("Stripe subscription renewals", () => {
 		expect(ls).toEqual([
 			{ name: "Monthly box", amount: 300000, interval: "month", intervalCount: "1" },
 			{ name: "Tax", amount: 48000, interval: "month", intervalCount: "1" },
-			{ name: "Shipping · Courier", amount: 50000, interval: "month", intervalCount: "1" },
+			{ name: "Kargo · Courier", amount: 50000, interval: "month", intervalCount: "1" },
 		]);
 		expect(total(ls)).toBe(398000);
 		expect(coupons).toHaveLength(0);
@@ -264,7 +264,7 @@ describe("Stripe subscription renewals", () => {
 		expect(coupons).toHaveLength(1);
 		expect(coupons[0]?.amount_off).toBe("34800");
 		expect(coupons[0]?.duration).toBe("once");
-		expect(coupons[0]?.name).toBe("First payment discount (incl. tax)");
+		expect(coupons[0]?.name).toBe("İlk ödeme indirimi (KDV dahil)");
 		expect(sessions[0]?.["discounts[0][coupon]"]).toBe("coupon_1");
 	});
 
@@ -304,12 +304,12 @@ describe("Stripe subscription renewals", () => {
 		expect((await call(ctx, "checkout/create-session", {}, "sess_stripetax")).status).toBe(200);
 		const form = sessions[0] ?? {};
 		const ls = lines(form);
-		expect(ls.map((l) => l.name)).toEqual(["Monthly box", "Shipping · Courier"]);
+		expect(ls.map((l) => l.name)).toEqual(["Monthly box", "Kargo · Courier"]);
 		expect(ls[1]?.interval).toBe("month");
 		expect(form["line_items[1][price_data][tax_behavior]"]).toBe("exclusive");
 		expect(form["automatic_tax[enabled]"]).toBe("true");
 		expect(coupons[0]?.amount_off).toBe("30000");
-		expect(coupons[0]?.name).toBe("First payment discount");
+		expect(coupons[0]?.name).toBe("İlk ödeme indirimi");
 	});
 
 	it("recurs tax and shipping on the product's own interval", async () => {

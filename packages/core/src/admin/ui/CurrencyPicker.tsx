@@ -28,7 +28,7 @@ export function CurrencyPicker({
 			value={value ?? ""}
 			onChange={(e) => onChange(e.target.value || null)}
 		>
-			<option value="">All currencies</option>
+			<option value="">Tüm para birimleri</option>
 			{currencies.map((c) => (
 				<option key={c} value={c}>
 					{c}

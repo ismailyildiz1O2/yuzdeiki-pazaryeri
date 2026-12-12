@@ -1,0 +1,146 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getSiteMeta } from "../lib/site-meta";
+
+interface Props {
+  /**
+   * Page title. If omitted, the site title alone is used (homepage pattern).
+   * Otherwise the layout renders `<title> — <siteTitle>` using the
+   * separator from `settings.seo.titleSeparator`.
+   */
+  title?: string;
+  description?: string;
+  image?: string;
+  canonical?: string;
+  ogType?: "website" | "product";
+  jsonLd?: string;
+  noHeader?: boolean;
+  noFooter?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  canonical = Astro.url.toString(),
+  ogType = "website",
+  jsonLd,
+  noHeader = false,
+  noFooter = false,
+} = Astro.props;
+
+// Every piece of site-wide identity comes from the CMS via getSiteMeta().
+// The themes doc is explicit that we must not hard-code site title or
+// tagline — an editor installing the starter rebrands entirely through
+// /_emdash/admin/settings.
+const meta = await getSiteMeta();
+const siteName = meta.title;
+const separator = meta.seo.titleSeparator;
+
+// Page title:
+//   - no `title` prop         → just the site name (homepage)
+//   - title === site name     → just the site name (avoid "Shop — Shop")
+//   - otherwise               → "<page title><separator><site name>"
+const fullTitle =
+  !title || title === siteName
+    ? siteName
+    : `${title}${separator}${siteName}`;
+
+// Meta description cascade: page prop → site tagline → empty.
+// og:description falls back to the same chain.
+const metaDescription = description ?? meta.tagline ?? "";
+
+// og:image cascade: page prop → static public asset fallback.
+// We intentionally leave the admin SEO UI (seo.defaultOgImage) out of the
+// resolution here — SiteSettings exposes it but getSiteSettings() doesn't
+// resolve its URL. Plumbing that in is a future improvement.
+const ogImage = image ?? "/og-default.png";
+Astro.cookies.set("emdash-locale", "tr", { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    {meta.favicon?.url && (
+      <link rel="icon" href={meta.favicon.url} />
+    )}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- OG / Twitter -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content={siteName} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">İçeriğe geç</a>
+    {!noHeader && <Header />}
+    <main id="main">
+      <slot />
+    </main>
+    {!noFooter && <Footer />}
+    <nav class="mobile-tabbar" aria-label="Mobil menü">
+      <a href="/" aria-current={Astro.url.pathname === "/" ? "page" : undefined}>Anasayfa</a>
+      <a href="/shop" aria-current={Astro.url.pathname.startsWith("/category") || Astro.url.pathname.startsWith("/shop") ? "page" : undefined}>Kategoriler</a>
+      <a href="/cart" aria-current={Astro.url.pathname.startsWith("/cart") ? "page" : undefined}>Sepetim</a>
+      <a href="/account" aria-current={Astro.url.pathname.startsWith("/account") ? "page" : undefined}>Hesabım</a>
+    </nav>
+    <div id="cerez" class="cerez" hidden>
+      <p>Çerezler, siteyi çalıştırmak ve sepeti hatırlamak için kullanılır. Ayrıntı: <a href="/yasal/cerez">Çerez Politikası</a>.</p>
+      <button type="button" id="cerez-ok">Kabul et</button>
+    </div>
+    <script>
+      const key = "yuzdeiki-cerez";
+      const bar = document.getElementById("cerez");
+      if (bar && !localStorage.getItem(key)) bar.hidden = false;
+      document.getElementById("cerez-ok")?.addEventListener("click", () => {
+        localStorage.setItem(key, "1");
+        if (bar) bar.hidden = true;
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: -40px; left: 0;
+    padding: 8px 14px;
+    background: var(--gold); color: #0b0b0b;
+    font-weight: 600; font-size: .875rem;
+    z-index: 9999;
+    transition: top .15s;
+  }
+  .skip-link:focus { top: 0; }
+  .cerez {
+    position: fixed; inset-inline: 1rem; bottom: 1rem; z-index: 80;
+    display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+    max-width: 40rem; margin-inline: auto;
+    padding: 1rem 1.1rem; background: #141414; color: #f5f5f5;
+    border: 1px solid #333; border-radius: 10px;
+  }
+  .cerez[hidden] { display: none; }
+  .cerez p { margin: 0; font-size: .9rem; }
+  .cerez a { color: var(--gold, #e6c27a); }
+  .cerez button { background: var(--gold, #e6c27a); color: #111; border: 0; border-radius: 6px; padding: .55rem .9rem; font-weight: 600; }
+</style>

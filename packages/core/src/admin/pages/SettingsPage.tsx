@@ -51,41 +51,41 @@ interface GroupSpec {
 const GROUPS: GroupSpec[] = [
 	{
 		id: "store",
-		title: "Store",
+		title: "Mağaza",
 		description:
-			"Where the shop is based and the currencies it sells in. Only enabled currencies can be used at checkout.",
+			"Mağazanın ülkesi ve sattığı para birimleri. Ödemede yalnızca açık birimler kullanılır.",
 	},
 	{
 		id: "provider",
-		title: "Payment provider",
-		description: "Who takes payment at checkout.",
+		title: "Ödeme sağlayıcısı",
+		description: "Ödemeyi hangi sağlayıcı alır.",
 	},
 	{
 		id: "stripe",
 		title: "Stripe",
-		description: "API keys used for charges, refunds, and webhook verification.",
+		description: "Tahsilat, iade ve webhook doğrulaması için API anahtarları.",
 	},
 	{
 		id: "reviews",
-		title: "Reviews",
-		description: "Moderation defaults for customer product reviews.",
+		title: "Yorumlar",
+		description: "Ürün yorumlarının denetim varsayılanları.",
 	},
 	{
 		id: "downloads",
-		title: "Digital downloads",
+		title: "Dijital indirmeler",
 		description:
-			"Controls how long signed download URLs stay valid and how many times each link can be used.",
+			"İmzalı indirme bağlantısının süresi ve kaç kez kullanılabileceği.",
 	},
 	{
 		id: "marketing",
-		title: "Marketing",
-		description: "Abandoned-cart cadence and recovery token lifetime.",
+		title: "Pazarlama",
+		description: "Terk edilmiş sepet e-postası ve kurtarma bağlantısının süresi.",
 	},
 	{
 		id: "connect",
-		title: "Multi-vendor marketplace (Stripe Connect)",
+		title: "Çok satıcılı pazaryeri",
 		description:
-			"Enable to onboard vendors and split payouts on each sale. Disable to run as a single seller.",
+			"Satıcıları ve her satışta hakediş bölüşümünü açar. Kapalıyken tek satıcısınız.",
 	},
 ];
 
@@ -195,7 +195,7 @@ export function SettingsPage() {
 			setErrors({});
 			touched.current.clear();
 		} catch (err) {
-			setLoadError(err instanceof Error ? err.message : "Failed to load settings");
+			setLoadError(err instanceof Error ? err.message : "Ayarlar yüklenemedi");
 		}
 	}, [api]);
 
@@ -244,7 +244,7 @@ export function SettingsPage() {
 			}
 			await api.post("admin/settings", payload);
 			await reload();
-			toast.success("Settings saved");
+			toast.success("Ayarlar kaydedildi");
 		} catch (err) {
 			if (err && typeof err === "object" && "body" in err) {
 				const body = (err as { body?: unknown }).body as
@@ -253,19 +253,19 @@ export function SettingsPage() {
 				if (body?.errors) {
 					setErrors(body.errors);
 					toast.error(
-						"Some fields need attention",
-						"Review the highlighted inputs.",
+						"Bazı alanlar düzeltilmeli",
+						"İşaretli alanları gözden geçirin.",
 					);
 					return;
 				}
 				if (body?.error) {
-					toast.error("Save failed", body.error);
+					toast.error("Kaydedilemedi", body.error);
 					return;
 				}
 			}
 			toast.error(
-				"Save failed",
-				err instanceof Error ? err.message : "Unknown error",
+				"Kaydedilemedi",
+				err instanceof Error ? err.message : "Bilinmeyen hata",
 			);
 		} finally {
 			setSaving(false);
@@ -280,8 +280,8 @@ export function SettingsPage() {
 
 	if (loadError) {
 		return (
-			<Card title="Settings">
-				<Alert type="error" title="Could not load settings">
+			<Card title="Ayarlar">
+				<Alert type="error" title="Ayarlar yüklenemedi">
 					{loadError}
 				</Alert>
 				<Button variant="primary" onClick={reload}>
@@ -330,9 +330,9 @@ export function SettingsPage() {
 			return stripeKeysSaved
 				? {
 						...group,
-						title: "Stripe (not active)",
+						title: "Stripe (aktif değil)",
 						description:
-							"Kept so earlier Stripe orders can still be refunded and their webhooks verified. Remove the keys once no Stripe orders need them.",
+							"Eski Stripe siparişlerinin iadesi için duruyor. Gerek kalmayınca anahtarları silin.",
 					}
 				: null;
 		}
@@ -346,7 +346,7 @@ export function SettingsPage() {
 			style={{ display: "flex", flexDirection: "column", gap: 16, paddingBottom: 80 }}
 		>
 			{needsStripeKey && (
-				<Alert type="warning" title="Finish setup">
+				<Alert type="warning" title="Kurulumu bitir">
 					Add a Stripe secret key below to start accepting payments. Test keys
 					start with <code>sk_test_</code>. Grab them at{" "}
 					<a
@@ -368,13 +368,13 @@ export function SettingsPage() {
 			)}
 
 			{needsProviderKey && activeProvider && (
-				<Alert type="warning" title="Finish setup">
+				<Alert type="warning" title="Kurulumu bitir">
 					Add your {activeProvider.label} secret key under Payment provider to start
 					accepting payments.
 				</Alert>
 			)}
 
-			<Alert type="info" title="Tax settings live in Tax">
+			<Alert type="info" title="KDV ayarları KDV sayfasındadır">
 				Tax mode and rates are configured on the dedicated Tax page to keep
 				flat-rate, table, and Stripe Tax controls in one place.
 			</Alert>
@@ -393,7 +393,7 @@ export function SettingsPage() {
 						</p>
 					)}
 					{isPaymentGroup(group.id) && saved._canManagePayments === false && (
-						<Alert type="info" title="Admins only">
+						<Alert type="info" title="Yalnızca yöneticiler">
 							Only an admin can change payment settings.
 						</Alert>
 					)}
@@ -479,8 +479,8 @@ function GroupBody({
 		return (
 			<>
 				<FormField
-					label="Shop country"
-					description="Where the shop is based. Checkout starts on this country; customers can change it."
+					label="Mağaza ülkesi"
+					description="Mağazanın ülkesi. Ödeme bu ülkede başlar; müşteri değiştirebilir."
 					error={errors.storeCountry}
 				>
 					<Combobox
@@ -569,7 +569,7 @@ function GroupBody({
 									value={eff("checkoutMode", saved, draft) === "embedded" ? "embedded" : "hosted"}
 									options={[
 										{ value: "hosted", label: `Hosted by ${selected.label}` },
-										{ value: "embedded", label: "On your page" },
+										{ value: "embedded", label: "Sayfanızda" },
 									]}
 									onChange={(e) => setField("checkoutMode", e.currentTarget.value as CheckoutMode)}
 									disabled={disabled}
@@ -583,7 +583,7 @@ function GroupBody({
 						)}
 						{!selected.checkoutStyles?.includes("on_page") &&
 							eff("checkoutMode", saved, draft) === "embedded" && (
-							<Alert type="warning" title="Checkout is set to embedded">
+							<Alert type="warning" title="Ödeme sayfa içi olarak ayarlı">
 								{selected.label} doesn't offer on-page checkout, so checkout will
 								refuse payments until it is set to hosted.{" "}
 								<Button
@@ -652,15 +652,15 @@ function GroupBody({
 			<>
 				{stripeActive && (
 				<FormField
-					label="Checkout flow"
+					label="Ödeme akışı"
 					description="Hosted redirects the customer to a Stripe-hosted page (less PCI scope, mobile-friendly, minimal UI to maintain). Embedded keeps the payment form on your storefront using Stripe Elements."
 					error={errors.checkoutMode}
 				>
 					<Select
 						value={checkoutModeValue}
 						options={[
-							{ value: "hosted", label: "Hosted by Stripe (recommended)" },
-							{ value: "embedded", label: "Embedded (Stripe Elements on-site)" },
+							{ value: "hosted", label: "Sağlayıcı sayfasında (önerilen)" },
+							{ value: "embedded", label: "Sayfa içi ödeme" },
 						]}
 						onChange={(e) =>
 							setField("checkoutMode", e.currentTarget.value as CheckoutMode)
@@ -671,8 +671,8 @@ function GroupBody({
 				)}
 				<SecretField
 					keyName="stripeSecretKey"
-					label="Stripe secret key"
-					description="Test keys start with sk_test_, live keys with sk_live_. Never shared with the browser."
+					label="Gizli anahtar"
+					description="Deneme anahtarları sk_test_, canlı anahtarlar sk_live_ ile başlar. Tarayıcıya verilmez."
 					saved={saved}
 					draft={draft}
 					errors={errors}
@@ -680,8 +680,8 @@ function GroupBody({
 					disabled={disabled}
 				/>
 				<FormField
-					label="Stripe publishable key"
-					description="pk_test_ or pk_live_. Safe to expose in the storefront bundle."
+					label="Yayımlanabilir anahtar"
+					description="pk_test_ veya pk_live_. Vitrinde görünebilir."
 					error={errors.stripePublishableKey}
 				>
 					<Input
@@ -694,7 +694,7 @@ function GroupBody({
 				</FormField>
 				<SecretField
 					keyName="stripeWebhookSecret"
-					label="Stripe webhook secret"
+					label="Webhook sırrı"
 					description="whsec_… from `stripe listen` or the webhooks page."
 					saved={saved}
 					draft={draft}
@@ -943,12 +943,12 @@ function StripePing() {
 				| { ok: false; error: string }
 			>("admin/stripe/ping");
 			setResult(res);
-			if (res.ok) toast.success("Stripe connection verified");
-			else toast.error("Stripe check failed", res.error);
+			if (res.ok) toast.success("Bağlantı doğrulandı");
+			else toast.error("Bağlantı sınaması başarısız", res.error);
 		} catch (err) {
-			const message = err instanceof Error ? err.message : "Request failed";
+			const message = err instanceof Error ? err.message : "İstek başarısız";
 			setResult({ ok: false, error: message });
-			toast.error("Stripe check failed", message);
+			toast.error("Bağlantı sınaması başarısız", message);
 		} finally {
 			setPending(false);
 		}
@@ -957,17 +957,17 @@ function StripePing() {
 	return (
 		<div style={{ marginTop: 12 }}>
 			<Button variant="secondary" onClick={run} disabled={pending}>
-				{pending ? "Testing…" : "Test Stripe connection"}
+				{pending ? "Sınanıyor…" : "Bağlantıyı sına"}
 			</Button>
 			{result && result.ok && (
-				<Alert type="success" title="Connected">
+				<Alert type="success" title="Bağlandı">
 					Account <code>{result.accountId}</code> · charges{" "}
 					{result.chargesEnabled ? "enabled" : "disabled"} · payouts{" "}
 					{result.payoutsEnabled ? "enabled" : "disabled"}.
 				</Alert>
 			)}
 			{result && !result.ok && (
-				<Alert type="error" title="Stripe rejected the credentials">
+				<Alert type="error" title="Sağlayıcı anahtarları reddetti">
 					{result.error}
 				</Alert>
 			)}
@@ -975,7 +975,7 @@ function StripePing() {
 	);
 }
 
-/** "Test connection" for a registered provider that declares checkConnection. */
+/** "Bağlantıyı sına" for a registered provider that declares checkConnection. */
 function ProviderConnectionCheck({ providerId, label }: { providerId: string; label: string }) {
 	const api = usePluginAPI();
 	const [pending, setPending] = useState(false);
@@ -993,7 +993,7 @@ function ProviderConnectionCheck({ providerId, label }: { providerId: string; la
 			if (res.ok) toast.success(`${label} connection verified`);
 			else toast.error(`${label} check failed`, res.message);
 		} catch (err) {
-			const message = err instanceof Error ? err.message : "Request failed";
+			const message = err instanceof Error ? err.message : "İstek başarısız";
 			setResult({ ok: false, message });
 			toast.error(`${label} check failed`, message);
 		} finally {
@@ -1004,7 +1004,7 @@ function ProviderConnectionCheck({ providerId, label }: { providerId: string; la
 	return (
 		<div style={{ marginTop: 12 }}>
 			<Button variant="secondary" onClick={run} disabled={pending}>
-				{pending ? "Testing…" : `Test ${label} connection`}
+				{pending ? "Sınanıyor…" : `Test ${label} connection`}
 			</Button>
 			<p style={{ color: T.textMuted, margin: "0.5rem 0 0", fontSize: "0.85em" }}>
 				Uses the saved keys, so save changes first.
@@ -1012,7 +1012,7 @@ function ProviderConnectionCheck({ providerId, label }: { providerId: string; la
 			{result && (
 				<Alert
 					type={result.ok ? "success" : "error"}
-					title={result.ok ? "Connected" : `${label} rejected the credentials`}
+					title={result.ok ? "Bağlandı" : `${label} rejected the credentials`}
 				>
 					{result.message}
 				</Alert>
@@ -1055,10 +1055,10 @@ function StickyBar({
 		>
 			<span style={{ color: isDirty ? T.warning : T.textSubtle, fontSize: "0.9em" }}>
 				{saving
-					? "Saving…"
+					? "Kaydediliyor…"
 					: isDirty
 						? `${dirtyCount} unsaved change${dirtyCount === 1 ? "" : "s"}`
-						: "All changes saved"}
+						: "Tüm değişiklikler kaydedildi"}
 			</span>
 			<div style={{ display: "flex", gap: 8 }}>
 				<Button
@@ -1073,7 +1073,7 @@ function StickyBar({
 					onClick={onSave}
 					disabled={!isDirty || saving}
 				>
-					{saving ? "Saving…" : "Save all"}
+					{saving ? "Kaydediliyor…" : "Tümünü kaydet"}
 				</Button>
 			</div>
 		</div>

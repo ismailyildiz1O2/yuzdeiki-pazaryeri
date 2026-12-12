@@ -26,7 +26,6 @@
  */
 
 import {
-	definePlugin,
 	type FieldWidgetConfig,
 	type PluginAdminConfig,
 	type PluginAdminPage,
@@ -36,11 +35,21 @@ import {
 	type PluginRoute,
 	type PortableTextBlockConfig,
 	type RouteContext,
+	definePlugin,
 } from "emdash";
 
 import { productBeforeSave } from "./hooks/content";
 import { cronHandler } from "./hooks/cron";
 import { onActivate, onInstall } from "./hooks/install";
+import {
+	type InitCheckoutInput,
+	type PaymentProviderCredentials,
+	createMockPaymentProvider,
+	getPaymentProvider,
+	registerPaymentProvider,
+	iyzicoPaymentProvider,
+	paytrPaymentProvider,
+} from "./payment-provider";
 import { adminApiRoutes } from "./routes/admin-api";
 import { cartRoutes } from "./routes/cart";
 import { checkoutRoutes } from "./routes/checkout";
@@ -48,11 +57,13 @@ import { configCheckRoutes } from "./routes/config-check";
 import { customerPortalRoutes } from "./routes/customer-portal";
 import { downloadsRoutes } from "./routes/downloads";
 import { ordersPublicRoutes } from "./routes/orders-public";
-import { validateEmDashCompatibility } from "./version-check";
 import { reviewsPublicRoutes } from "./routes/reviews-public";
 import { subscriptionsPublicRoutes } from "./routes/subscriptions-public";
+import { paytrCallbackRoutes } from "./routes/paytr-callback";
 import { webhookRoutes } from "./routes/webhook";
+import { vendorPortalRoutes } from "./routes/vendor-portal";
 import { DASHCOMMERCE_STORAGE } from "./storage-collections";
+import { validateEmDashCompatibility } from "./version-check";
 
 const DEFAULT_CAPABILITIES: PluginCapability[] = [
 	"content:read",
@@ -62,7 +73,7 @@ const DEFAULT_CAPABILITIES: PluginCapability[] = [
 	"network:request",
 	"email:send",
 ];
-const DEFAULT_ALLOWED_HOSTS = ["api.stripe.com", "files.stripe.com"];
+const DEFAULT_ALLOWED_HOSTS = ["api.stripe.com", "files.stripe.com", "www.paytr.com"];
 
 /** Declared request policy (EmDash 1.1+). Omitted on routes that use legacy JSON parse. */
 type CommerceRouteRequestDecl = {
@@ -104,7 +115,9 @@ export const ROUTES = {
 	...reviewsPublicRoutes,
 	...subscriptionsPublicRoutes,
 	...webhookRoutes,
+	...paytrCallbackRoutes,
 	...adminApiRoutes,
+	...vendorPortalRoutes,
 } as unknown as Record<string, CommerceRouteEntry>;
 
 /**
@@ -167,22 +180,23 @@ export interface CreatePluginOptions {
  * `hasAdminPages` and show the Settings gear link on the Plugins page.
  */
 const ADMIN_PAGES: PluginAdminPage[] = [
-	{ path: "/orders", label: "Orders", icon: "shopping-bag" },
-	{ path: "/customers", label: "Customers", icon: "users" },
-	{ path: "/coupons", label: "Coupons", icon: "tag" },
-	{ path: "/shipping", label: "Shipping", icon: "truck" },
-	{ path: "/tax", label: "Tax", icon: "percent" },
-	{ path: "/subscriptions", label: "Subscriptions", icon: "repeat" },
-	{ path: "/reviews", label: "Reviews", icon: "message-square" },
-	{ path: "/vendors", label: "Vendors", icon: "store" },
-	{ path: "/menus", label: "Menus", icon: "list" },
-	{ path: "/reports", label: "Reports", icon: "bar-chart" },
-	{ path: "/settings", label: "Settings", icon: "settings" },
+	{ path: "/orders", label: "Siparişler", icon: "shopping-bag" },
+	{ path: "/customers", label: "Müşteriler", icon: "users" },
+	{ path: "/coupons", label: "Kuponlar", icon: "tag" },
+	{ path: "/shipping", label: "Kargo", icon: "truck" },
+	{ path: "/tax", label: "KDV", icon: "percent" },
+	{ path: "/subscriptions", label: "Abonelikler", icon: "repeat" },
+	{ path: "/reviews", label: "Yorumlar", icon: "message-square" },
+	{ path: "/vendors", label: "Satıcılar", icon: "store" },
+	{ path: "/menus", label: "Menüler", icon: "list" },
+	{ path: "/reports", label: "Raporlar", icon: "bar-chart" },
+			{ path: "/settings", label: "Ayarlar", icon: "settings" },
+			{ path: "/password", label: "Şifre", icon: "lock" },
 ];
 
 const ADMIN_WIDGETS: NonNullable<PluginAdminConfig["widgets"]> = [
-	{ id: "revenue-snapshot", title: "Revenue", size: "half" },
-	{ id: "low-stock-alerts", title: "Low Stock", size: "half" },
+	{ id: "revenue-snapshot", title: "Ciro", size: "half" },
+	{ id: "low-stock-alerts", title: "Düşük stok", size: "half" },
 	{ id: "recent-orders", title: "Recent Orders", size: "full" },
 	{ id: "pending-reviews", title: "Pending Reviews", size: "third" },
 	{ id: "failed-subscriptions", title: "Failed Renewals", size: "third" },
@@ -194,12 +208,12 @@ const ADMIN_WIDGETS: NonNullable<PluginAdminConfig["widgets"]> = [
 const FIELD_WIDGETS: FieldWidgetConfig[] = [
 	{
 		name: "vendor-select",
-		label: "Vendor picker",
+		label: "Satıcı seçici",
 		fieldTypes: ["string"],
 	},
 	{
 		name: "price-map",
-		label: "Price map (multi-currency)",
+		label: "Fiyat haritası (çoklu para birimi)",
 		fieldTypes: ["json"],
 	},
 ];
@@ -207,21 +221,21 @@ const FIELD_WIDGETS: FieldWidgetConfig[] = [
 const PORTABLE_TEXT_BLOCKS: PortableTextBlockConfig[] = [
 	{
 		type: "product-embed",
-		label: "Embed Product",
+		label: "Ürün göm",
 		icon: "package",
-		description: "Embed a single product card inline.",
+		description: "Metin içine tek bir ürün kartı yerleştirir.",
 	},
 	{
 		type: "product-grid",
-		label: "Product Grid",
+		label: "Ürün ızgarası",
 		icon: "grid",
-		description: "Grid of products from a category.",
+		description: "Bir kategorideki ürünlerin ızgarası.",
 	},
 	{
 		type: "review-quote",
-		label: "Review Quote",
+		label: "Yorum alıntısı",
 		icon: "message-circle",
-		description: "Inline quote from an approved review.",
+		description: "Onaylı bir yorumdan alıntı.",
 	},
 ];
 
@@ -230,11 +244,70 @@ const PORTABLE_TEXT_BLOCKS: PortableTextBlockConfig[] = [
  * descriptor (see src/index.ts). Returns a `ResolvedPlugin` ready for the
  * HookPipeline.
  */
+/**
+ * Credential-free checkout for trials where Stripe cannot be used (Turkey).
+ * Not the default provider — the merchant selects `mock` in Settings.
+ * Hosted checkout returns to the store, and the thank-you page posts the
+ * test webhook. Split allocations are echoed on the return URL so the
+ * settlement core already records (`order.providerSplits`) can be filled in.
+ */
+function registerManualTestProvider(): void {
+	if (getPaymentProvider("mock")) return;
+	const base = createMockPaymentProvider({
+		id: "mock",
+		supportedCurrencies: ["USD", "EUR", "GBP", "TRY", "KES"],
+		capabilities: { splits: true, coupons: true, splitRefunds: true },
+	});
+	registerPaymentProvider({
+		...base,
+		label: "Deneme ödemesi (elle)",
+		description:
+			"Karttan çekim yapılmaz. Dönüş sayfası ödemeyi onaylar. Webhook sırrı test-secret olmalıdır.",
+		brandColour: "#0f6b4c",
+		credentialFields: {
+			secretKey: {
+				label: "Deneme gizli anahtarı",
+				help: "Boş olmayan herhangi bir değer. Deneme mock-secret kullanır.",
+			},
+			webhookSecret: {
+				label: "Webhook sırrı",
+				prefixes: ["test-secret"],
+				help: "Aynen test-secret olmalıdır. Dönüş sayfası bu denetime bakar.",
+			},
+		},
+		async initCheckout(ctx, input: InitCheckoutInput, credentials: PaymentProviderCredentials) {
+			const result = await base.initCheckout(ctx, input, credentials);
+			if (result.kind !== "redirect" || !result.redirectUrl) return result;
+			const url = new URL(result.redirectUrl);
+			url.searchParams.set("mock_amount", String(input.amount));
+			url.searchParams.set("mock_currency", input.currency.toUpperCase());
+			if (input.customer.email) url.searchParams.set("mock_email", input.customer.email);
+			if (input.allocations && input.allocations.length > 0) {
+				const payload = JSON.stringify({
+					allocations: input.allocations.map((row) => ({
+						accountReference: row.accountReference,
+						amountMinor: row.amountMinor,
+					})),
+					platformRemainderMinor: input.platformRemainderMinor ?? 0,
+					currency: input.currency.toUpperCase(),
+				});
+				url.searchParams.set("mock_split", btoa(payload));
+			}
+			return { ...result, redirectUrl: url.toString() };
+		},
+	});
+}
+
 export function createPlugin(options: CreatePluginOptions = {}) {
 	// Validate EmDash version compatibility before initializing the plugin
 	// The version is detected at build time in the descriptor and passed here
 	validateEmDashCompatibility(options.emdashVersion);
-	
+	if (!getPaymentProvider("paytr")) registerPaymentProvider(paytrPaymentProvider);
+	if (!getPaymentProvider("iyzico")) registerPaymentProvider(iyzicoPaymentProvider);
+	if (typeof process !== "undefined" && process.env.DASHCOMMERCE_TEST_PAYMENT === "1") {
+		registerManualTestProvider();
+	}
+
 	return definePlugin({
 		id: options.id ?? "dashcommerce",
 		version: options.version ?? "0.0.0",

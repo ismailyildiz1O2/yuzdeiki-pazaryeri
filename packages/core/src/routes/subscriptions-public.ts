@@ -101,7 +101,7 @@ async function loadAuthorisedSub(
 	token: string | null,
 ): Promise<{ ok: true; subscription: Subscription } | { ok: false; response: Response }> {
 	if (!token) {
-		return { ok: false, response: jsonResponse({ error: "Missing token" }, 400) };
+		return { ok: false, response: jsonResponse({ error: "Bağlantı eksik" }, 400) };
 	}
 	const verified = await verifyToken(ctx, token);
 	if (!verified.ok || !verified.subscriptionId) {
@@ -112,7 +112,7 @@ async function loadAuthorisedSub(
 	}
 	const sub = await findSubscription(ctx, verified.subscriptionId);
 	if (!sub) {
-		return { ok: false, response: jsonResponse({ error: "Subscription not found" }, 404) };
+		return { ok: false, response: jsonResponse({ error: "Abonelik bulunamadı" }, 404) };
 	}
 	return { ok: true, subscription: sub };
 }
@@ -231,7 +231,7 @@ async function handlePortal(routeCtx: RouteContext, _ctx?: PluginContext): Promi
 		return jsonResponse(
 			{
 				error:
-					"This subscription is managed by its payment provider. Use Cancel or Resume here instead.",
+					"Bu aboneliği ödeme sağlayıcısı yönetir. Buradan iptal edin veya sürdürün.",
 			},
 			400,
 		);
@@ -260,7 +260,7 @@ async function handlePortal(routeCtx: RouteContext, _ctx?: PluginContext): Promi
 	}
 
 	const client = await loadStripeClient(ctx);
-	if (!client) return jsonResponse({ error: "Stripe not configured" }, 500);
+	if (!client) return jsonResponse({ error: "Stripe yapılandırılmadı" }, 500);
 
 	const siteUrl = getPublicSiteUrl(ctx);
 	const returnUrl = input.returnUrl ?? `${siteUrl}/account`;

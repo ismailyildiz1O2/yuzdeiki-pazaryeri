@@ -68,9 +68,9 @@ const outOfStock = d.stock_status === "outofstock";
 				)}
 			</p>
 		) : (
-			<p class="dc-product-card-price dc-unavailable">Not available in {cc}</p>
+			<p class="dc-product-card-price dc-unavailable">{cc} ile satılmıyor</p>
 		)}
-		{outOfStock && <p class="dc-product-card-badge">Out of stock</p>}
+		{outOfStock && <p class="dc-product-card-badge">Stokta yok</p>}
 	</div>
 </a>
 <style>

@@ -44,7 +44,7 @@ export function validateCoupon(
 
 	const now = Date.now();
 	if (coupon.startsAt && Date.parse(coupon.startsAt) > now) {
-		return { ok: false, reason: "Coupon not yet active." };
+		return { ok: false, reason: "Kupon henüz geçerli değil." };
 	}
 	if (coupon.endsAt && Date.parse(coupon.endsAt) < now) {
 		return { ok: false, reason: "Coupon expired." };
@@ -77,11 +77,11 @@ export function validateCoupon(
 		ctx.usageByCustomer !== undefined &&
 		ctx.usageByCustomer >= coupon.usageLimitPerCustomer
 	) {
-		return { ok: false, reason: "You have already used this coupon." };
+		return { ok: false, reason: "Bu kuponu zaten kullandınız." };
 	}
 
 	if (coupon.individualUse && cart.coupons.length > 0) {
-		return { ok: false, reason: "This coupon cannot be combined with others." };
+		return { ok: false, reason: "Bu kupon başka kuponla birleşmez." };
 	}
 	if (!coupon.individualUse && cart.coupons.some((c) => c.code === coupon.code)) {
 		return { ok: false, reason: "Coupon already applied." };
@@ -100,7 +100,7 @@ export function validateCoupon(
 			return false;
 		});
 		if (!anyMatch) {
-			return { ok: false, reason: "Coupon does not apply to any item in cart." };
+			return { ok: false, reason: "Kupon sepetteki hiçbir ürüne uygulanamaz." };
 		}
 	}
 

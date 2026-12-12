@@ -1,0 +1,64 @@
+---
+import AddToCart from "./AddToCart.astro";
+import CategoryMark from "./CategoryMark.astro";
+import { formatPrice, type PriceMap } from "../lib/price";
+
+interface Props {
+	href: string;
+	title: string;
+	prices?: PriceMap;
+	currency?: string;
+	brand?: string;
+	productId: string;
+	category?: string;
+	grad?: string;
+}
+
+const {
+	href,
+	title,
+	prices,
+	currency,
+	brand,
+	productId,
+	category = "",
+	grad,
+} = Astro.props;
+
+const code = currency ?? (prices ? Object.keys(prices)[0] : undefined);
+const raw = code && prices ? prices[code] : undefined;
+const price = formatPrice(prices, currency);
+const compare =
+	raw?.compareAtAmount && code && raw.compareAtAmount > raw.amount
+		? new Intl.NumberFormat(code.toUpperCase() === "TRY" ? "tr-TR" : "en-US", {
+				style: "currency",
+				currency: code,
+			}).format(raw.compareAtAmount / 100)
+		: null;
+const discount =
+	raw?.compareAtAmount && raw.compareAtAmount > raw.amount
+		? Math.round((1 - raw.amount / raw.compareAtAmount) * 100)
+		: null;
+const freeShip = (raw?.amount ?? 0) >= 150_000;
+---
+
+<article class="hb-card">
+	<a href={href} class="hb-card-media" style={grad ? `background: ${grad}` : undefined}>
+		<CategoryMark slug={category} size={78} />
+		{discount ? <span class="hb-off">%{discount}</span> : null}
+	</a>
+	<div class="hb-card-body">
+		<a href={href} class="hb-card-title">{title}</a>
+		<p class="hb-stars" aria-label="Henüz değerlendirme yok">☆☆☆☆☆ <span>Yeni</span></p>
+		<p class="hb-price">
+			{compare ? <s>{compare}</s> : null}
+			{price ?? "—"}
+		</p>
+		<div class="hb-badges">
+			{freeShip ? <span class="hb-badge">Kargo bedava</span> : <span class="hb-badge alt">Kargo satıcıya göre</span>}
+			<span class="hb-badge">Kargoya hazır</span>
+		</div>
+		{brand ? <p class="hb-seller">Satıcı: {brand}</p> : null}
+		<AddToCart productId={productId} label="Sepete ekle" />
+	</div>
+</article>

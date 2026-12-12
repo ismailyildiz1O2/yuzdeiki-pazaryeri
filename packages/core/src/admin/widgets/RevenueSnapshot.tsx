@@ -21,7 +21,7 @@ export function RevenueSnapshot() {
 		<div>
 			<div style={{ display: "flex", gap: 24 }}>
 				<div>
-					<div style={{ fontSize: "0.8em", color: T.textMuted }}>Last 7 days</div>
+					<div style={{ fontSize: "0.8em", color: T.textMuted }}>Son 7 gün</div>
 					<div style={{ fontSize: "1.4em", fontWeight: 700 }}>
 						{Object.entries(data.sevenDay ?? {}).length === 0
 							? "—"
@@ -31,7 +31,7 @@ export function RevenueSnapshot() {
 					</div>
 				</div>
 				<div>
-					<div style={{ fontSize: "0.8em", color: T.textMuted }}>Last 30 days</div>
+					<div style={{ fontSize: "0.8em", color: T.textMuted }}>Son 30 gün</div>
 					<div style={{ fontSize: "1.4em", fontWeight: 700 }}>
 						{Object.entries(data.thirtyDay ?? {}).length === 0
 							? "—"

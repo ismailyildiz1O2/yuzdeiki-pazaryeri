@@ -35,46 +35,46 @@ export class ProductValidationError extends Error {
 export function validateProductFields(data: Partial<ProductFields>): void {
 	const prices = data.prices;
 	if (!prices || typeof prices !== "object" || Array.isArray(prices)) {
-		throw new ProductValidationError("`prices` must be an object keyed by currency code.");
+		throw new ProductValidationError("Fiyatlar, para birimi koduna göre bir nesne olmalıdır.");
 	}
 	const currencyCodes = Object.keys(prices);
 	if (currencyCodes.length === 0) {
-		throw new ProductValidationError("Product must have at least one currency price.");
+		throw new ProductValidationError("Ürünün en az bir para biriminde fiyatı olmalıdır.");
 	}
 	for (const cc of currencyCodes) {
 		const entry = prices[cc];
 		if (!entry || typeof entry.amount !== "number" || !Number.isInteger(entry.amount)) {
-			throw new ProductValidationError(`prices.${cc}.amount must be an integer minor-unit value.`);
+			throw new ProductValidationError(`prices.${cc}.amount kuruş cinsinden tam sayı olmalıdır.`);
 		}
 		if (entry.amount < 0) {
-			throw new ProductValidationError(`prices.${cc}.amount cannot be negative.`);
+			throw new ProductValidationError(`prices.${cc}.amount negatif olamaz.`);
 		}
 		if (
 			entry.compareAtAmount !== undefined &&
 			(!Number.isInteger(entry.compareAtAmount) || entry.compareAtAmount < 0)
 		) {
 			throw new ProductValidationError(
-				`prices.${cc}.compareAtAmount must be a non-negative integer when set.`,
+				`prices.${cc}.compareAtAmount verilmişse negatif olmayan bir tam sayı olmalıdır.`,
 			);
 		}
 	}
 
 	if (typeof data.sku !== "string" || data.sku.trim() === "") {
-		throw new ProductValidationError("SKU is required.");
+		throw new ProductValidationError("SKU gerekli.");
 	}
 
 	if (data.manageStock === true) {
 		const qty = data.stockQuantity;
 		if (qty !== null && qty !== undefined && (!Number.isInteger(qty) || qty < 0)) {
 			throw new ProductValidationError(
-				"stockQuantity must be a non-negative integer when manageStock is true.",
+				"Stok takibi açıkken stok adedi negatif olmayan bir tam sayı olmalıdır.",
 			);
 		}
 	}
 
 	if (data.weightGrams !== null && data.weightGrams !== undefined) {
 		if (!Number.isInteger(data.weightGrams) || data.weightGrams < 0) {
-			throw new ProductValidationError("weightGrams must be a non-negative integer.");
+			throw new ProductValidationError("Ağırlık (gram) negatif olmayan bir tam sayı olmalıdır.");
 		}
 	}
 
@@ -83,14 +83,14 @@ export function validateProductFields(data: Partial<ProductFields>): void {
 			const kids = data.childProductIds;
 			if (!Array.isArray(kids) || kids.length === 0) {
 				throw new ProductValidationError(
-					"Grouped products must have at least one childProductIds entry.",
+					"Grup ürünlerde en az bir alt ürün olmalıdır.",
 				);
 			}
 		}
 		if (productTypeRequiresExternalUrl(data.type)) {
 			if (typeof data.productUrl !== "string" || !/^https?:\/\//.test(data.productUrl)) {
 				throw new ProductValidationError(
-					"External products require a productUrl starting with http(s)://.",
+					"Dış ürünlerde adres http:// veya https:// ile başlamalıdır.",
 				);
 			}
 		}
@@ -103,7 +103,7 @@ export function validateProductFields(data: Partial<ProductFields>): void {
 				cfg.intervalCount < 1
 			) {
 				throw new ProductValidationError(
-					"Subscription products require a subscriptionConfig with interval + intervalCount ≥ 1.",
+					"Abonelik ürünlerinde aralık ve en az 1 olan aralık sayısı zorunludur.",
 				);
 			}
 		}
@@ -150,9 +150,21 @@ async function validateCurrencyCoverage(
 	const cc = defaultCurrency.toUpperCase();
 	if (!data.prices[cc]) {
 		throw new ProductValidationError(
-			`Product must be priced in ${cc} (the store's default currency). Add a ${cc} price or change the default currency in Settings.`,
+			`Ürün mağazanın varsayılan para birimi ${cc} ile fiyatlanmalıdır. ${cc} fiyatı ekleyin veya Ayarlar’dan varsayılanı değiştirin.`,
 		);
 	}
+}
+
+/**
+ * The products collection stores the assignment as `vendor_id`. Callers and
+ * tests also pass the normalised `vendorId`. Accept either.
+ */
+function readAssignedVendorId(data: Partial<ProductFields>): string | undefined {
+	const raw = data as Partial<ProductFields> & { vendor_id?: unknown };
+	const camel = typeof data.vendorId === "string" ? data.vendorId.trim() : "";
+	const snake = typeof raw.vendor_id === "string" ? raw.vendor_id.trim() : "";
+	const vendorId = camel || snake;
+	return vendorId === "" ? undefined : vendorId;
 }
 
 /**
@@ -167,7 +179,7 @@ async function validateVendorAssignment(
 	ctx: PluginContext,
 	data: Partial<ProductFields>,
 ): Promise<void> {
-	const vendorId = data.vendorId;
+	const vendorId = readAssignedVendorId(data);
 	const connectEnabled = (await ctx.kv.get<boolean>("settings:connectEnabled")) === true;
 	const splitsProviders = listPaymentProviders().filter(
 		(provider) => provider.capabilities?.splits === true,
@@ -184,18 +196,18 @@ async function validateVendorAssignment(
 
 	if (!marketplaceEnabled) {
 		throw new ProductValidationError(
-			"Cannot assign a vendor while multi-vendor marketplace is disabled. Enable it in Settings, install a payment provider that supports split payments, or clear the vendor.",
+			"Çok satıcılı pazaryeri kapalıyken satıcı atanamaz. Ayarlar’dan açın, bölünmüş ödeme destekleyen bir sağlayıcı kurun veya satıcıyı temizleyin.",
 		);
 	}
 
 	const store = (ctx.storage as unknown as { vendors?: StorageCollection<Vendor> }).vendors;
 	if (!store) {
-		throw new ProductValidationError("Vendor storage is unavailable — cannot validate vendorId.");
+		throw new ProductValidationError("Satıcı kaydı yok; satıcı doğrulanamadı.");
 	}
 	const vendor = (await store.get(vendorId)) as Vendor | null;
 	if (!vendor) {
 		throw new ProductValidationError(
-			`Vendor ${vendorId} does not exist. Pick an onboarded vendor.`,
+			`Satıcı ${vendorId} yok. Kayıtlı bir satıcı seçin.`,
 		);
 	}
 
@@ -205,7 +217,7 @@ async function validateVendorAssignment(
 	);
 	if (!stripeReady && !providerReady) {
 		throw new ProductValidationError(
-			`Vendor "${vendor.name}" has no active payout account yet. Finish onboarding or add a split-payment account before assigning products.`,
+			`"${vendor.name}" satıcısının aktif hakediş hesabı yok. Ürün atamadan önce katılımı bitirin veya bölünmüş ödeme hesabı ekleyin.`,
 		);
 	}
 }

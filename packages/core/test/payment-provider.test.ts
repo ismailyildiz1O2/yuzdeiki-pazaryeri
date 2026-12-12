@@ -975,3 +975,36 @@ describe("currency mismatch hold", () => {
 		expect(order.checkoutReference).toBe("cs_fx");
 	});
 });
+
+describe("mock provider split settlement", () => {
+	it("copies splitSettlement from a charge.succeeded payload", () => {
+		const provider = createMockPaymentProvider({ id: "mock", capabilities: { splits: true } });
+		const event = provider.parseWebhookEvent(
+			JSON.stringify({
+				id: "evt_1",
+				type: "charge.succeeded",
+				orderDraftId: "draft_1",
+				amount: 2000,
+				currency: "USD",
+				email: "ada@example.com",
+				splitSettlement: {
+					currency: "USD",
+					allocations: [{ accountReference: "ACCT_VENDOR", amountMinor: 1800 }],
+					platformRemainderMinor: 200,
+				},
+			}),
+		);
+		expect(event.type).toBe("charge.succeeded");
+		if (event.type !== "charge.succeeded") return;
+		expect(event.splitSettlement).toEqual({
+			allocations: [{ accountReference: "ACCT_VENDOR", amountMinor: 1800 }],
+			platformRemainderMinor: 200,
+			currency: "USD",
+			raw: {
+				currency: "USD",
+				allocations: [{ accountReference: "ACCT_VENDOR", amountMinor: 1800 }],
+				platformRemainderMinor: 200,
+			},
+		});
+	});
+});

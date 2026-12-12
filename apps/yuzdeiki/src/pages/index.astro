@@ -1,0 +1,220 @@
+---
+import { getEmDashCollection } from "emdash";
+import Shop from "../layouts/Shop.astro";
+import ProductCard from "../components/ProductCard.astro";
+import CategoryMark from "../components/CategoryMark.astro";
+import { KATEGORILER } from "../data/kategoriler";
+import { shopperCurrency } from "@dashcommerce/core/astro";
+import type { PriceMap } from "../lib/price";
+
+const { entries: products } = await getEmDashCollection("products");
+const currency = await shopperCurrency(Astro.cookies);
+const mains = KATEGORILER.filter((item) => !item.parent);
+
+const cards = products.map((p) => ({
+	href: `/shop/${p.data.slug ?? p.id}`,
+	title: String(p.data.title ?? "Ürün"),
+	prices: p.data.prices as PriceMap | undefined,
+	brand: typeof p.data.brand === "string" ? p.data.brand : "",
+	productId: String(p.data.id ?? p.id),
+	category: String(p.data.category_slug ?? ""),
+	featured: Boolean(p.data.featured),
+}));
+const deals = cards.filter((c) => c.featured).concat(cards).slice(0, 8);
+const popular = cards.slice().reverse().slice(0, 8);
+const brands = [...new Set(cards.map((c) => c.brand).filter(Boolean))].slice(0, 8);
+
+const slides = [
+	{ eyebrow: "Yüzde İki", title: "Her kategoriden tek pazaryeri", text: "Fiyatlar KDV dahildir.", href: "/shop", cta: "Alışverişe başla", bg: "linear-gradient(120deg,#ff6000,#ffb088)" },
+	{ eyebrow: "Elektronik", title: "Yeni ürünler vitrinde", text: "Kulaklık, şarj ve daha fazlası.", href: "/category/elektronik", cta: "Elektroniğe bak", bg: "linear-gradient(120deg,#1f3b73,#6ea8ff)" },
+	{ eyebrow: "Moda", title: "Beden ve renk seçenekleri", text: "Giyimde fiyat KDV dahildir.", href: "/category/moda", cta: "Giyime bak", bg: "linear-gradient(120deg,#7a2e6e,#f3a6d8)" },
+];
+---
+
+<Shop>
+	<section class="home-hero container" aria-label="Kampanyalar">
+		<div class="hero-main" data-hero>
+			{slides.map((slide, i) => (
+				<a class="hero-slide" href={slide.href} data-slide hidden={i !== 0} style={`background:${slide.bg}`}>
+					<p>{slide.eyebrow}</p>
+					<strong>{slide.title}</strong>
+					<span>{slide.text}</span>
+					<em>{slide.cta}</em>
+				</a>
+			))}
+			<div class="hero-dots" role="tablist">
+				{slides.map((_, i) => (
+					<button type="button" data-dot={i} aria-label={`Slayt ${i + 1}`} aria-selected={i === 0 ? "true" : "false"}></button>
+				))}
+			</div>
+		</div>
+		<div class="hero-side">
+			<a class="side-card home" href="/category/ev-yasam">
+				<div>
+					<p>Ev & Yaşam</p>
+					<strong>Evin için seçilmiş ürünler</strong>
+					<span>Koltuk, mutfak ve daha fazlası.</span>
+					<em>İncele</em>
+				</div>
+				<CategoryMark slug="ev-yasam" size={72} />
+			</a>
+			<a class="side-card market" href="/category/super-market">
+				<div>
+					<p>Süpermarket</p>
+					<strong>Markete uğramadan</strong>
+					<span>Temel gıdada KDV %1.</span>
+					<em>Markete git</em>
+				</div>
+				<CategoryMark slug="super-market" size={72} />
+			</a>
+		</div>
+	</section>
+
+	<section class="container quick">
+		{mains.map((cat) => (
+			<a href={`/category/${cat.slug}`}>
+				<CategoryMark slug={cat.slug} size={64} />
+				{cat.label}
+			</a>
+		))}
+	</section>
+
+	<section class="container hb-section">
+		<div class="hb-head">
+			<h2>Süper fiyat, süper teklif</h2>
+			<a href="/shop">Tümünü gör</a>
+		</div>
+		<div class="hb-slider" data-slider>
+			<button type="button" class="hb-arrow prev" data-prev aria-label="Sola kaydır" hidden>‹</button>
+			<div class="hb-track">
+				{deals.map((card) => (
+					<ProductCard {...card} currency={currency} />
+				))}
+			</div>
+			<button type="button" class="hb-arrow next" data-next aria-label="Sağa kaydır">›</button>
+		</div>
+	</section>
+
+	<section class="container hb-section">
+		<div class="hb-head">
+			<h2>Çok satanlar</h2>
+			<a href="/shop">Tümünü gör</a>
+		</div>
+		<div class="hb-slider" data-slider>
+			<button type="button" class="hb-arrow prev" data-prev aria-label="Sola kaydır" hidden>‹</button>
+			<div class="hb-track">
+				{popular.map((card) => (
+					<ProductCard {...card} currency={currency} />
+				))}
+			</div>
+			<button type="button" class="hb-arrow next" data-next aria-label="Sağa kaydır">›</button>
+		</div>
+	</section>
+
+	<section class="container hb-section">
+		<div class="hb-head">
+			<h2>Yeni gelenler</h2>
+			<a href="/shop?sort=newest">Tümünü gör</a>
+		</div>
+		<ul class="hb-grid">
+			{cards.slice(0, 12).map((card) => (
+				<li><ProductCard {...card} currency={currency} /></li>
+			))}
+		</ul>
+	</section>
+
+	{brands.length > 0 && (
+		<section class="container hb-section vendors">
+			<div class="hb-head">
+				<h2>Satıcılar</h2>
+				<a href="/satici/basvuru">Satıcı ol</a>
+			</div>
+			<div class="vendor-strip">
+				{brands.map((brand) => (
+					<a href={`/shop?q=${encodeURIComponent(brand)}`}>{brand}</a>
+				))}
+			</div>
+		</section>
+	)}
+</Shop>
+
+<style>
+	.home-hero { display: grid; grid-template-columns: 2fr 1fr; gap: 0.7rem; margin-top: 0.8rem; }
+	.hero-main { position: relative; min-height: 240px; }
+	.hero-slide {
+		display: flex; flex-direction: column; justify-content: flex-end; gap: 0.25rem;
+		min-height: 240px; border-radius: 16px; padding: 1.4rem; color: #fff;
+	}
+	.hero-slide[hidden] { display: none; }
+	.hero-slide strong { font-size: clamp(1.4rem, 3vw, 2.2rem); line-height: 1.15; }
+	.hero-slide em { font-style: normal; font-weight: 800; background: #fff; color: var(--orange); width: fit-content; border-radius: 8px; padding: 0.35rem 0.7rem; margin-top: 0.4rem; }
+	.hero-dots { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 0.3rem; }
+	.hero-dots button { width: 9px; height: 9px; border-radius: 99px; border: 0; background: rgba(255,255,255,.6); }
+	.hero-dots button[aria-selected="true"] { background: #fff; }
+	.hero-side { display: grid; gap: 0.7rem; min-width: 0; }
+	.side-card {
+		border-radius: 16px; display: flex; align-items: center; justify-content: space-between;
+		gap: 0.6rem; padding: 1rem; min-height: 116px; color: #fff; text-decoration: none;
+	}
+	.side-card.home { background: linear-gradient(145deg, #e25b12, #ff8a3d); }
+	.side-card.market { background: linear-gradient(145deg, #1f7a45, #3dbe78); }
+	.side-card p { margin: 0; font-size: 0.75rem; font-weight: 700; opacity: 0.9; }
+	.side-card strong { display: block; font-size: 1.05rem; line-height: 1.2; margin: 0.15rem 0; }
+	.side-card span { display: block; font-size: 0.8rem; }
+	.side-card em { display: inline-block; margin-top: 0.45rem; font-style: normal; font-weight: 800; background: #fff; color: #222; border-radius: 8px; padding: 0.25rem 0.55rem; }
+	.side-card:hover { filter: brightness(1.05); }
+	.quick { display: flex; gap: 0.85rem; overflow-x: auto; min-width: 0; padding-top: 1rem; scrollbar-width: none; }
+	.quick::-webkit-scrollbar { display: none; }
+	.quick a { display: grid; justify-items: center; gap: 0.35rem; min-width: 5.4rem; font-size: 0.72rem; font-weight: 700; text-align: center; }
+	.quick a:hover { color: var(--orange); }
+	.vendors .vendor-strip { display: flex; gap: 0.5rem; overflow-x: auto; max-width: 100%; min-width: 0; }
+	.vendor-strip a { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 0.45rem 0.8rem; font-weight: 700; white-space: nowrap; }
+	@media (max-width: 800px) {
+		.home-hero { grid-template-columns: 1fr; }
+		.hero-side { grid-template-columns: 1fr 1fr; }
+	}
+</style>
+
+<script>
+	const root = document.querySelector("[data-hero]");
+	if (root) {
+		const slides = [...root.querySelectorAll("[data-slide]")];
+		const dots = [...root.querySelectorAll("[data-dot]")];
+		let i = 0;
+		const show = (n) => {
+			i = n;
+			slides.forEach((slide, idx) => slide.toggleAttribute("hidden", idx !== n));
+			dots.forEach((dot, idx) => dot.setAttribute("aria-selected", idx === n ? "true" : "false"));
+		};
+		dots.forEach((dot) => dot.addEventListener("click", () => show(Number(dot.getAttribute("data-dot")))));
+		setInterval(() => show((i + 1) % slides.length), 5000);
+	}
+	document.querySelectorAll("[data-slider]").forEach((root) => {
+		const track = root.querySelector(".hb-track");
+		const prev = root.querySelector("[data-prev]");
+		const next = root.querySelector("[data-next]");
+		if (!track || !prev || !next) return;
+		const page = () => {
+			const n = Math.max(1, parseInt(getComputedStyle(track).getPropertyValue("--hb-n"), 10) || 1);
+			const first = track.children[0];
+			const ahead = track.children[Math.min(n, track.children.length - 1)];
+			if (!first || !ahead || ahead === first) return track.clientWidth;
+			return ahead.getBoundingClientRect().left - first.getBoundingClientRect().left;
+		};
+		const sync = () => {
+			const max = track.scrollWidth - track.clientWidth;
+			prev.hidden = track.scrollLeft <= 2;
+			next.hidden = max <= 2 || track.scrollLeft >= max - 2;
+		};
+		prev.addEventListener("click", () => {
+			track.scrollBy({ left: -page(), behavior: "smooth" });
+		});
+		next.addEventListener("click", () => {
+			track.scrollBy({ left: page(), behavior: "smooth" });
+		});
+		track.addEventListener("scroll", sync, { passive: true });
+		track.addEventListener("scrollend", sync);
+		new ResizeObserver(sync).observe(track);
+		sync();
+	});
+</script>

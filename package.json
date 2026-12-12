@@ -5,7 +5,8 @@
   "description": "DashCommerce \u2014 the WooCommerce-equivalent commerce plugin for the EmDash ecosystem",
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
     "typecheck": "bun run --filter '*' typecheck",

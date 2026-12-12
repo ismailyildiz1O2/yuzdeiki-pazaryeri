@@ -35,6 +35,20 @@ export function pickZone(
 	return null;
 }
 
+/** Physical lines grouped by vendor. Platform-owned lines share one group. */
+function shipmentGroups(items: CartLineItem[]): CartLineItem[][] {
+	const physical = items.filter((item) => !item.isDigital);
+	const source = physical.length > 0 ? physical : items;
+	const map = new Map<string, CartLineItem[]>();
+	for (const item of source) {
+		const key = item.vendorId ?? "platform";
+		const list = map.get(key) ?? [];
+		list.push(item);
+		map.set(key, list);
+	}
+	return map.size > 0 ? [...map.values()] : [[]];
+}
+
 function cartSubtotal(items: CartLineItem[], currency: string): Money {
 	let total = 0;
 	for (const item of items) total += item.lineSubtotal.amount;
@@ -48,6 +62,30 @@ function cartWeightGrams(items: CartLineItem[]): number {
 		total += grams * item.quantity;
 	}
 	return total;
+}
+
+/** Chargeable desi: the higher of stated desi and kilograms, times quantity. */
+export function shipmentDesi(items: CartLineItem[]): number {
+	let total = 0;
+	for (const item of items) {
+		const fromWeight = (item.weightGrams ?? 0) / 1000;
+		const desi = Math.max(item.desi ?? 0, fromWeight);
+		total += desi * item.quantity;
+	}
+	return total;
+}
+
+function bandAmount(
+	bands: Array<{ maxDesi: number; amount: Money }>,
+	desi: number,
+	currency: string,
+): number | null {
+	const usable = bands
+		.filter((band) => band.amount.currency === currency && Number.isFinite(band.maxDesi))
+		.sort((a, b) => a.maxDesi - b.maxDesi);
+	if (usable.length === 0) return null;
+	const match = usable.find((band) => desi <= band.maxDesi) ?? usable[usable.length - 1];
+	return match?.amount.amount ?? null;
 }
 
 export interface CalculateRatesInput {
@@ -81,10 +119,27 @@ export function calculateRates(input: CalculateRatesInput): ShippingRateOption[]
 
 		if (cfg.type === "flat_rate") {
 			if (!inCartCurrency(cfg.amount)) continue;
+			const groups = shipmentGroups(input.items);
+			let totalMinor = 0;
+			for (const group of groups) {
+				const groupMinor = cartSubtotal(group, input.currency).amount;
+				const freeOver = cfg.freeOver;
+				if (
+					freeOver &&
+					freeOver.currency === input.currency &&
+					groupMinor >= freeOver.amount
+				) {
+					continue;
+				}
+				const fromBand = cfg.bands ? bandAmount(cfg.bands, shipmentDesi(group), input.currency) : null;
+				totalMinor += fromBand ?? cfg.amount.amount;
+			}
+			const label =
+				groups.length > 1 ? `${method.title} (${groups.length} satıcı)` : method.title;
 			options.push({
 				methodId: method.id,
-				label: method.title,
-				amount: cfg.amount,
+				label,
+				amount: money(input.currency, totalMinor),
 			});
 		} else if (cfg.type === "free_shipping") {
 			const min = cfg.minimumAmount;

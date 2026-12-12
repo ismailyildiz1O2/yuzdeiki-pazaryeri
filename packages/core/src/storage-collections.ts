@@ -96,6 +96,15 @@ export const DASHCOMMERCE_STORAGE: StorageConfig = {
 		indexes: ["vendorId", "createdAt"],
 		uniqueIndexes: ["stripePayoutId"],
 	},
+	/**
+	 * Non-Stripe marketplace ledger: one row per vendor per order for the
+	 * vendor's share (hakediş) and one for the platform commission.
+	 * `dedupKey` is `${orderId}:${vendorId}:${kind}`.
+	 */
+	vendor_ledger: {
+		indexes: ["vendorId", "orderId", "status", "kind", "createdAt"],
+		uniqueIndexes: ["dedupKey"],
+	},
 	inventory_ledger: {
 		indexes: ["productId", "variantId", "orderId", "createdAt"],
 	},

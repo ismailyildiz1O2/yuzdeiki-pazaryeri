@@ -377,7 +377,7 @@ async function getOrderDetail(
 	canRefund: boolean,
 ): Promise<Response> {
 	const order = await storeOf<Order>(ctx, "orders").get(orderId);
-	if (!order) return json({ error: "Order not found" }, 404);
+	if (!order) return json({ error: "Sipariş bulunamadı" }, 404);
 	const items = (
 		await storeOf<OrderItem>(ctx, "order_items").query({
 			where: { orderId },
@@ -412,7 +412,7 @@ async function postOrderRefund(
 		}>;
 	};
 	if (typeof input.amount !== "number" || !input.currency) {
-		return json({ error: "amount (minor units) and currency required" }, 400);
+		return json({ error: "Tutar (kuruş) ve para birimi gerekli" }, 400);
 	}
 	const requestedRefundId =
 		typeof input.refundRequestId === "string" ? input.refundRequestId.trim() : "";
@@ -441,7 +441,7 @@ async function postOrderRefund(
 		});
 		return json({ refund });
 	} catch (err) {
-		return json({ error: err instanceof Error ? err.message : "Refund failed" }, 400);
+		return json({ error: err instanceof Error ? err.message : "İade başarısız" }, 400);
 	}
 }
 
@@ -451,9 +451,9 @@ async function postOrderStatus(
 	routeCtx: RouteContext,
 ): Promise<Response> {
 	const body = (routeCtx.input ?? {}) as { status?: Order["status"] };
-	if (!body.status) return json({ error: "status required" }, 400);
+	if (!body.status) return json({ error: "Durum gerekli" }, 400);
 	const order = await storeOf<Order>(ctx, "orders").get(orderId);
-	if (!order) return json({ error: "Order not found" }, 404);
+	if (!order) return json({ error: "Sipariş bulunamadı" }, 404);
 	try {
 		assertTransition(order.status, body.status);
 	} catch (err) {
@@ -563,7 +563,7 @@ async function queryCustomers(ctx: PluginContext, req: Request): Promise<Respons
 
 async function getCustomerDetail(ctx: PluginContext, customerId: string): Promise<Response> {
 	const customer = await storeOf<Customer>(ctx, "customers").get(customerId);
-	if (!customer) return json({ error: "Customer not found" }, 404);
+	if (!customer) return json({ error: "Müşteri bulunamadı" }, 404);
 	const [orders, subs] = await Promise.all([
 		storeOf<Order>(ctx, "orders").query({
 			where: { customerId },
@@ -679,7 +679,7 @@ function validateTaxRateInput(
 	const out: Partial<TaxRate> = {};
 	if (!partial || input.country !== undefined) {
 		if (typeof input.country !== "string" || !/^[A-Z]{2}$/.test(input.country)) {
-			return { ok: false, error: "country must be a 2-letter ISO-3166 code" };
+			return { ok: false, error: "Ülke iki harfli ISO kodu olmalıdır" };
 		}
 		out.country = input.country as TaxRate["country"];
 	}
@@ -697,7 +697,7 @@ function validateTaxRateInput(
 	}
 	if (!partial || input.taxClass !== undefined) {
 		if (typeof input.taxClass !== "string" || input.taxClass.trim() === "") {
-			return { ok: false, error: "taxClass is required" };
+			return { ok: false, error: "Vergi sınıfı gerekli" };
 		}
 		out.taxClass = input.taxClass.trim();
 	}
@@ -708,13 +708,13 @@ function validateTaxRateInput(
 			input.rate < 0 ||
 			input.rate > 100
 		) {
-			return { ok: false, error: "rate must be a number between 0 and 100" };
+			return { ok: false, error: "Oran 0 ile 100 arasında bir sayı olmalıdır" };
 		}
 		out.rate = input.rate;
 	}
 	if (!partial || input.name !== undefined) {
 		if (typeof input.name !== "string" || input.name.trim() === "") {
-			return { ok: false, error: "name is required" };
+			return { ok: false, error: "Ad gerekli" };
 		}
 		out.name = input.name.trim();
 	}
@@ -771,7 +771,7 @@ async function patchTaxRate(
 ): Promise<Response> {
 	const store = storeOf<TaxRate>(ctx, "tax_rates");
 	const current = (await store.get(id)) as TaxRate | null;
-	if (!current) return json({ error: "Tax rate not found" }, 404);
+	if (!current) return json({ error: "KDV oranı bulunamadı" }, 404);
 	const input = (routeCtx.input ?? {}) as Record<string, unknown>;
 	const validated = validateTaxRateInput(input, true);
 	if (!validated.ok) return json({ error: validated.error }, 400);
@@ -783,7 +783,7 @@ async function patchTaxRate(
 async function deleteTaxRate(ctx: PluginContext, id: string): Promise<Response> {
 	const store = storeOf<TaxRate>(ctx, "tax_rates");
 	const current = await store.get(id);
-	if (!current) return json({ error: "Tax rate not found" }, 404);
+	if (!current) return json({ error: "KDV oranı bulunamadı" }, 404);
 	await store.delete(id);
 	return json({ ok: true });
 }
@@ -799,7 +799,7 @@ function validateShippingZone(
 	const out: Partial<ShippingZone> = {};
 	if (!partial || input.name !== undefined) {
 		if (typeof input.name !== "string" || input.name.trim() === "") {
-			return { ok: false, error: "name is required" };
+			return { ok: false, error: "Ad gerekli" };
 		}
 		out.name = input.name.trim();
 	}
@@ -872,7 +872,7 @@ async function patchShippingZone(
 ): Promise<Response> {
 	const store = storeOf<ShippingZone>(ctx, "shipping_zones");
 	const current = (await store.get(id)) as ShippingZone | null;
-	if (!current) return json({ error: "Zone not found" }, 404);
+	if (!current) return json({ error: "Bölge bulunamadı" }, 404);
 	const input = (routeCtx.input ?? {}) as Record<string, unknown>;
 	const v = validateShippingZone(input, true);
 	if (!v.ok) return json({ error: v.error }, 400);
@@ -889,7 +889,7 @@ async function patchShippingZone(
 async function deleteShippingZone(ctx: PluginContext, id: string): Promise<Response> {
 	const store = storeOf<ShippingZone>(ctx, "shipping_zones");
 	const current = await store.get(id);
-	if (!current) return json({ error: "Zone not found" }, 404);
+	if (!current) return json({ error: "Bölge bulunamadı" }, 404);
 	// Zones own methods; fail fast if any method still references this zone
 	// rather than leaving orphaned methods in the store.
 	// Use fetch+filter instead of .where — EmDash's where clause building
@@ -901,7 +901,7 @@ async function deleteShippingZone(ctx: PluginContext, id: string): Promise<Respo
 	if (zoneHasMethods) {
 		return json(
 			{
-				error: "Zone still has methods — delete the methods first or move them to another zone.",
+				error: "Bölgede hâlâ yöntem var. Önce yöntemleri silin veya taşıyın.",
 			},
 			409,
 		);
@@ -923,7 +923,7 @@ function validateShippingMethod(
 	}
 	if (!partial || input.title !== undefined) {
 		if (typeof input.title !== "string" || input.title.trim() === "") {
-			return { ok: false, error: "title is required" };
+			return { ok: false, error: "Başlık gerekli" };
 		}
 		out.title = input.title.trim();
 	}
@@ -991,7 +991,7 @@ async function patchShippingMethod(
 ): Promise<Response> {
 	const store = storeOf<ShippingMethod>(ctx, "shipping_methods");
 	const current = (await store.get(id)) as ShippingMethod | null;
-	if (!current) return json({ error: "Method not found" }, 404);
+	if (!current) return json({ error: "Yöntem bulunamadı" }, 404);
 	const input = (routeCtx.input ?? {}) as Record<string, unknown>;
 	const v = validateShippingMethod(input, true);
 	if (!v.ok) return json({ error: v.error }, 400);
@@ -1003,7 +1003,7 @@ async function patchShippingMethod(
 async function deleteShippingMethod(ctx: PluginContext, id: string): Promise<Response> {
 	const store = storeOf<ShippingMethod>(ctx, "shipping_methods");
 	const current = await store.get(id);
-	if (!current) return json({ error: "Method not found" }, 404);
+	if (!current) return json({ error: "Yöntem bulunamadı" }, 404);
 	await store.delete(id);
 	return json({ ok: true });
 }
@@ -1015,19 +1015,19 @@ function validateShippingClass(
 	const out: Partial<ShippingClass> = {};
 	if (!partial || input.slug !== undefined) {
 		if (typeof input.slug !== "string" || input.slug.trim() === "") {
-			return { ok: false, error: "slug is required" };
+			return { ok: false, error: "Kısa ad gerekli" };
 		}
 		if (!/^[a-z0-9][a-z0-9-_]*$/i.test(input.slug.trim())) {
 			return {
 				ok: false,
-				error: "slug must be alphanumeric (plus - and _)",
+				error: "Kısa ad harf, rakam, tire veya alt çizgi olmalıdır",
 			};
 		}
 		out.slug = input.slug.trim().toLowerCase();
 	}
 	if (!partial || input.name !== undefined) {
 		if (typeof input.name !== "string" || input.name.trim() === "") {
-			return { ok: false, error: "name is required" };
+			return { ok: false, error: "Ad gerekli" };
 		}
 		out.name = input.name.trim();
 	}
@@ -1072,7 +1072,7 @@ async function patchShippingClass(
 ): Promise<Response> {
 	const store = storeOf<ShippingClass>(ctx, "shipping_classes");
 	const current = (await store.get(id)) as ShippingClass | null;
-	if (!current) return json({ error: "Class not found" }, 404);
+	if (!current) return json({ error: "Sınıf bulunamadı" }, 404);
 	const input = (routeCtx.input ?? {}) as Record<string, unknown>;
 	const v = validateShippingClass(input, true);
 	if (!v.ok) return json({ error: v.error }, 400);
@@ -1093,7 +1093,7 @@ async function patchShippingClass(
 async function deleteShippingClass(ctx: PluginContext, id: string): Promise<Response> {
 	const store = storeOf<ShippingClass>(ctx, "shipping_classes");
 	const current = await store.get(id);
-	if (!current) return json({ error: "Class not found" }, 404);
+	if (!current) return json({ error: "Sınıf bulunamadı" }, 404);
 	await store.delete(id);
 	return json({ ok: true });
 }
@@ -1214,7 +1214,7 @@ async function postSubscriptionAction(
 		}
 		return json({ error: `Unknown action ${action}` }, 400);
 	} catch (err) {
-		return json({ error: err instanceof Error ? err.message : "Action failed" }, 500);
+		return json({ error: err instanceof Error ? err.message : "İşlem başarısız" }, 500);
 	}
 }
 
@@ -1292,7 +1292,7 @@ async function postReviewModerate(
 		status?: Review["status"];
 		moderatedByUserId?: string;
 	};
-	if (!body.status) return json({ error: "status required" }, 400);
+	if (!body.status) return json({ error: "Durum gerekli" }, 400);
 	try {
 		const updated = await moderateReview(ctx, reviewId, body.status, body.moderatedByUserId);
 		if (body.status === "approved" || updated.status === "approved") {
@@ -1300,7 +1300,7 @@ async function postReviewModerate(
 		}
 		return json({ review: updated });
 	} catch (err) {
-		return json({ error: err instanceof Error ? err.message : "Moderation failed" }, 500);
+		return json({ error: err instanceof Error ? err.message : "Denetim başarısız" }, 500);
 	}
 }
 
@@ -1343,7 +1343,7 @@ async function patchVendor(
 ): Promise<Response> {
 	const store = storeOf<Vendor>(ctx, "vendors");
 	const current = (await store.get(vendorId)) as Vendor | null;
-	if (!current) return json({ error: "Vendor not found" }, 404);
+	if (!current) return json({ error: "Satıcı bulunamadı" }, 404);
 	const input = (routeCtx.input ?? {}) as {
 		name?: string;
 		platformFeePercent?: number;
@@ -1353,13 +1353,13 @@ async function patchVendor(
 	const patch: Partial<Vendor> = {};
 	if (typeof input.name === "string") {
 		const trimmed = input.name.trim();
-		if (!trimmed) return json({ error: "Name cannot be empty" }, 400);
+		if (!trimmed) return json({ error: "Ad boş olamaz" }, 400);
 		patch.name = trimmed;
 	}
 	if (input.platformFeePercent !== undefined) {
 		const fee = input.platformFeePercent;
 		if (typeof fee !== "number" || !Number.isFinite(fee) || fee < 0 || fee > 100) {
-			return json({ error: "platformFeePercent must be between 0 and 100" }, 400);
+			return json({ error: "Komisyon yüzdesi 0 ile 100 arasında olmalıdır" }, 400);
 		}
 		patch.platformFeePercent = fee;
 	}
@@ -1381,7 +1381,7 @@ async function patchVendor(
 		}
 	}
 	if (Object.keys(patch).length === 0) {
-		return json({ error: "No updatable fields provided" }, 400);
+		return json({ error: "Güncellenecek alan yok" }, 400);
 	}
 	const next: Vendor = {
 		...current,
@@ -1469,14 +1469,14 @@ async function createVendor(ctx: PluginContext, routeCtx: RouteContext): Promise
 		paymentAccount?: PaymentAccountInput;
 	};
 	const name = typeof input.name === "string" ? input.name.trim() : "";
-	if (!name) return json({ error: "name is required" }, 400);
+	if (!name) return json({ error: "Ad gerekli" }, 400);
 	const email = typeof input.email === "string" ? input.email.trim() : "";
 	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-		return json({ error: "A valid email is required" }, 400);
+		return json({ error: "Geçerli bir e-posta gerekli" }, 400);
 	}
 	const fee = input.platformFeePercent ?? 0;
 	if (typeof fee !== "number" || !Number.isFinite(fee) || fee < 0 || fee > 100) {
-		return json({ error: "platformFeePercent must be between 0 and 100" }, 400);
+		return json({ error: "Komisyon yüzdesi 0 ile 100 arasında olmalıdır" }, 400);
 	}
 
 	const accounts: Record<string, VendorPaymentAccount> = {};
@@ -1533,7 +1533,7 @@ async function listProviderPayoutBanks(ctx: PluginContext, req: Request): Promis
 		const banks = await provider.listPayoutBanks(ctx, country, credentials);
 		return json({ banks });
 	} catch (err) {
-		return json({ error: err instanceof Error ? err.message : "Could not load banks" }, 502);
+		return json({ error: err instanceof Error ? err.message : "Bankalar yüklenemedi" }, 502);
 	}
 }
 
@@ -1625,11 +1625,11 @@ async function createProviderPayoutAccount(
 	if (!/^[A-Z]{2}$/u.test(country)) {
 		return json({ error: "country must be an ISO-2 code" }, 400);
 	}
-	if (!businessName) return json({ error: "businessName is required" }, 400);
+	if (!businessName) return json({ error: "İşletme adı gerekli" }, 400);
 	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(businessEmail)) {
-		return json({ error: "A valid businessEmail is required" }, 400);
+		return json({ error: "Geçerli bir iş e-postası gerekli" }, 400);
 	}
-	if (!businessMobile) return json({ error: "businessMobile is required" }, 400);
+	if (!businessMobile) return json({ error: "İş cep telefonu gerekli" }, 400);
 
 	const splitType = input.splitType ?? "percentage";
 	if (splitType !== "percentage" && splitType !== "flat") {
@@ -1664,7 +1664,7 @@ async function createProviderPayoutAccount(
 
 	const store = storeOf<Vendor>(ctx, "vendors");
 	const vendor = (await store.get(vendorId)) as Vendor | null;
-	if (!vendor) return json({ error: "Vendor not found" }, 404);
+	if (!vendor) return json({ error: "Satıcı bulunamadı" }, 404);
 	if (vendor.paymentAccounts?.[providerId] && input.replace !== true) {
 		return json(
 			{
@@ -1738,10 +1738,10 @@ async function createProviderPayoutAccount(
 
 async function refreshVendorFromStripe(ctx: PluginContext, vendorId: string): Promise<Response> {
 	const client = await loadStripeClient(ctx);
-	if (!client) return json({ error: "Stripe not configured" }, 500);
+	if (!client) return json({ error: "Stripe yapılandırılmadı" }, 500);
 	const store = storeOf<Vendor>(ctx, "vendors");
 	const current = (await store.get(vendorId)) as Vendor | null;
-	if (!current) return json({ error: "Vendor not found" }, 404);
+	if (!current) return json({ error: "Satıcı bulunamadı" }, 404);
 	if (!current.stripeAccountId) {
 		return json({ error: "Vendor has no Stripe account" }, 400);
 	}
@@ -1781,7 +1781,7 @@ async function postVendorOnboardLink(
 	routeCtx: RouteContext,
 ): Promise<Response> {
 	const client = await loadStripeClient(ctx);
-	if (!client) return json({ error: "Stripe not configured" }, 500);
+	if (!client) return json({ error: "Stripe yapılandırılmadı" }, 500);
 	const body = (routeCtx.input ?? {}) as {
 		vendorId?: string;
 		email?: string;
@@ -1818,7 +1818,7 @@ async function getVendorPayouts(
 	const sync = url.searchParams.get("sync") === "1";
 	if (sync) {
 		const client = await loadStripeClient(ctx);
-		if (!client) return json({ error: "Stripe not configured" }, 500);
+		if (!client) return json({ error: "Stripe yapılandırılmadı" }, 500);
 		await syncPayoutsFromStripe(ctx, { vendorId, client });
 	}
 	const result = await storeOf<VendorPayout>(ctx, "vendor_payouts").query({
@@ -2070,7 +2070,7 @@ export const adminApiRoutes = {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			const id = queryOrPath(routeCtx.request, "id", "orders");
-			if (!id) return json({ error: "Missing order id" }, 400);
+			if (!id) return json({ error: "Sipariş kimliği eksik" }, 400);
 			return getOrderDetail(ctx, id, isAdmin(routeCtx));
 		},
 	},
@@ -2079,7 +2079,7 @@ export const adminApiRoutes = {
 			if (!isAdmin(routeCtx)) return adminOnly("Only an admin can issue refunds.");
 			const ctx = getCtx(routeCtx, _c);
 			const id = queryOrPath(routeCtx.request, "id", "orders");
-			if (!id) return json({ error: "Missing order id" }, 400);
+			if (!id) return json({ error: "Sipariş kimliği eksik" }, 400);
 			return postOrderRefund(ctx, id, routeCtx);
 		},
 	},
@@ -2087,7 +2087,7 @@ export const adminApiRoutes = {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			const id = queryOrPath(routeCtx.request, "id", "orders");
-			if (!id) return json({ error: "Missing order id" }, 400);
+			if (!id) return json({ error: "Sipariş kimliği eksik" }, 400);
 			return postOrderStatus(ctx, id, routeCtx);
 		},
 	},
@@ -2100,7 +2100,7 @@ export const adminApiRoutes = {
 	"admin/customers/item": {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const id = queryOrPath(routeCtx.request, "id", "customers");
-			if (!id) return json({ error: "Missing customer id" }, 400);
+			if (!id) return json({ error: "Müşteri kimliği eksik" }, 400);
 			return getCustomerDetail(getCtx(routeCtx, _c), id);
 		},
 	},
@@ -2111,7 +2111,7 @@ export const adminApiRoutes = {
 			const ctx = getCtx(routeCtx, _c);
 			if (routeCtx.request.method === "POST") {
 				const body = routeCtx.input as Partial<Coupon> & { code?: string };
-				if (!body.code) return json({ error: "code required" }, 400);
+				if (!body.code) return json({ error: "Kod gerekli" }, 400);
 				const coupon = await upsertCoupon(ctx, body as Partial<Coupon> & { code: string });
 				return json({ coupon });
 			}
@@ -2122,7 +2122,7 @@ export const adminApiRoutes = {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			const id = queryOrPath(routeCtx.request, "id", "coupons");
-			if (!id) return json({ error: "Missing coupon id" }, 400);
+			if (!id) return json({ error: "Kupon kimliği eksik" }, 400);
 			if (routeCtx.request.method === "DELETE") {
 				await storeOf<Coupon>(ctx, "coupons").delete(id);
 				return json({ ok: true });
@@ -2153,44 +2153,44 @@ export const adminApiRoutes = {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			const id = queryOrPath(routeCtx.request, "id", "zones");
-			if (!id) return json({ error: "Missing zone id" }, 400);
+			if (!id) return json({ error: "Bölge kimliği eksik" }, 400);
 			if (routeCtx.request.method === "PATCH") return patchShippingZone(ctx, id, routeCtx);
 			if (routeCtx.request.method === "DELETE") return deleteShippingZone(ctx, id);
-			return json({ error: "Method not allowed" }, 405);
+			return json({ error: "Bu yöntem kullanılamaz" }, 405);
 		},
 	},
 	"admin/shipping/methods": {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			if (routeCtx.request.method === "POST") return postShippingMethod(ctx, routeCtx);
-			return json({ error: "Method not allowed" }, 405);
+			return json({ error: "Bu yöntem kullanılamaz" }, 405);
 		},
 	},
 	"admin/shipping/methods/item": {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			const id = queryOrPath(routeCtx.request, "id", "methods");
-			if (!id) return json({ error: "Missing method id" }, 400);
+			if (!id) return json({ error: "Yöntem kimliği eksik" }, 400);
 			if (routeCtx.request.method === "PATCH") return patchShippingMethod(ctx, id, routeCtx);
 			if (routeCtx.request.method === "DELETE") return deleteShippingMethod(ctx, id);
-			return json({ error: "Method not allowed" }, 405);
+			return json({ error: "Bu yöntem kullanılamaz" }, 405);
 		},
 	},
 	"admin/shipping/classes": {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			if (routeCtx.request.method === "POST") return postShippingClass(ctx, routeCtx);
-			return json({ error: "Method not allowed" }, 405);
+			return json({ error: "Bu yöntem kullanılamaz" }, 405);
 		},
 	},
 	"admin/shipping/classes/item": {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			const id = queryOrPath(routeCtx.request, "id", "classes");
-			if (!id) return json({ error: "Missing class id" }, 400);
+			if (!id) return json({ error: "Sınıf kimliği eksik" }, 400);
 			if (routeCtx.request.method === "PATCH") return patchShippingClass(ctx, id, routeCtx);
 			if (routeCtx.request.method === "DELETE") return deleteShippingClass(ctx, id);
-			return json({ error: "Method not allowed" }, 405);
+			return json({ error: "Bu yöntem kullanılamaz" }, 405);
 		},
 	},
 
@@ -2206,10 +2206,10 @@ export const adminApiRoutes = {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const ctx = getCtx(routeCtx, _c);
 			const id = queryOrPath(routeCtx.request, "id", "rates");
-			if (!id) return json({ error: "Missing rate id" }, 400);
+			if (!id) return json({ error: "Oran kimliği eksik" }, 400);
 			if (routeCtx.request.method === "PATCH") return patchTaxRate(ctx, id, routeCtx);
 			if (routeCtx.request.method === "DELETE") return deleteTaxRate(ctx, id);
-			return json({ error: "Method not allowed" }, 405);
+			return json({ error: "Bu yöntem kullanılamaz" }, 405);
 		},
 	},
 
@@ -2237,7 +2237,7 @@ export const adminApiRoutes = {
 				input.action ??
 				(subIdx !== -1 ? parts[subIdx + 2] : undefined);
 			if (!id || !action) {
-				return json({ error: "Missing subscription id or action" }, 400);
+				return json({ error: "Abonelik kimliği veya işlem eksik" }, 400);
 			}
 			return postSubscriptionAction(ctx, id, action, routeCtx);
 		},
@@ -2251,7 +2251,7 @@ export const adminApiRoutes = {
 	"admin/reviews/moderate": {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			const id = queryOrPath(routeCtx.request, "id", "reviews");
-			if (!id) return json({ error: "Missing review id" }, 400);
+			if (!id) return json({ error: "Yorum kimliği eksik" }, 400);
 			return postReviewModerate(getCtx(routeCtx, _c), id, routeCtx);
 		},
 	},
@@ -2284,11 +2284,11 @@ export const adminApiRoutes = {
 				return createVendor(ctx, routeCtx);
 			}
 			const id = queryOrPath(routeCtx.request, "id", "vendors");
-			if (!id) return json({ error: "Missing vendor id" }, 400);
+			if (!id) return json({ error: "Satıcı kimliği eksik" }, 400);
 			if (routeCtx.request.method === "PATCH") {
 				return patchVendor(ctx, id, routeCtx);
 			}
-			return json({ error: "Method not allowed" }, 405);
+			return json({ error: "Bu yöntem kullanılamaz" }, 405);
 		},
 	},
 	"admin/vendors/payout-banks": {
@@ -2304,7 +2304,7 @@ export const adminApiRoutes = {
 			if (!isAdmin(routeCtx)) return adminOnly("Only an admin can manage vendor payouts.");
 			if (!(await requireVendorRoutesEnabled(ctx))) return vendorRoutesOffResponse();
 			if (routeCtx.request.method !== "POST") {
-				return json({ error: "Method not allowed" }, 405);
+				return json({ error: "Bu yöntem kullanılamaz" }, 405);
 			}
 			return resolveProviderPayoutAccount(ctx, routeCtx);
 		},
@@ -2315,7 +2315,7 @@ export const adminApiRoutes = {
 			if (!isAdmin(routeCtx)) return adminOnly("Only an admin can manage vendor payouts.");
 			if (!(await requireVendorRoutesEnabled(ctx))) return vendorRoutesOffResponse();
 			if (routeCtx.request.method !== "POST") {
-				return json({ error: "Method not allowed" }, 405);
+				return json({ error: "Bu yöntem kullanılamaz" }, 405);
 			}
 			return createProviderPayoutAccount(ctx, routeCtx);
 		},
@@ -2325,7 +2325,7 @@ export const adminApiRoutes = {
 			const ctx = getCtx(routeCtx, _c);
 			if (!(await requireConnectEnabled(ctx))) return connectOffResponse();
 			const id = queryOrPath(routeCtx.request, "id", "vendors");
-			if (!id) return json({ error: "Missing vendor id" }, 400);
+			if (!id) return json({ error: "Satıcı kimliği eksik" }, 400);
 			return refreshVendorFromStripe(ctx, id);
 		},
 	},
@@ -2334,7 +2334,7 @@ export const adminApiRoutes = {
 			const ctx = getCtx(routeCtx, _c);
 			if (!(await requireConnectEnabled(ctx))) return connectOffResponse();
 			const id = queryOrPath(routeCtx.request, "id", "vendors");
-			if (!id) return json({ error: "Missing vendor id" }, 400);
+			if (!id) return json({ error: "Satıcı kimliği eksik" }, 400);
 			return getVendorPayouts(ctx, id, routeCtx.request);
 		},
 	},
@@ -2440,7 +2440,7 @@ export const adminApiRoutes = {
 		},
 	},
 
-	// Stripe health check — used by the Settings page "Test connection" button.
+	// Stripe health check — used by the Settings page "Bağlantıyı sına" button.
 	"admin/stripe/ping": {
 		handler: async (routeCtx: RouteContext, _c?: PluginContext) => {
 			if (!isAdmin(routeCtx)) return adminOnly("Only an admin can check payment settings.");
@@ -2467,7 +2467,7 @@ export const adminApiRoutes = {
 		},
 	},
 
-	// Any registered provider's "Test connection" button (Stripe keeps
+	// Any registered provider's "Bağlantıyı sına" button (Stripe keeps
 	// admin/stripe/ping). One read-only call with the saved credentials.
 	// Outcomes the button shows (no key saved, rejected, unreachable) are
 	// 200 with ok: false; only a bad request is an error status.

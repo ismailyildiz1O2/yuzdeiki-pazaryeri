@@ -16,6 +16,11 @@ import type {
 	VerifyWebhookResult,
 } from "./types";
 
+type MockSplitSettlement = Extract<
+	NormalizedPaymentEvent,
+	{ type: "charge.succeeded" }
+>["splitSettlement"];
+
 export interface MockPaymentProviderOptions {
 	id?: string;
 	supportedCurrencies?: string[];
@@ -29,6 +34,53 @@ export interface MockPaymentProviderOptions {
 	getPaymentStatusResult?: PaymentStatusResult;
 	/** Declare on-page checkout and return `on_page` results when asked. */
 	onPageCheckout?: boolean;
+}
+
+function readSplitSettlement(event: { splitSettlement?: unknown }): MockSplitSettlement {
+	const raw = event.splitSettlement;
+	if (!raw || typeof raw !== "object") return undefined;
+	const body = raw as {
+		allocations?: unknown;
+		platformRemainderMinor?: unknown;
+		providerFeeMinor?: unknown;
+		currency?: unknown;
+	};
+	if (!Array.isArray(body.allocations)) return undefined;
+	const allocations: Array<{ accountReference: string; amountMinor: number }> = [];
+	for (const row of body.allocations) {
+		if (!row || typeof row !== "object") return undefined;
+		const accountReference = (row as { accountReference?: unknown }).accountReference;
+		const amountMinor = (row as { amountMinor?: unknown }).amountMinor;
+		if (typeof accountReference !== "string" || accountReference.trim() === "") return undefined;
+		if (typeof amountMinor !== "number" || !Number.isSafeInteger(amountMinor) || amountMinor < 0) {
+			return undefined;
+		}
+		allocations.push({ accountReference: accountReference.trim(), amountMinor });
+	}
+	if (allocations.length === 0) return undefined;
+	const currency =
+		typeof body.currency === "string" && /^[A-Za-z]{3}$/.test(body.currency)
+			? body.currency.toUpperCase()
+			: undefined;
+	const platformRemainderMinor =
+		typeof body.platformRemainderMinor === "number" &&
+		Number.isSafeInteger(body.platformRemainderMinor) &&
+		body.platformRemainderMinor >= 0
+			? body.platformRemainderMinor
+			: undefined;
+	const providerFeeMinor =
+		typeof body.providerFeeMinor === "number" &&
+		Number.isSafeInteger(body.providerFeeMinor) &&
+		body.providerFeeMinor >= 0
+			? body.providerFeeMinor
+			: undefined;
+	return {
+		allocations,
+		...(platformRemainderMinor !== undefined ? { platformRemainderMinor } : {}),
+		...(providerFeeMinor !== undefined ? { providerFeeMinor } : {}),
+		...(currency ? { currency } : {}),
+		raw,
+	};
 }
 
 function appendQueryParam(urlString: string, key: string, value: string): string {
@@ -126,6 +178,7 @@ export function createMockPaymentProvider(
 						raw: event,
 					};
 				}
+				const splitSettlement = readSplitSettlement(event as { splitSettlement?: unknown });
 				return {
 					type: "charge.succeeded",
 					orderDraftId: event.orderDraftId ?? "",
@@ -137,6 +190,7 @@ export function createMockPaymentProvider(
 					currency: event.currency ?? "KES",
 					customer: { email: event.email ?? "test@example.com" },
 					channel: "Mock",
+					...(splitSettlement ? { splitSettlement } : {}),
 					raw: event,
 				};
 			}

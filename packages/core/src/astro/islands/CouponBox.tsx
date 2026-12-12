@@ -85,7 +85,7 @@ export default function CouponBox<C>({
 			);
 			return true;
 		} catch (err) {
-			setError(err instanceof Error ? err.message : "Network error");
+			setError(err instanceof Error ? err.message : "Ağ hatası");
 			return false;
 		} finally {
 			setBusy(false);
@@ -103,7 +103,7 @@ export default function CouponBox<C>({
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ code }),
 			}),
-			"Coupon rejected",
+			"Kupon kabul edilmedi",
 		);
 		if (ok) setDraft("");
 	}
@@ -114,26 +114,26 @@ export default function CouponBox<C>({
 				method: "DELETE",
 				credentials: "include",
 			}),
-			"Remove failed",
+			"Kaldırılamadı",
 		);
 	}
 
 	return (
 		<section className="dc-coupon">
-			<Heading>Coupon</Heading>
+			<Heading>Kupon</Heading>
 			{coupons.length > 0 && (
 				<ul className="dc-applied-coupons">
 					{coupons.map((c) => (
 						<li key={c.code}>
 							<code>{c.code}</code>{" "}
-							{c.freeShipping ? "(free shipping)" : `−${formatMoney(c.discountAmount, locale)}`}
+							{c.freeShipping ? "(ücretsiz kargo)" : `−${formatMoney(c.discountAmount, locale)}`}
 							<button
 								type="button"
 								onClick={() => remove(c.code)}
 								disabled={locked}
-								aria-label={`Remove coupon ${c.code}`}
+								aria-label={`${c.code} kuponunu kaldır`}
 							>
-								Remove
+								Kaldır
 							</button>
 						</li>
 					))}
@@ -141,7 +141,7 @@ export default function CouponBox<C>({
 			)}
 			<form onSubmit={apply} className="dc-coupon-form">
 				<label>
-					Have a code?{" "}
+					Kuponunuz var mı?{" "}
 					<input
 						type="text"
 						value={draft}
@@ -151,7 +151,7 @@ export default function CouponBox<C>({
 					/>
 				</label>
 				<button type="submit" disabled={locked || !draft.trim()}>
-					Apply
+					Uygula
 				</button>
 			</form>
 			{error && (

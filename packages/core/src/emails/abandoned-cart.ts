@@ -21,19 +21,19 @@ export function composeAbandonedCart(
 	const { cart, restoreUrl, siteName } = input;
 	const itemCount = cart.items.reduce((s, it) => s + it.quantity, 0);
 
-	const subject = `You left ${itemCount} item${itemCount === 1 ? "" : "s"} in your cart at ${siteName}`;
+	const subject = `${siteName} sepetinizde ${itemCount} ürün kaldı`;
 
 	const textLines = [
-		"Hi,",
+		"Merhaba,",
 		"",
-		`Looks like you left ${itemCount} item${itemCount === 1 ? "" : "s"} in your cart at ${siteName}:`,
+		`${siteName} sepetinizde ${itemCount} ürün duruyor:`,
 		...cart.items.map((it) => `  • ${it.quantity} × ${it.title}`),
 		"",
-		`Cart total: ${formatMoney(cart.total)}`,
+		`Sepet toplamı: ${formatMoney(cart.total)}`,
 		"",
-		`Jump back in: ${restoreUrl}`,
+		`Sepete dön: ${restoreUrl}`,
 		"",
-		"The link restores your cart with one click — no login needed.",
+		"Bağlantı sepetinizi tek tıkla geri getirir. Giriş gerekmez.",
 		"",
 		`— ${siteName}`,
 	];
@@ -50,26 +50,26 @@ export function composeAbandonedCart(
 		.join("");
 
 	const body = `
-	<h1>Still thinking it over?</h1>
-	<p>Looks like you left ${itemCount} item${itemCount === 1 ? "" : "s"} in your cart at <strong>${escapeHtml(siteName)}</strong>.</p>
+	<h1>Sepetiniz sizi bekliyor</h1>
+	<p><strong>${escapeHtml(siteName)}</strong> sepetinizde ${itemCount} ürün duruyor.</p>
 
 	<table class="lines" role="presentation">${itemRows}</table>
 
 	<table class="totals" role="presentation">
-		<tr class="grand"><td>Total</td><td class="amt">${escapeHtml(formatMoney(cart.total))}</td></tr>
+		<tr class="grand"><td>Toplam</td><td class="amt">${escapeHtml(formatMoney(cart.total))}</td></tr>
 	</table>
 
 	<p style="margin-top:20px;">
-		<a class="btn" href="${escapeHtml(restoreUrl)}">Resume checkout</a>
+		<a class="btn" href="${escapeHtml(restoreUrl)}">Ödemeye dön</a>
 	</p>
-	<p class="muted" style="margin-top:12px;">One click restores your cart — no login needed.</p>`;
+	<p class="muted" style="margin-top:12px;">Tek tık sepeti geri getirir. Giriş gerekmez.</p>`;
 
 	return {
 		subject,
 		text: textLines.join("\n"),
 		html: renderHtml({
 			siteName,
-			preheader: `Your cart total: ${formatMoney(cart.total)}`,
+			preheader: `Sepet toplamı: ${formatMoney(cart.total)}`,
 			body,
 		}),
 	};

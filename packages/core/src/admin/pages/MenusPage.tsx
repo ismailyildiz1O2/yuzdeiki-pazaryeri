@@ -85,14 +85,14 @@ async function parse<T>(res: Response, fallback: string): Promise<T> {
 async function listMenus(): Promise<MenuRow[]> {
 	return parse<MenuRow[]>(
 		await apiFetch(`${API_BASE}/menus`),
-		"Failed to load menus",
+		"Menüler yüklenemedi",
 	);
 }
 
 async function loadMenu(name: string): Promise<MenuWithItems> {
 	return parse<MenuWithItems>(
 		await apiFetch(`${API_BASE}/menus/${encodeURIComponent(name)}`),
-		"Failed to load menu",
+		"Menü yüklenemedi",
 	);
 }
 
@@ -106,7 +106,7 @@ async function createMenu(input: {
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(input),
 		}),
-		"Failed to create menu",
+		"Menü oluşturulamadı",
 	);
 }
 
@@ -120,7 +120,7 @@ async function updateMenu(
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(input),
 		}),
-		"Failed to update menu",
+		"Menü güncellenemedi",
 	);
 }
 
@@ -129,7 +129,7 @@ async function deleteMenu(name: string): Promise<void> {
 		`${API_BASE}/menus/${encodeURIComponent(name)}`,
 		{ method: "DELETE" },
 	);
-	if (!res.ok) await throwResponseError(res, "Failed to delete menu");
+	if (!res.ok) await throwResponseError(res, "Menü silinemedi");
 }
 
 async function createItem(
@@ -156,7 +156,7 @@ async function createItem(
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(body),
 		}),
-		"Failed to add item",
+		"Öğe eklenemedi",
 	);
 }
 
@@ -182,7 +182,7 @@ async function updateItem(
 				body: JSON.stringify(input),
 			},
 		),
-		"Failed to update item",
+		"Öğe güncellenemedi",
 	);
 }
 
@@ -191,7 +191,7 @@ async function deleteItem(menuName: string, itemId: string): Promise<void> {
 		`${API_BASE}/menus/${encodeURIComponent(menuName)}/items?id=${encodeURIComponent(itemId)}`,
 		{ method: "DELETE" },
 	);
-	if (!res.ok) await throwResponseError(res, "Failed to delete item");
+	if (!res.ok) await throwResponseError(res, "Öğe silinemedi");
 }
 
 async function reorderItems(
@@ -206,7 +206,7 @@ async function reorderItems(
 			body: JSON.stringify({ items }),
 		},
 	);
-	if (!res.ok) await throwResponseError(res, "Failed to reorder items");
+	if (!res.ok) await throwResponseError(res, "Sıra değiştirilemedi");
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -281,7 +281,7 @@ function collectDescendants(items: MenuItemRow[], rootId: string): Set<string> {
 }
 
 function describeItem(it: MenuItemRow): string {
-	if (it.type === "custom") return it.custom_url ?? "(no URL)";
+	if (it.type === "custom") return it.custom_url ?? "(adres yok)";
 	if (it.reference_collection && it.reference_id) {
 		return `${it.reference_collection} · ${it.reference_id}`;
 	}
@@ -483,7 +483,7 @@ export function MenusPage() {
 					}}
 				>
 					<Select
-						label="Menu"
+						label="Menü"
 						value={activeName ?? ""}
 						onChange={(e) => setActiveName(e.currentTarget.value || null)}
 						options={menus.map((m) => ({
@@ -493,7 +493,7 @@ export function MenusPage() {
 						disabled={menus.length === 0}
 					/>
 					<div style={{ display: "flex", gap: 6, marginTop: 14 }}>
-						<Button onClick={() => setCreatingMenu(true)}>New menu</Button>
+						<Button onClick={() => setCreatingMenu(true)}>Yeni menü</Button>
 						{activeName && (
 							<>
 								<Button onClick={() => setEditingMenuMeta(true)}>
@@ -506,18 +506,18 @@ export function MenusPage() {
 										const ok = await confirm({
 											title: `Delete menu "${activeName}"?`,
 											description:
-												"All items in this menu will be removed. This cannot be undone.",
-											confirmLabel: "Delete menu",
+												"Bu menüdeki tüm öğeler silinir. Geri alınamaz.",
+											confirmLabel: "Menüyü sil",
 											destructive: true,
 										});
 										if (!ok) return;
 										try {
 											await deleteMenu(activeName);
-											toast.success("Menu deleted");
+											toast.success("Menü silindi");
 											await reloadMenus();
 										} catch (err) {
 											toast.error(
-												"Delete failed",
+												"Silinemedi",
 												err instanceof Error ? err.message : undefined,
 											);
 										}
@@ -532,8 +532,8 @@ export function MenusPage() {
 
 				{menus.length === 0 && (
 					<EmptyState
-						title="No menus yet"
-						description="Create your first menu to start adding navigation links."
+						title="Henüz menü yok"
+						description="İlk menünüzü oluşturup bağlantı ekleyin."
 						action={
 							<Button variant="primary" onClick={() => setCreatingMenu(true)}>
 								New menu
@@ -564,8 +564,8 @@ export function MenusPage() {
 
 					{!loadingItems && flat.length === 0 && (
 						<EmptyState
-							title="No items yet"
-							description="Add a top-level item, then use the nest button to move items into sub-menus."
+							title="Henüz öğe yok"
+							description="Önce üst öğe ekleyin, sonra iç içe düğmesiyle alt menüye alın."
 						/>
 					)}
 
@@ -640,7 +640,7 @@ export function MenusPage() {
 												size="sm"
 												disabled={!canUp}
 												onClick={() => shift(it, -1)}
-												title="Move up"
+												title="Yukarı"
 											>
 												↑
 											</Button>
@@ -648,7 +648,7 @@ export function MenusPage() {
 												size="sm"
 												disabled={!canDown}
 												onClick={() => shift(it, 1)}
-												title="Move down"
+												title="Aşağı"
 											>
 												↓
 											</Button>
@@ -656,7 +656,7 @@ export function MenusPage() {
 												size="sm"
 												disabled={!canIndent}
 												onClick={() => indent(it)}
-												title="Nest under previous sibling"
+												title="Önceki kardeşin altına al"
 											>
 												→
 											</Button>
@@ -664,14 +664,14 @@ export function MenusPage() {
 												size="sm"
 												disabled={!canOutdent}
 												onClick={() => outdent(it)}
-												title="Move out of parent"
+												title="Üstten çıkar"
 											>
 												←
 											</Button>
 											<Button
 												size="sm"
 												onClick={() => setCreatingChildOf(it.id)}
-												title="Add child"
+												title="Alt öğe ekle"
 											>
 												+ child
 											</Button>
@@ -685,18 +685,18 @@ export function MenusPage() {
 													const ok = await confirm({
 														title: `Delete "${it.label}"?`,
 														description:
-															"Nested children will be removed too.",
-														confirmLabel: "Delete",
+															"Alt öğeler de silinir.",
+														confirmLabel: "Sil",
 														destructive: true,
 													});
 													if (!ok) return;
 													try {
 														await deleteItem(menu.name, it.id);
-														toast.success("Item deleted");
+														toast.success("Öğe silindi");
 														await reloadMenu();
 													} catch (err) {
 														toast.error(
-															"Delete failed",
+															"Silinemedi",
 															err instanceof Error ? err.message : undefined,
 														);
 													}
@@ -719,7 +719,7 @@ export function MenusPage() {
 					onClose={() => setCreatingMenu(false)}
 					onSave={async (input) => {
 						await createMenu({ name: input.name, label: input.label });
-						toast.success("Menu created");
+						toast.success("Menü oluşturuldu");
 						setCreatingMenu(false);
 						setActiveName(input.name);
 						await reloadMenus();
@@ -734,7 +734,7 @@ export function MenusPage() {
 					onClose={() => setEditingMenuMeta(false)}
 					onSave={async (input) => {
 						await updateMenu(menu.name, { label: input.label });
-						toast.success("Menu updated");
+						toast.success("Menü güncellendi");
 						setEditingMenuMeta(false);
 						await reloadMenus();
 						await reloadMenu();
@@ -767,7 +767,7 @@ export function MenusPage() {
 									cssClasses: input.cssClasses || undefined,
 									parentId: input.parentId,
 								});
-								toast.success("Item updated");
+								toast.success("Öğe güncellendi");
 							} else {
 								await createItem(menu.name, {
 									type: input.type,
@@ -783,14 +783,14 @@ export function MenusPage() {
 									titleAttr: input.titleAttr || undefined,
 									cssClasses: input.cssClasses || undefined,
 								});
-								toast.success("Item added");
+								toast.success("Öğe eklendi");
 							}
 							setEditingItem(null);
 							setCreatingChildOf(undefined);
 							await reloadMenu();
 						} catch (err) {
 							toast.error(
-								"Save failed",
+								"Kaydedilemedi",
 								err instanceof Error ? err.message : undefined,
 							);
 						}
@@ -827,7 +827,7 @@ function MenuMetaEditor({
 
 	return (
 		<Shell
-			title={mode === "create" ? "New menu" : `Rename "${initial?.name}"`}
+			title={mode === "create" ? "Yeni menü" : `Rename "${initial?.name}"`}
 			onClose={onClose}
 			saving={saving}
 			canSave={valid}
@@ -843,8 +843,8 @@ function MenuMetaEditor({
 		>
 			{mode === "create" && (
 				<FormField
-					label="Name (slug)"
-					description="Used by the theme to reference the menu. Letters, numbers, hyphens, underscores."
+					label="Ad (kısa ad)"
+					description="Temanın menüyü çağırması için. Harf, rakam, tire, alt çizgi."
 				>
 					<Input
 						value={name}
@@ -854,11 +854,11 @@ function MenuMetaEditor({
 					/>
 				</FormField>
 			)}
-			<FormField label="Label" description="Shown in the admin.">
+			<FormField label="Etiket" description="Yalnızca yönetimde görünür.">
 				<Input
 					value={label}
 					onChange={(e) => setLabel(e.currentTarget.value)}
-					placeholder="Primary navigation"
+					placeholder="Ana menü"
 					disabled={saving}
 				/>
 			</FormField>
@@ -924,7 +924,7 @@ function ItemEditor({
 
 	return (
 		<Shell
-			title={isEdit ? `Edit "${initial?.label}"` : "Add item"}
+			title={isEdit ? `Edit "${initial?.label}"` : "Öğe ekle"}
 			onClose={onClose}
 			saving={saving}
 			canSave={valid}
@@ -945,34 +945,34 @@ function ItemEditor({
 			}}
 		>
 			{!isEdit && (
-				<FormField label="Type">
+				<FormField label="Tür">
 					<Select
 						value={form.type}
 						onChange={(e) => set("type", e.currentTarget.value as MenuItemType)}
 						options={[
-							{ value: "custom", label: "Custom URL" },
-							{ value: "page", label: "Page" },
-							{ value: "post", label: "Post" },
-							{ value: "taxonomy", label: "Taxonomy term" },
-							{ value: "collection", label: "Collection" },
+							{ value: "custom", label: "Özel adres" },
+							{ value: "page", label: "Sayfa" },
+							{ value: "post", label: "Gönderi" },
+							{ value: "taxonomy", label: "Sınıflandırma terimi" },
+							{ value: "collection", label: "Koleksiyon" },
 						]}
 						disabled={saving}
 					/>
 				</FormField>
 			)}
 
-			<FormField label="Label">
+			<FormField label="Etiket">
 				<Input
 					value={form.label}
 					onChange={(e) => set("label", e.currentTarget.value)}
-					placeholder="Shop"
+					placeholder="Mağaza"
 					disabled={saving}
 				/>
 			</FormField>
 
 			<FormField
-				label="Parent"
-				description="Nest this item under another. Leave blank for a top-level link."
+				label="Üst"
+				description="Bu öğeyi başka birinin altına alın. Üst bağlantı için boş bırakın."
 			>
 				<Select
 					value={form.parentId ?? ""}
@@ -985,7 +985,7 @@ function ItemEditor({
 			{form.type === "custom" ? (
 				<FormField
 					label="URL"
-					description="Absolute URL, relative path, #fragment, mailto:, or tel: — no JavaScript allowed."
+					description="Mutlak adres, göreli yol, #parça, mailto: veya tel: — JavaScript olmaz."
 				>
 					<Input
 						value={form.customUrl}
@@ -997,7 +997,7 @@ function ItemEditor({
 			) : (
 				<>
 					<FormField
-						label="Reference collection"
+						label="Referans koleksiyonu"
 						description="The collection the referenced entry lives in (e.g. `pages`, `products`, `product_category`)."
 					>
 						<Input
@@ -1117,7 +1117,7 @@ function Shell({
 						disabled={!canSave || saving}
 						onClick={onSave}
 					>
-						{saving ? "Saving…" : "Save"}
+						{saving ? "Kaydediliyor…" : "Kaydet"}
 					</Button>
 				</div>
 			</div>

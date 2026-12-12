@@ -74,7 +74,7 @@ describe("checkout draft binding", () => {
 			ctx,
 		);
 		expect(add.status).toBe(400);
-		expect(await add.json()).toMatchObject({ error: "Choose a variant for this product" });
+		expect(await add.json()).toMatchObject({ error: "Bu ürün için bir seçenek seçin" });
 
 		await ctx.kv.set(`cart:${sessionId}`, ticketCart(sessionId));
 		const checkout = await checkoutRoutes["checkout/create-session"].handler(
@@ -160,7 +160,7 @@ describe("checkout draft binding", () => {
 
 		expect(response.status).toBe(409);
 		expect(await response.json()).toEqual({
-			error: "The selected payment provider is unavailable.",
+			error: "Seçilen ödeme sağlayıcısı kullanılamıyor.",
 		});
 		expect(checkoutCalls).toBe(0);
 		expect([...kvStore.keys()].some((key) => key.startsWith("draft:"))).toBe(false);

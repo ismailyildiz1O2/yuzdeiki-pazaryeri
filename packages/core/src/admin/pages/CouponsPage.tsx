@@ -28,11 +28,11 @@ import type { Coupon, DiscountType } from "../../types";
 import { T } from "../theme";
 
 const DISCOUNT_TYPES: { value: DiscountType; label: string }[] = [
-	{ value: "percent_cart", label: "% off cart" },
-	{ value: "fixed_cart", label: "$ off cart" },
-	{ value: "percent_product", label: "% off product" },
-	{ value: "fixed_product", label: "$ off product" },
-	{ value: "free_shipping", label: "Free shipping" },
+	{ value: "percent_cart", label: "% sepet indirimi" },
+	{ value: "fixed_cart", label: "sepetten tutar indirimi" },
+	{ value: "percent_product", label: "% ürün indirimi" },
+	{ value: "fixed_product", label: "üründen tutar indirimi" },
+	{ value: "free_shipping", label: "Ücretsiz kargo" },
 ];
 
 function isFixed(type: DiscountType): boolean {
@@ -73,7 +73,7 @@ export function CouponsPage() {
 
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-			<Card title="Coupons">
+			<Card title="Kuponlar">
 				<div
 					style={{
 						display: "flex",
@@ -87,8 +87,8 @@ export function CouponsPage() {
 				</div>
 				{coupons.length === 0 ? (
 					<EmptyState
-						title="No coupons yet"
-						description="Create a coupon to offer discounts at checkout."
+						title="Henüz kupon yok"
+						description="Ödemede indirim için bir kupon oluşturun."
 						action={
 							<Button variant="primary" onClick={() => setCreating(true)}>
 								Create first coupon
@@ -102,19 +102,19 @@ export function CouponsPage() {
 						columns={[
 							{
 								key: "code",
-								header: "Code",
+								header: "Kod",
 								render: (c) => <code>{c.code}</code>,
 							},
 							{
 								key: "type",
-								header: "Type",
+								header: "Tür",
 								render: (c) =>
 									DISCOUNT_TYPES.find((t) => t.value === c.discountType)?.label ??
 									c.discountType,
 							},
 							{
 								key: "value",
-								header: "Value",
+								header: "Değer",
 								render: (c) =>
 									isPercent(c.discountType)
 										? `${c.discountValue}%`
@@ -124,12 +124,12 @@ export function CouponsPage() {
 							},
 							{
 								key: "status",
-								header: "Status",
+								header: "Durum",
 								render: (c) => <StatusBadge status={c.status} />,
 							},
 							{
 								key: "used",
-								header: "Used",
+								header: "Kullanıldı",
 								render: (c) =>
 									c.usageLimit
 										? `${c.usageCount} / ${c.usageLimit}`
@@ -137,7 +137,7 @@ export function CouponsPage() {
 							},
 							{
 								key: "expiry",
-								header: "Expires",
+								header: "Bitiş",
 								render: (c) =>
 									c.endsAt
 										? new Date(c.endsAt).toLocaleDateString()
@@ -160,18 +160,18 @@ export function CouponsPage() {
 													description:
 														c.usageCount > 0
 															? `This coupon has been used ${c.usageCount} time(s). Deleting it won't revert those orders, but shoppers can't redeem it anymore.`
-															: "Customers will no longer be able to use this code.",
-													confirmLabel: "Delete",
+															: "Müşteriler bu kodu artık kullanamaz.",
+													confirmLabel: "Sil",
 													destructive: true,
 												});
 												if (!ok) return;
 												try {
 													await api.delete(`admin/coupons/item?id=${encodeURIComponent(c.id)}`);
-													toast.success("Coupon deleted");
+													toast.success("Kupon silindi");
 													await reload();
 												} catch (err) {
 													toast.error(
-														"Delete failed",
+														"Silinemedi",
 														err instanceof Error ? err.message : undefined,
 													);
 												}
@@ -200,17 +200,17 @@ export function CouponsPage() {
 						try {
 							if (editing) {
 								await api.post(`admin/coupons/item?id=${encodeURIComponent(editing.id)}`, payload);
-								toast.success("Coupon updated");
+								toast.success("Kupon güncellendi");
 							} else {
 								await api.post("admin/coupons", payload);
-								toast.success("Coupon created");
+								toast.success("Kupon oluşturuldu");
 							}
 							setEditing(null);
 							setCreating(false);
 							await reload();
 						} catch (err) {
 							toast.error(
-								"Save failed",
+								"Kaydedilemedi",
 								err instanceof Error ? err.message : undefined,
 							);
 						}
@@ -306,31 +306,31 @@ function CouponEditor({
 				}}
 			>
 				<h2 style={{ margin: "0 0 12px" }}>
-					{initial ? `Edit ${initial.code}` : "New coupon"}
+					{initial ? `Edit ${initial.code}` : "Yeni kupon"}
 				</h2>
 				<FormField
-					label="Code"
-					description="Uppercased automatically. Customers type this at checkout."
+					label="Kod"
+					description="Otomatik büyük harf olur. Müşteri ödemede bunu yazar."
 				>
 					<Input
 						value={code}
 						onChange={(e) => setCode(e.currentTarget.value.toUpperCase())}
-						placeholder="SUMMER25"
+						placeholder="YAZ25"
 						disabled={saving || !!initial}
 					/>
 				</FormField>
 				<FormField
-					label="Internal description"
-					description="Visible only in the admin."
+					label="İç açıklama"
+					description="Yalnızca yönetimde görünür."
 				>
 					<Input
 						value={description}
 						onChange={(e) => setDescription(e.currentTarget.value)}
-						placeholder="Summer seasonal launch"
+						placeholder="Yaz kampanyası"
 						disabled={saving}
 					/>
 				</FormField>
-				<FormField label="Discount type">
+				<FormField label="İndirim türü">
 					<Select
 						value={discountType}
 						options={DISCOUNT_TYPES}
@@ -339,7 +339,7 @@ function CouponEditor({
 					/>
 				</FormField>
 				{isPercent(discountType) && (
-					<FormField label="Percent off">
+					<FormField label="Yüzde indirim">
 						<NumberInput
 							value={percentValue}
 							onChange={(v) => setPercentValue(v ?? null)}
@@ -353,7 +353,7 @@ function CouponEditor({
 				)}
 				{isFixed(discountType) && (
 					<>
-						<FormField label="Amount off">
+						<FormField label="Tutar indirimi">
 							<NumberInput
 								value={fixedMajor}
 								onChange={(v) => setFixedMajor(v ?? null)}
@@ -364,8 +364,8 @@ function CouponEditor({
 							/>
 						</FormField>
 						<FormField
-							label="Currency"
-							description="Coupon only applies to carts in this currency."
+							label="Para birimi"
+							description="Kupon yalnızca bu para birimindeki sepetlerde geçerlidir."
 						>
 							<Combobox
 								value={currency}
@@ -376,19 +376,19 @@ function CouponEditor({
 						</FormField>
 					</>
 				)}
-				<FormField label="Status">
+				<FormField label="Durum">
 					<Select
 						value={status}
 						options={[
-							{ value: "active", label: "Active" },
-							{ value: "inactive", label: "Inactive" },
+							{ value: "active", label: "Aktif" },
+							{ value: "inactive", label: "Pasif" },
 						]}
 						onChange={(e) => setStatus(e.currentTarget.value as "active" | "inactive")}
 						disabled={saving}
 					/>
 				</FormField>
 				<div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-					<FormField label="Starts (optional)" style={{ flex: "1 1 200px" }}>
+					<FormField label="Başlangıç (isteğe bağlı)" style={{ flex: "1 1 200px" }}>
 						<Input
 							type="date"
 							value={startsAt}
@@ -396,7 +396,7 @@ function CouponEditor({
 							disabled={saving}
 						/>
 					</FormField>
-					<FormField label="Ends (optional)" style={{ flex: "1 1 200px" }}>
+					<FormField label="Bitiş (isteğe bağlı)" style={{ flex: "1 1 200px" }}>
 						<Input
 							type="date"
 							value={endsAt}
@@ -406,12 +406,12 @@ function CouponEditor({
 					</FormField>
 				</div>
 				{startsAt && endsAt && startsAt > endsAt && (
-					<Alert type="error" title="End date must be after start date." />
+					<Alert type="error" title="Bitiş, başlangıçtan sonra olmalıdır." />
 				)}
 				<div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
 					<FormField
-						label="Usage limit (total)"
-						description="Leave blank for unlimited."
+						label="Kullanım sınırı (toplam)"
+						description="Sınırsız için boş bırakın."
 						style={{ flex: "1 1 200px" }}
 					>
 						<NumberInput
@@ -423,8 +423,8 @@ function CouponEditor({
 						/>
 					</FormField>
 					<FormField
-						label="Per-customer limit"
-						description="Leave blank for unlimited."
+						label="Müşteri başı sınır"
+						description="Sınırsız için boş bırakın."
 						style={{ flex: "1 1 200px" }}
 					>
 						<NumberInput
@@ -438,13 +438,13 @@ function CouponEditor({
 				</div>
 				<div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 8 }}>
 					<Toggle
-						label="Cannot combine with other coupons"
+						label="Başka kuponla birleşmez"
 						checked={individualUse}
 						onChange={setIndividualUse}
 						disabled={saving}
 					/>
 					<Toggle
-						label="Exclude sale items"
+						label="İndirimli ürünleri hariç tut"
 						checked={excludeSaleItems}
 						onChange={setExcludeSaleItems}
 						disabled={saving}
@@ -501,7 +501,7 @@ function CouponEditor({
 							}
 						}}
 					>
-						{saving ? "Saving…" : initial ? "Save changes" : "Create"}
+						{saving ? "Kaydediliyor…" : initial ? "Değişiklikleri kaydet" : "Oluştur"}
 					</Button>
 				</div>
 			</div>
