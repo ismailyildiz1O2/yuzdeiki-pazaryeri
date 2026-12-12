@@ -131,6 +131,7 @@ export async function approveLedgerEntry(
 ): Promise<VendorLedgerEntry | null> {
 	const current = (await store(ctx).get(id)) as VendorLedgerEntry | null;
 	if (!current) return null;
+	if (current.status !== "pending") return null;
 	if (current.kind !== "hakedis") return { ...current, id };
 	const next: VendorLedgerEntry = {
 		...current,

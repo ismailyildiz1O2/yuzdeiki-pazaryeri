@@ -10,7 +10,7 @@ import type { PluginContext, RouteContext, StorageCollection } from "emdash";
 import { putVariant } from "../products/variants";
 import { randomId } from "../util/ids";
 import type { Vendor } from "../types";
-import { approveLedgerEntry, listVendorLedger } from "../vendors/ledger";
+import { approveLedgerEntry, listVendorLedger, type VendorLedgerEntry } from "../vendors/ledger";
 import {
 	approveIyzicoItem,
 	createIyzicoSubmerchant,
@@ -96,6 +96,28 @@ async function setSession(ctx: PluginContext, vendorId: string): Promise<string>
 function publicVendor(vendor: Vendor) {
 	const { ...rest } = vendor;
 	return rest;
+}
+
+const LEDGER_LOCK_MS = 2 * 60 * 1000;
+
+function ledgerLockKey(id: string): string {
+	return `ledgerApproveLock:${id}`;
+}
+
+/** True when this request owns the lock. A fresh lock, or a lost race, returns false. */
+async function claimLedgerLock(ctx: PluginContext, id: string): Promise<boolean> {
+	const key = ledgerLockKey(id);
+	const now = Date.now();
+	const current = await ctx.kv.getVersioned<{ at: number }>(key);
+	if (current && typeof current.value?.at === "number" && now - current.value.at < LEDGER_LOCK_MS) {
+		return false;
+	}
+	const claimed = await ctx.kv.compareAndSet(key, current?.revision ?? null, { at: now });
+	return claimed.applied;
+}
+
+async function releaseLedgerLock(ctx: PluginContext, id: string): Promise<void> {
+	await ctx.kv.delete(ledgerLockKey(id));
 }
 
 export const vendorPortalRoutes = {
@@ -376,43 +398,67 @@ export const vendorPortalRoutes = {
 		handler: async (routeCtx: RouteContext, ctx: PluginContext) => {
 			if (!isAdmin(routeCtx)) return json({ error: "Yalnızca yönetici" }, 403);
 			const body = (routeCtx.input ?? {}) as { id?: string };
-			const pending = (await (ctx.storage as unknown as { vendor_ledger: { get: (id: string) => Promise<unknown> } }).vendor_ledger.get(
-				String(body.id ?? ""),
-			)) as { providerId?: string; kind?: string; orderId?: string; amount?: { amount?: number }; vendorId?: string } | null;
-			if (pending?.providerId === "paytr" && pending.kind === "hakedis") {
+			const id = String(body.id ?? "");
+			const ledger = ctx.storage as unknown as {
+				vendor_ledger: {
+					get: (rowId: string) => Promise<VendorLedgerEntry | null>;
+					put: (rowId: string, row: VendorLedgerEntry) => Promise<void>;
+				};
+				orders: { get: (orderId: string) => Promise<Order | null> };
+			};
+			const pending = await ledger.vendor_ledger.get(id);
+			if (!pending) return json({ error: "Kayıt yok" }, 404);
+			if (pending.kind !== "hakedis") return json({ error: "Yalnızca hakediş onaylanır" }, 409);
+			if (pending.status !== "pending") return json({ error: "Bu kayıt zaten işlendi" }, 409);
+
+			const paytr = pending.providerId === "paytr";
+			const iyzicoCreds = pending.providerId === "iyzico" && pending.paymentTransactionId
+				? iyzicoCredentialsFromEnv(await loadPaymentProviderCredentials(ctx.kv, "iyzico"))
+				: null;
+			const callsProvider = paytr || Boolean(iyzicoCreds);
+			if (callsProvider && !(await claimLedgerLock(ctx, id))) {
+				return json({ error: "Onay zaten işleniyor" }, 409);
+			}
+			if (paytr) {
 				const creds = paytrCredentialsFromEnv(await loadPaymentProviderCredentials(ctx.kv, "paytr"));
-				const order = (await (ctx.storage as unknown as { orders: { get: (id: string) => Promise<Order | null> } }).orders.get(
-					String(pending.orderId ?? ""),
-				)) as Order | null;
+				const order = await ledger.orders.get(String(pending.orderId ?? ""));
 				const vendor = pending.vendorId ? ((await vendors(ctx).get(pending.vendorId)) as Vendor | null) : null;
 				if (!creds || !order || !vendor?.iban) {
+					await releaseLedgerLock(ctx, id);
 					return json({ error: "PayTR transferi için anahtar, sipariş ve IBAN gerekli" }, 409);
 				}
-				const transfer = await requestPaytrTransfer(ctx, creds, {
-					merchantOid: order.paymentReference || order.id,
-					transId: String(body.id ?? ""),
-					submerchantAmountMinor: pending.amount?.amount ?? 0,
-					totalAmountMinor: order.total.amount,
-					transferName: vendor.companyTitle || vendor.name,
-					transferIban: vendor.iban,
-				});
-				if (!transfer.ok) return json({ error: transfer.error }, 502);
+				let transfer: { ok: true; transId: string } | { ok: false; error: string };
+				try {
+					transfer = await requestPaytrTransfer(ctx, creds, {
+						merchantOid: order.paymentReference || order.id,
+						transId: id,
+						submerchantAmountMinor: pending.amount?.amount ?? 0,
+						totalAmountMinor: order.total.amount,
+						transferName: vendor.companyTitle || vendor.name,
+						transferIban: vendor.iban,
+					});
+				} catch (err) {
+					await releaseLedgerLock(ctx, id);
+					return json({ error: err instanceof Error ? err.message : "PayTR transferi başarısız" }, 502);
+				}
+				if (!transfer.ok) {
+					await releaseLedgerLock(ctx, id);
+					return json({ error: transfer.error }, 502);
+				}
 			}
-			const entry = await approveLedgerEntry(ctx, String(body.id ?? ""));
-			if (!entry) return json({ error: "Kayıt yok" }, 404);
+			if (pending.providerId === "iyzico" && pending.paymentTransactionId && iyzicoCreds) {
+				try {
+					await approveIyzicoItem(ctx, iyzicoCreds, pending.paymentTransactionId);
+				} catch (err) {
+					await releaseLedgerLock(ctx, id);
+					return json({ error: err instanceof Error ? err.message : "Hakediş onayı başarısız" }, 502);
+				}
+			}
+			const entry = await approveLedgerEntry(ctx, id);
+			if (!entry) return json({ error: "Bu kayıt zaten işlendi" }, 409);
 			if (entry.providerId === "paytr") {
-				const withTransfer = { ...entry, paymentTransactionId: String(body.id ?? entry.id) };
-				await (
-					ctx.storage as unknown as {
-						vendor_ledger: { put: (id: string, row: unknown) => Promise<void> };
-					}
-				).vendor_ledger.put(entry.id, withTransfer);
-			}
-			if (entry.paymentTransactionId && entry.providerId === "iyzico") {
-				const creds = iyzicoCredentialsFromEnv(
-					await loadPaymentProviderCredentials(ctx.kv, "iyzico"),
-				);
-				if (creds) await approveIyzicoItem(ctx, creds, entry.paymentTransactionId);
+				const withTransfer = { ...entry, paymentTransactionId: id || entry.id };
+				await ledger.vendor_ledger.put(entry.id, withTransfer);
 			}
 			return json({ entry });
 		},
