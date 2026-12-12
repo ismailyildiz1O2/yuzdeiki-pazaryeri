@@ -225,6 +225,48 @@ export async function loginWithPassword(
 	return apiSuccess({ success: true });
 }
 
+export async function setupAlreadyFinished(db: Db): Promise<boolean> {
+	try {
+		const counted = await (
+			db as unknown as {
+				selectFrom: (table: "users") => {
+					select: (cols: (eb: { fn: { countAll: () => { as: (name: string) => unknown } } }) => unknown) => {
+						executeTakeFirst: () => Promise<{ count?: number | string } | undefined>;
+					};
+				};
+			}
+		)
+			.selectFrom("users")
+			.select((eb) => eb.fn.countAll().as("count"))
+			.executeTakeFirst();
+		if (Number(counted?.count ?? 0) > 0) return true;
+	} catch {
+		// The users table is created on the first request. Until then, nobody is an admin.
+	}
+	try {
+		const row = await (
+			db as unknown as {
+				selectFrom: (table: "options") => {
+					select: (cols: ["value"]) => {
+						where: (col: "name", op: "=", value: string) => {
+							executeTakeFirst: () => Promise<{ value: string } | undefined>;
+						};
+					};
+				};
+			}
+		)
+			.selectFrom("options")
+			.select(["value"])
+			.where("name", "=", "emdash:setup_complete")
+			.executeTakeFirst();
+		if (!row) return false;
+		const parsed = JSON.parse(row.value);
+		return parsed === true || parsed === "true";
+	} catch {
+		return false;
+	}
+}
+
 export async function setupWithPassword(
 	db: Db,
 	session: { regenerate: () => Promise<void>; set: (key: "user", value: { id: string }) => void },

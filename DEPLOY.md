@@ -134,6 +134,15 @@ bunx emdash migrate --from-config --d1 yuzdeiki-db --wrangler-config dist/server
 
 İlk yönetici ve örnek katalog kurulum sihirbazındadır. Ayrı bir `emdash seed` adımı uzaktaki D1’e yazamaz; sihirbaz tohumu Workers üzerinden uygular.
 
+Kurulum kodunu **ilk deploy’dan önce** yazın. Değeri `wrangler.jsonc` içine koymayın:
+
+```sh
+cd apps/yuzdeiki
+bunx wrangler secret put ADMIN_SETUP_TOKEN
+```
+
+Kod yoksa kurulum kapalıdır: şifre formu ve EmDash’in kendi kurulum sayfası ile API’leri 403 döner. Deploy biter bitmez kurulumu tamamlayın. Sayfayı `https://<sizin-alan-adiniz>/_emdash/admin/setup?kurulum=<kod>` ile açın; adres çubuğundaki kod çereze alınır ve URL’den düşer. **E-posta ve şifre ile kur** formunda **Kurulum kodu** alanını da doldurun. Yönetici oluştuktan sonra kurulum çağrıları 409 döner.
+
 1. `https://<sizin-alan-adiniz>/_emdash/admin` adresini açın. Sizi `/_emdash/admin/setup` sayfasına alır.
 2. Site adı **Yüzde İki** kalsın. “Sample content” seçili olsun. **Continue**.
 3. E-posta ve ad yazın. **Continue**.

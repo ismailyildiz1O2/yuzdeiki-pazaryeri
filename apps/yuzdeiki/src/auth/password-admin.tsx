@@ -54,6 +54,7 @@ export function LoginButton() {
 	const [email, setEmail] = useState("");
 	const [name, setName] = useState("");
 	const [password, setPassword] = useState("");
+	const [setupToken, setSetupToken] = useState("");
 	const [error, setError] = useState("");
 	const [info, setInfo] = useState("");
 	const [busy, setBusy] = useState(false);
@@ -81,6 +82,7 @@ export function LoginButton() {
 				email,
 				name,
 				password,
+				...(setup ? { setupToken } : {}),
 			});
 			if (!result.ok) {
 				setError(result.message || "Giriş yapılamadı");
@@ -98,6 +100,9 @@ export function LoginButton() {
 			<Field label="E-posta" type="email" value={email} onChange={setEmail} autoComplete="username" />
 			{setup ? (
 				<Field label="Ad" type="text" value={name} onChange={setName} autoComplete="name" />
+			) : null}
+			{setup ? (
+				<Field label="Kurulum kodu" type="password" value={setupToken} onChange={setSetupToken} autoComplete="off" />
 			) : null}
 			{forgot && !setup ? null : (
 				<Field
