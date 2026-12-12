@@ -18,7 +18,8 @@
 		"cf:d1:create": "wrangler d1 create yuzdeiki",
 		"cf:d1:seed": "node scripts/cf-d1-seed.mjs",
 		"cf:d1:seed:local": "node scripts/cf-d1-dump.mjs && wrangler d1 execute yuzdeiki --local --file=.emdash/d1-seed.sql",
-		"typecheck": "astro check"
+		"typecheck": "astro check",
+		"test": "bun test"
 	},
 	"emdash": {
 		"label": "Yüzde İki",

@@ -32,6 +32,11 @@ import {
 
 const COOKIE = "dc_vendor";
 const AUTH_PREFIX = "vendorAuth:";
+const APPLY_LIMIT = 3;
+const APPLY_WINDOW_MS = 60 * 60 * 1000;
+const FIELD_MAX = 200;
+const ADDRESS_MAX = 500;
+const APPLY_BODY_MAX = 4 * 1024;
 
 type VendorStore = StorageCollection<Vendor>;
 
@@ -93,6 +98,46 @@ async function setSession(ctx: PluginContext, vendorId: string): Promise<string>
 	return `${COOKIE}=${encodeURIComponent(`${body}.${sig}`)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 14}`;
 }
 
+function clientIp(request: Request): string {
+	const cf = request.headers.get("cf-connecting-ip");
+	if (cf?.trim()) return cf.trim();
+	const forwarded = request.headers.get("x-forwarded-for");
+	if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
+	return "local";
+}
+
+interface WindowCounter {
+	count: number;
+	resetAt: number;
+}
+
+/** True when this request is still inside the limit. The counter is stored with its expiry. */
+async function allowWindow(
+	kv: PluginContext["kv"],
+	key: string,
+	limit: number,
+	windowMs: number,
+): Promise<boolean> {
+	const now = Date.now();
+	const current = await kv.get<WindowCounter>(key);
+	if (!current || current.resetAt <= now) {
+		await kv.set(key, { count: 1, resetAt: now + windowMs });
+		return true;
+	}
+	if (current.count >= limit) return false;
+	await kv.set(key, { count: current.count + 1, resetAt: current.resetAt });
+	return true;
+}
+
+function fieldTooLong(body: Record<string, unknown>): boolean {
+	for (const [key, value] of Object.entries(body)) {
+		if (typeof value !== "string") continue;
+		const max = key === "address" ? ADDRESS_MAX : FIELD_MAX;
+		if (value.length > max) return true;
+	}
+	return false;
+}
+
 function publicVendor(vendor: Vendor) {
 	const { ...rest } = vendor;
 	return rest;
@@ -124,8 +169,10 @@ export const vendorPortalRoutes = {
 	"vendor/apply": {
 		public: true,
 		methods: ["POST"] as const,
+		request: { body: "json" as const, maxBytes: APPLY_BODY_MAX },
 		handler: async (routeCtx: RouteContext, ctx: PluginContext) => {
 			const body = (routeCtx.input ?? {}) as Record<string, unknown>;
+			if (fieldTooLong(body)) return json({ error: "Alan çok uzun" }, 400);
 			const name = String(body.name ?? "").trim();
 			const email = String(body.email ?? "").trim().toLowerCase();
 			const password = String(body.password ?? "");
@@ -133,6 +180,8 @@ export const vendorPortalRoutes = {
 				return json({ error: "Ad ve geçerli e-posta gerekli" }, 400);
 			}
 			if (password.length < 8) return json({ error: "Şifre en az 8 karakter olmalı" }, 400);
+			const allowed = await allowWindow(ctx.kv, `vendorApplyRate:${clientIp(routeCtx.request)}`, APPLY_LIMIT, APPLY_WINDOW_MS);
+			if (!allowed) return json({ error: "Çok fazla başvuru. Bir saat sonra yeniden deneyin." }, 429);
 			const existing = await vendors(ctx).query({ where: { email }, limit: 1 });
 			if (existing.items.length > 0) return json({ error: "Bu e-posta ile başvuru var" }, 409);
 			const id = randomId();
@@ -178,10 +227,12 @@ export const vendorPortalRoutes = {
 			const body = (routeCtx.input ?? {}) as { email?: string; password?: string };
 			const email = String(body.email ?? "").trim().toLowerCase();
 			const password = String(body.password ?? "");
+			const now = Date.now();
 			const failKey = `vendorAuthFail:${email}`;
-			const storedFail = (await ctx.kv.get<LockoutState>(failKey)) ?? emptyLockout();
-			const gate = assessLockout(storedFail, Date.now());
-			if (gate.locked) {
+			const ipKey = `vendorAuthFailIp:${clientIp(routeCtx.request)}`;
+			const emailGate = assessLockout((await ctx.kv.get<LockoutState>(failKey)) ?? emptyLockout(), now);
+			const ipGate = assessLockout((await ctx.kv.get<LockoutState>(ipKey)) ?? emptyLockout(), now);
+			if (emailGate.locked || ipGate.locked) {
 				return json({ error: "Çok fazla deneme. 15 dakika sonra yeniden deneyin." }, 429);
 			}
 			const found = await vendors(ctx).query({ where: { email }, limit: 1 });
@@ -196,10 +247,14 @@ export const vendorPortalRoutes = {
 			const dummy = await dummyPasswordHash();
 			const ok = await verifyPassword(password, auth?.salt ?? dummy.salt, auth?.hash ?? dummy.hash);
 			const signedIn = ok && !!auth && !!vendor;
-			const next = recordAttempt(gate.state, Date.now(), signedIn);
+			const next = recordAttempt(emailGate.state, now, signedIn);
+			const nextIp = recordAttempt(ipGate.state, now, signedIn);
 			await ctx.kv.set(failKey, next);
+			await ctx.kv.set(ipKey, nextIp);
 			if (!signedIn || !vendor) {
-				const locked = next.lockedUntil != null && Date.now() < next.lockedUntil;
+				const locked =
+					(next.lockedUntil != null && now < next.lockedUntil) ||
+					(nextIp.lockedUntil != null && now < nextIp.lockedUntil);
 				return json(
 					{ error: locked ? "Çok fazla deneme. 15 dakika sonra yeniden deneyin." : "E-posta veya şifre hatalı" },
 					locked ? 429 : 401,

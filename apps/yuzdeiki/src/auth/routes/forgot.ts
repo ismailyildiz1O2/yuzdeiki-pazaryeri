@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getPublicOrigin } from "emdash/api/route-utils";
 import {
+	clientAddress,
 	jsonError,
 	normalizeEmail,
 	readBody,
@@ -19,5 +20,5 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
 	const email = normalizeEmail(body.email);
 	if (!email.includes("@")) return jsonError("Geçerli bir e-posta yazın", 400);
 	const origin = getPublicOrigin(url, store.emdash?.config);
-	return requestReset(db, store.emdash?.email, email, origin);
+	return requestReset(db, store.emdash?.email, email, origin, clientAddress(request));
 };

@@ -32,6 +32,11 @@ const STORAGE = {
 const RESET_TTL_MS = 30 * 60 * 1000;
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 200;
+const FORGOT_IP_LIMIT = 5;
+const FORGOT_IP_WINDOW_MS = 60 * 60 * 1000;
+const FORGOT_EMAIL_WINDOW_MS = 15 * 60 * 1000;
+
+export const FORGOT_RESET_MESSAGE = "Hesap varsa sıfırlama bağlantısı gönderildi.";
 
 export interface CredentialRecord {
 	userId: string;
@@ -276,11 +281,52 @@ export async function changePassword(
 	return apiSuccess({ success: true, created: !stored });
 }
 
+interface WindowCounter {
+	count: number;
+	resetAt: number;
+}
+
+async function allowStoredWindow(
+	db: Db,
+	key: string,
+	limit: number,
+	windowMs: number,
+): Promise<boolean> {
+	const now = Date.now();
+	const current = (await storage(db).attempts.get(key)) as WindowCounter | null;
+	if (!current || typeof current.resetAt !== "number" || current.resetAt <= now) {
+		await storage(db).attempts.put(key, { count: 1, resetAt: now + windowMs });
+		return true;
+	}
+	if (current.count >= limit) return false;
+	await storage(db).attempts.put(key, { count: current.count + 1, resetAt: current.resetAt });
+	return true;
+}
+
+async function purgeExpiredResets(db: Db): Promise<void> {
+	const now = Date.now();
+	const page = await storage(db).resets.query({ limit: 200 });
+	for (const row of page.items) {
+		const data = row.data as Partial<ResetRecord> | null;
+		if (data && typeof data.expiresAt === "number" && data.expiresAt < now) {
+			await storage(db).resets.delete(row.id);
+		}
+	}
+}
+
+function forgotOk(): Response {
+	return apiSuccess({
+		success: true,
+		message: FORGOT_RESET_MESSAGE,
+	});
+}
+
 export async function requestReset(
 	db: Db,
 	emailApi: NonNullable<EmDashLocals["emdash"]>["email"],
 	email: string,
 	origin: string,
+	ip: string,
 ): Promise<Response> {
 	if (!emailApi?.isAvailable()) {
 		return jsonError(
@@ -288,6 +334,12 @@ export async function requestReset(
 			503,
 		);
 	}
+	const ipAllowed = await allowStoredWindow(db, `forgotIp:${ip}`, FORGOT_IP_LIMIT, FORGOT_IP_WINDOW_MS);
+	const emailAllowed = ipAllowed
+		? await allowStoredWindow(db, `forgotEmail:${email}`, 1, FORGOT_EMAIL_WINDOW_MS)
+		: false;
+	await purgeExpiredResets(db);
+	if (!ipAllowed || !emailAllowed) return forgotOk();
 	const user = await findUserByEmail(db, email);
 	const stored = user ? await storage(db).credentials.get(email) : null;
 	if (user && stored) {
@@ -307,10 +359,7 @@ export async function requestReset(
 			"system",
 		);
 	}
-	return apiSuccess({
-		success: true,
-		message: "Hesap varsa sıfırlama bağlantısı gönderildi.",
-	});
+	return forgotOk();
 }
 
 export async function resetWithToken(db: Db, token: string, password: string): Promise<Response> {

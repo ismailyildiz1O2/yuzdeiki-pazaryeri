@@ -38,6 +38,18 @@
 			"binding": "SESSION",
 			"id": "00000000000000000000000000000001"
 		}
+	],
+	// 10-second burst limit. Hourly form limits are counted in plugin KV / D1
+	// because this binding only allows a 10 or 60 second window.
+	"ratelimits": [
+		{
+			"name": "YUZDEIKI_FORM_LIMIT",
+			"namespace_id": "1001",
+			"simple": {
+				"limit": 10,
+				"period": 10
+			}
+		}
 	]
 	// Secrets (wrangler secret put, not this file):
 	//   EMDASH_AUTH_SECRET
