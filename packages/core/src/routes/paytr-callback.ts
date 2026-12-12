@@ -5,12 +5,17 @@
  */
 
 import type { PluginContext, RouteContext } from "emdash";
+import { timingSafeEqualBytes } from "../auth/password";
 import { paytrCallbackHashSource, paytrCredentialsFromEnv, paytrHmacBase64 } from "../payment-provider/paytr";
 import { loadPaymentProviderCredentials } from "../payment-provider/credentials";
 import {
 	handleNormalizedChargeFailed,
 	handleNormalizedChargeSucceeded,
 } from "./webhook";
+
+export function paytrNotificationHashMatches(actual: string, expected: string): boolean {
+	return timingSafeEqualBytes(new TextEncoder().encode(actual), new TextEncoder().encode(expected));
+}
 
 function ok(): Response {
 	return new Response("OK", { status: 200, headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -42,7 +47,7 @@ export const paytrCallbackRoutes = {
 					totalAmount,
 				}),
 			);
-			if (hash !== expected) {
+			if (!paytrNotificationHashMatches(hash, expected)) {
 				return new Response("PAYTR notification failed: bad hash", { status: 400 });
 			}
 			const eventBase = {

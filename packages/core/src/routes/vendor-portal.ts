@@ -95,7 +95,7 @@ async function setSession(ctx: PluginContext, vendorId: string): Promise<string>
 	const exp = Date.now() + 1000 * 60 * 60 * 24 * 14;
 	const body = `${vendorId}|${exp}`;
 	const sig = await hmacHex(await sessionSecret(ctx), body);
-	return `${COOKIE}=${encodeURIComponent(`${body}.${sig}`)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 14}`;
+	return `${COOKIE}=${encodeURIComponent(`${body}.${sig}`)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${60 * 60 * 24 * 14}`;
 }
 
 function clientIp(request: Request): string {
