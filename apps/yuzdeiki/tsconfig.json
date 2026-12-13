@@ -4,5 +4,5 @@
 		"types": ["node"],
 		"jsx": "react-jsx"
 	},
-	"include": ["src", ".astro/types.d.ts", "emdash-env.d.ts"]
+	"include": ["src", ".astro/types.d.ts", "emdash-env.d.ts", "cloudflare-workers.d.ts"]
 }
