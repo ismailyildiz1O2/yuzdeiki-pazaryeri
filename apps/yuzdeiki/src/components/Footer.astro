@@ -55,10 +55,10 @@ const accountFallback: SimpleMenuItem[] = [
 	{ label: "Satıcı girişi", url: "/satici/giris" },
 ];
 const helpFallback: SimpleMenuItem[] = [
-	{ label: "Sık sorulanlar", url: "/yasal/on-bilgilendirme" },
-	{ label: "Kargo", url: "/yasal/mesafeli-satis" },
+	{ label: "Sık sorulanlar", url: "/yardim" },
+	{ label: "Kargo", url: "/yardim#kargo" },
 	{ label: "İade", url: "/yasal/iade" },
-	{ label: "İletişim", url: "/satici/basvuru" },
+	{ label: "İletişim", url: "/iletisim" },
 ];
 const [shopMenu, accountMenu, helpMenu, legalItems] = await Promise.all([
 	safeMenu("footer-shop"),
@@ -68,7 +68,17 @@ const [shopMenu, accountMenu, helpMenu, legalItems] = await Promise.all([
 ]);
 const shopItems = shopMenu.length > 0 ? shopMenu : shopFallback;
 const accountItems = accountMenu.length > 0 ? accountMenu : accountFallback;
-const helpItems = helpMenu.length > 0 ? helpMenu : helpFallback;
+// Menus stored in the database may still carry the old placeholder targets.
+// Remap only those exact label + old-target pairs so admin edits are kept otherwise.
+const helpRemap: Record<string, { from: string; to: string }> = {
+	"Sık sorulanlar": { from: "/yasal/on-bilgilendirme", to: "/yardim" },
+	"Kargo": { from: "/yasal/mesafeli-satis", to: "/yardim#kargo" },
+	"İletişim": { from: "/satici/basvuru", to: "/iletisim" },
+};
+const helpItems = (helpMenu.length > 0 ? helpMenu : helpFallback).map((item) => {
+	const fix = helpRemap[item.label.trim()];
+	return fix && item.url === fix.from ? { ...item, url: fix.to } : item;
+});
 
 const yasal: SimpleMenuItem[] = [
 	{ label: "KVKK Aydınlatma", url: "/yasal/kvkk" },
@@ -76,13 +86,17 @@ const yasal: SimpleMenuItem[] = [
 	{ label: "Mesafeli Satış Sözleşmesi", url: "/yasal/mesafeli-satis" },
 	{ label: "Ön Bilgilendirme", url: "/yasal/on-bilgilendirme" },
 	{ label: "İade ve Cayma", url: "/yasal/iade" },
-	{ label: "Satıcı Sözleşmesi", url: "/yasal/satici-sozlesmesi" },
+	{ label: "Satıcı Sözleşmesi", url: "/yasal/satici" },
 ];
+// DB'de kayıtlı eski adres (/yasal/satici-sozlesmesi) yönlendirmeye gidiyor; doğrudan sayfaya bağla.
+const legalFixed = (legalItems.length > 0 ? legalItems : yasal).map((item) =>
+	/^\/yasal\/satici-sozlesmesi\/?$/.test(item.url) ? { ...item, url: "/yasal/satici" } : item,
+);
 const columns: Array<{ heading: string; links: SimpleMenuItem[] }> = [
 	{ heading: "Mağaza", links: shopItems },
 	{ heading: "Hesap", links: accountItems },
 	{ heading: "Yardım", links: helpItems },
-	{ heading: "Yasal", links: legalItems.length > 0 ? legalItems : yasal },
+	{ heading: "Yasal", links: legalFixed },
 ].filter((c) => c.links.length > 0);
 
 // ── Editorial copy (singleton site_text.main) ──────────────────────────────
@@ -92,15 +106,6 @@ const t = (siteText?.data ?? {}) as Record<string, unknown>;
 // Footer tagline: editor can override per-footer via site_text, otherwise
 // use the global tagline from Site Settings. Empty string is fine.
 const tagline = String(t.footer_tagline ?? meta.tagline ?? "");
-const newsletterTitle = String(t.footer_newsletter_title ?? "Haberdar olun");
-const newsletterBody = String(
-	t.footer_newsletter_body ??
-		"Yeni ürünler ve kampanyalar.",
-);
-const newsletterPlaceholder = String(
-	t.footer_newsletter_placeholder ?? "e-posta@adresiniz.com",
-);
-const newsletterCta = String(t.footer_newsletter_cta ?? "Kaydol");
 // Copyright template: `{year}` and `{title}` are replaced at render time so
 // editors can customise the template without the site name ever being
 // hard-coded. Default template reads the site title from settings.
@@ -111,7 +116,22 @@ const copyrightHtml = copyrightTemplate
 	.replace("{year}", String(year))
 	.replace("{title}", meta.title);
 
-const { instagram, twitter, pinterest } = meta.social;
+// Placeholder links that only point at a network's home page are not shown.
+const realSocial = (url: string | undefined | null): string | undefined => {
+	if (!url) return undefined;
+	try {
+		const u = new URL(url);
+		const host = u.hostname.replace(/^www\./, "");
+		const generic = ["instagram.com", "x.com", "twitter.com", "pinterest.com"];
+		if (generic.includes(host) && (u.pathname === "/" || u.pathname === "")) return undefined;
+	} catch {
+		return undefined;
+	}
+	return url;
+};
+const instagram = realSocial(meta.social.instagram);
+const twitter = realSocial(meta.social.twitter);
+const pinterest = realSocial(meta.social.pinterest);
 ---
 
 <footer class="site-footer">
@@ -164,38 +184,21 @@ const { instagram, twitter, pinterest } = meta.social;
       </div>
     ))}
 
-    <!-- Newsletter -->
-    <div class="footer-newsletter">
-      <h3 class="footer-col-heading">{newsletterTitle}</h3>
-      <p>{newsletterBody}</p>
-      <form class="newsletter-form" onsubmit="return false;">
-        <input
-          type="email"
-          placeholder={newsletterPlaceholder}
-          aria-label="Bülten e-postası"
-          autocomplete="email"
-        />
-        <button type="submit">{newsletterCta}</button>
-      </form>
-    </div>
-
   </div>
 
   <div class="container trust-row">
     <span>Güvenli alışveriş</span>
     <span>KDV dahil fiyat</span>
     <span>14 gün cayma</span>
-    <span class="store-badge">App Store</span>
-    <span class="store-badge">Google Play</span>
   </div>
 
   <!-- Bottom bar -->
   <div class="footer-bottom">
     <div class="container footer-bottom-row">
       <p set:html={copyrightHtml} />
-      {legalItems.length > 0 && (
+      {legalFixed.length > 0 && (
         <nav aria-label="Yasal">
-          {legalItems.map((link) => (
+          {legalFixed.map((link) => (
             <a href={link.url}>{link.label}</a>
           ))}
         </nav>
@@ -216,7 +219,7 @@ const { instagram, twitter, pinterest } = meta.social;
 
   .footer-inner {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1fr 1.6fr;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
     gap: 3rem;
     padding-top: 4rem;
     padding-bottom: 4rem;
