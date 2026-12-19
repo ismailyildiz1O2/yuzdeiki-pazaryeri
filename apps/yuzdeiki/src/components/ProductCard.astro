@@ -13,6 +13,7 @@ interface Props {
 	category?: string;
 	grad?: string;
 	image?: string | null;
+	outOfStock?: boolean;
 }
 
 const {
@@ -25,6 +26,7 @@ const {
 	category = "",
 	grad,
 	image = null,
+	outOfStock = false,
 } = Astro.props;
 
 const code = currency ?? (prices ? Object.keys(prices)[0] : undefined);
@@ -62,9 +64,9 @@ const freeShip = (raw?.amount ?? 0) >= 150_000;
 		</p>
 		<div class="hb-badges">
 			{freeShip ? <span class="hb-badge">Kargo bedava</span> : <span class="hb-badge alt">Kargo satıcıya göre</span>}
-			<span class="hb-badge">Kargoya hazır</span>
+			{outOfStock ? <span class="hb-badge alt">Tükendi</span> : <span class="hb-badge">Kargoya hazır</span>}
 		</div>
 		{brand ? <p class="hb-seller">Satıcı: {brand}</p> : null}
-		<AddToCart productId={productId} label="Sepete ekle" />
+		{outOfStock ? null : <AddToCart productId={productId} label="Sepete ekle" />}
 	</div>
 </article>

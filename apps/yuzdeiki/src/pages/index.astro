@@ -21,6 +21,7 @@ const cards = products.map((p) => ({
 	category: String(p.data.category_slug ?? ""),
 	featured: Boolean(p.data.featured),
 	image: coverSrc(p.data.featured_image ?? p.data.gallery_2),
+	outOfStock: p.data.stock_status === "outofstock",
 }));
 const deals = cards.filter((c) => c.featured).concat(cards).slice(0, 8);
 const popular = cards.slice().reverse().slice(0, 8);

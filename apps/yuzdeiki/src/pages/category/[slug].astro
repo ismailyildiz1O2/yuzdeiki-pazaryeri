@@ -116,6 +116,7 @@ const otherCategories = allTerms
                   category={String(p.data.category_slug ?? slug)}
                   productId={String(p.data.id ?? p.id)}
                   image={coverSrc(p.data.featured_image ?? p.data.gallery_2)}
+              outOfStock={p.data.stock_status === "outofstock"}
                 />
               </li>
             );

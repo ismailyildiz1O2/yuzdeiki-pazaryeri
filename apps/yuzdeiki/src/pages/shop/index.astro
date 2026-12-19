@@ -140,6 +140,7 @@ const tabs = ["all", ...availableTypes];
               category={String(p.data.category_slug ?? "")}
               productId={String(p.data.id ?? p.id)}
               image={coverSrc(p.data.featured_image ?? p.data.gallery_2)}
+              outOfStock={p.data.stock_status === "outofstock"}
             />
           </li>
         ))}
