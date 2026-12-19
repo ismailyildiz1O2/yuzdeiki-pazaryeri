@@ -8,6 +8,9 @@ const sent: string[] = [];
 let createFirstAdminImpl: () => Promise<{ id: string } | null> = async () => null;
 let adminCreates = 0;
 
+// bun test cannot resolve the Workers runtime module; routes read bindings from it.
+mock.module("cloudflare:workers", () => ({ env: process.env }));
+
 mock.module("emdash/api/route-utils", () => ({
 	apiError: (code: string, message: string, status: number) =>
 		Response.json({ success: false, error: { code, message } }, { status }),

@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env as cfEnv } from "cloudflare:workers";
 import {
 	jsonError,
 	normalizeEmail,
@@ -19,8 +20,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 	if (!session) return jsonError("Oturum başlatılamadı", 500);
 	if (await setupAlreadyFinished(db)) return jsonError("Kurulum zaten tamamlanmış", 409);
 	const body = await readBody(request);
-	const runtimeToken = (locals as { runtime?: { env?: { ADMIN_SETUP_TOKEN?: string } } }).runtime?.env
-		?.ADMIN_SETUP_TOKEN;
+	const runtimeToken = (cfEnv as unknown as { ADMIN_SETUP_TOKEN?: string }).ADMIN_SETUP_TOKEN;
 	const decision = decideSetupGate({
 		provided: String(body.setupToken ?? ""),
 		expected: expectedSetupToken(runtimeToken),

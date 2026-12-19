@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { env as cfEnv } from "cloudflare:workers";
 import { clientAddress, FORGOT_RESET_MESSAGE, requireDb, setupAlreadyFinished, type EmDashLocals } from "./auth/server";
 import { SETUP_COOKIE, decideSetupGate, expectedSetupToken, isEmDashSetupPath } from "./auth/setup-guard";
 
@@ -11,7 +12,7 @@ interface BurstLimiter {
 }
 
 function burstLimiter(locals: unknown): BurstLimiter | null {
-	const env = (locals as { runtime?: { env?: { YUZDEIKI_FORM_LIMIT?: BurstLimiter } } }).runtime?.env;
+	const env = cfEnv as unknown as { YUZDEIKI_FORM_LIMIT?: BurstLimiter };
 	const limiter = env?.YUZDEIKI_FORM_LIMIT;
 	if (!limiter || typeof limiter.limit !== "function") return null;
 	return limiter;
@@ -32,12 +33,12 @@ function tokenFrom(context: {
 async function gateSetup(context: Parameters<NonNullable<typeof onRequest>>[0]): Promise<Response | null> {
 	const path = context.url.pathname;
 	if (!isEmDashSetupPath(path)) return null;
-	const locals = context.locals as EmDashLocals & { runtime?: { env?: { ADMIN_SETUP_TOKEN?: string } } };
+	const locals = context.locals as EmDashLocals;
 	const db = requireDb(locals);
 	const setupComplete = db instanceof Response ? false : await setupAlreadyFinished(db);
 	const decision = decideSetupGate({
 		provided: tokenFrom(context),
-		expected: expectedSetupToken(locals.runtime?.env?.ADMIN_SETUP_TOKEN),
+		expected: expectedSetupToken((cfEnv as unknown as { ADMIN_SETUP_TOKEN?: string }).ADMIN_SETUP_TOKEN),
 		setupComplete,
 	});
 	const query = context.url.searchParams.get("kurulum")?.trim() ?? "";
