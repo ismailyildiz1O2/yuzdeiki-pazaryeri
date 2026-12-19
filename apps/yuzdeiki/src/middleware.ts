@@ -2,6 +2,7 @@ import { defineMiddleware } from "astro:middleware";
 import { env as cfEnv } from "cloudflare:workers";
 import { clientAddress, FORGOT_RESET_MESSAGE, requireDb, setupAlreadyFinished, type EmDashLocals } from "./auth/server";
 import { SETUP_COOKIE, decideSetupGate, expectedSetupToken, isEmDashSetupPath } from "./auth/setup-guard";
+import { canonicalRedirect } from "./lib/canonical-redirect";
 
 const APPLY = "/_emdash/api/plugins/dashcommerce/vendor/apply";
 const LOGIN = "/_emdash/api/plugins/dashcommerce/vendor/login";
@@ -65,6 +66,8 @@ async function gateSetup(context: Parameters<NonNullable<typeof onRequest>>[0]):
 
 /** Short burst gate. The hourly and 15-minute counters live in the route handlers. */
 export const onRequest = defineMiddleware(async (context, next) => {
+	const redirect = canonicalRedirect(context.request, context.url);
+	if (redirect) return redirect;
 	const blocked = await gateSetup(context);
 	if (blocked) return blocked;
 	if (context.request.method !== "POST") return next();

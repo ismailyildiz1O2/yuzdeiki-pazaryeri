@@ -67,8 +67,14 @@ Astro.cookies.set("emdash-locale", "tr", { path: "/", sameSite: "lax", maxAge: 6
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
-    {meta.favicon?.url && (
+    {meta.favicon?.url ? (
       <link rel="icon" href={meta.favicon.url} />
+    ) : (
+      <>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      </>
     )}
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />

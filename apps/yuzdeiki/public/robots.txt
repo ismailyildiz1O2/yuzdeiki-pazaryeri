@@ -6,7 +6,7 @@ Disallow: /_emdash/
 Disallow: /thank-you/
 Disallow: /account/
 Disallow: /subscriptions/
+Disallow: /admin-tools/
+Disallow: /checkout/success
 
-# Emit sitemap location once @astrojs/sitemap is wired into
-# astro.config.mjs.
-# Sitemap: https://example.com/sitemap-index.xml
+Sitemap: https://yuzdeiki.com/sitemap-index.xml

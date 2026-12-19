@@ -81,7 +81,13 @@ export default defineConfig({
 				!page.includes("/_emdash/") &&
 				!page.includes("/thank-you/") &&
 				!page.includes("/account") &&
-				!page.includes("/subscriptions/"),
+				!page.includes("/subscriptions/") &&
+				// /about only redirects to /hakkimizda; /admin-tools is an internal tool;
+				// /checkout/success is 404 in the native edition.
+				!/\/about\/?$/.test(new URL(page).pathname) &&
+				!page.includes("/admin-tools/") &&
+				!page.includes("/checkout/success") &&
+				!page.includes("/sifre-sifirla"),
 		}),
 		emdash({
 			database,

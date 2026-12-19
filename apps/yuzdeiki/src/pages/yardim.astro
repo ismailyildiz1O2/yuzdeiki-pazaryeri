@@ -1,0 +1,47 @@
+---
+import Shop from "../layouts/Shop.astro";
+---
+<Shop title="Yardım ve Sık Sorulan Sorular" description="Yüzde İki yardım: sık sorulan sorular, kargo ve teslimat, iade.">
+	<article class="container info">
+		<h1>Yardım</h1>
+
+		<h2 id="sss">Sık sorulan sorular</h2>
+		<details open>
+			<summary>Siparişimi nasıl takip ederim?</summary>
+			<p>Sipariş numaranızla <a href="/orders/lookup">Siparişlerim</a> sayfasından siparişinizin durumunu görebilirsiniz.</p>
+		</details>
+		<details>
+			<summary>Fiyatlara KDV dahil mi?</summary>
+			<p>Evet, sitede gördüğünüz fiyatlar KDV dahildir. KDV oranı ürüne ve kategoriye göre değişir; örneğin basılı kitapta %0, temel gıdada %1, giyimde %10, genel ürünlerde %20 uygulanır.</p>
+		</details>
+		<details>
+			<summary>Hangi ödeme yöntemleri var?</summary>
+			<p>Ödeme, ödeme adımında sunulan güvenli ödeme altyapısı üzerinden alınır. Taksit seçenekleri ödeme adımında görünür.</p>
+		</details>
+		<details>
+			<summary>Ürünü iade edebilir miyim?</summary>
+			<p>Teslim aldığınız günden itibaren 14 gün içinde cayma hakkınız vardır. Ayrıntılar için <a href="/yasal/iade">İade ve Cayma Hakkı</a> sayfasına bakın.</p>
+		</details>
+		<details>
+			<summary>Satıcı olmak istiyorum, ne yapmalıyım?</summary>
+			<p><a href="/satici/basvuru">Satıcı başvuru formunu</a> doldurun. Başvurunuz onaylandıktan sonra <a href="/satici/giris">satıcı girişinden</a> ürünlerinizi ekleyebilirsiniz.</p>
+		</details>
+
+		<h2 id="kargo">Kargo ve teslimat</h2>
+		<ul>
+			<li>Gönderim yalnızca Türkiye içine yapılır. Kargo firmaları: Yurtiçi, Aras, MNG, PTT ve Sürat.</li>
+			<li>Kargo ücreti her satıcı için ayrı ve desiye göre hesaplanır. Sepetinizde birden fazla satıcının ürünü varsa her satıcının gönderisi ayrı ücretlendirilir.</li>
+			<li>Bir satıcıdan verdiğiniz siparişin tutarı ₺1.500 ve üzerindeyse o satıcının gönderisi ücretsizdir.</li>
+			<li>Kargo seçenekleri ve ücreti ödeme adımında, siparişi onaylamadan önce gösterilir.</li>
+		</ul>
+
+		<p>Sorunuzun yanıtını bulamadıysanız <a href="/iletisim">İletişim</a> sayfasından bize yazabilirsiniz.</p>
+	</article>
+</Shop>
+<style>
+	.info { background: #fff; border: 1px solid var(--border); border-radius: 16px; margin: 1rem auto 2rem; padding: 1.5rem; max-width: 46rem; }
+	.info a { color: var(--orange); font-weight: 700; }
+	.info h2 { margin-top: 1.6rem; }
+	.info details { border-bottom: 1px solid var(--border); padding: 0.6rem 0; }
+	.info summary { cursor: pointer; font-weight: 700; }
+</style>

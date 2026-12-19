@@ -1,0 +1,33 @@
+---
+import Shop from "../layouts/Shop.astro";
+---
+<Shop title="İletişim" description="Yüzde İki ile iletişime geçin: destek ve satıcı başvurusu.">
+	<article class="container info">
+		<h1>İletişim</h1>
+		<p>
+			Sipariş, teslimat, iade ve hesap konularında bize e-posta ile ulaşabilirsiniz.
+		</p>
+		<dl>
+			<dt>E-posta</dt>
+			<dd><a href="mailto:info@yuzdeiki.com">info@yuzdeiki.com</a></dd>
+			<dt>Destek saatleri</dt>
+			<dd>Hafta içi 09.00–18.00. Bu saatler dışında gelen iletilere ilk iş gününde dönüş yapılır.</dd>
+			<dt>Sipariş durumu</dt>
+			<dd>Sipariş numaranızla <a href="/orders/lookup">Siparişlerim</a> sayfasından sorgulayabilirsiniz.</dd>
+		</dl>
+		<h2>Satıcılar için</h2>
+		<p>
+			Yüzde İki’de satış yapmak istiyorsanız <a href="/satici/basvuru">satıcı başvuru formunu</a> doldurun.
+			Başvurunuz incelendikten sonra size dönüş yapılır. Mevcut satıcılar <a href="/satici/giris">satıcı girişinden</a> panellerine ulaşır.
+		</p>
+		<p>
+			Sık sorulan sorular ve kargo bilgileri için <a href="/yardim">Yardım</a> sayfasına bakabilirsiniz.
+		</p>
+	</article>
+</Shop>
+<style>
+	.info { background: #fff; border: 1px solid var(--border); border-radius: 16px; margin: 1rem auto 2rem; padding: 1.5rem; max-width: 46rem; }
+	.info a { color: var(--orange); font-weight: 700; }
+	.info dt { font-weight: 700; margin-top: 0.8rem; }
+	.info dd { margin: 0.2rem 0 0; }
+</style>
