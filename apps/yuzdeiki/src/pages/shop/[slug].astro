@@ -8,6 +8,7 @@ import SandboxedProductInfo from "../../components/SandboxedProductInfo.astro";
 import { SANDBOXED } from "../../lib/edition";
 import { formatPrice } from "../../lib/price";
 import { coverSrc } from "../../lib/cover";
+import { descriptionParagraphs } from "../../lib/plain-text";
 import { shopperCurrency } from "@dashcommerce/core/astro";
 
 export const prerender = false;
@@ -120,7 +121,8 @@ const jsonLd = JSON.stringify({
     : {}),
 });
 
-const descStr = typeof d.description === "string" ? d.description : "";
+const descParas = descriptionParagraphs(d.description);
+const descStr = descParas.join(" ");
 const metaDescription = descStr.length > 0
   ? descStr.slice(0, 155)
   : `${d.title} — Yüzde İki.`;
@@ -252,7 +254,7 @@ const metaDescription = descStr.length > 0
       <button type="button" data-tab="iade">İade koşulları</button>
     </div>
     <div class="tab-panel" data-panel="aciklama">
-      <p>{descStr || "Bu ürün için ayrıntılı açıklama henüz eklenmedi."}</p>
+      {descParas.length > 0 ? descParas.map((para) => <p>{para}</p>) : <p>Bu ürün için ayrıntılı açıklama henüz eklenmedi.</p>}
     </div>
     <div class="tab-panel" data-panel="yorum" hidden>
       <p>Henüz değerlendirme yok.</p>
