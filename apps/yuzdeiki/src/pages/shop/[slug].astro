@@ -1,6 +1,5 @@
 ---
 import { getEmDashCollection, getEntryTerms } from "emdash";
-import { Image } from "emdash/ui";
 import Shop from "../../layouts/Shop.astro";
 import ProductDetails, { type ProductDetailsProduct } from "@dashcommerce/core/astro/components/ProductDetails.astro";
 import CategoryMark from "../../components/CategoryMark.astro";
@@ -8,6 +7,7 @@ import ProductCard from "../../components/ProductCard.astro";
 import SandboxedProductInfo from "../../components/SandboxedProductInfo.astro";
 import { SANDBOXED } from "../../lib/edition";
 import { formatPrice } from "../../lib/price";
+import { coverSrc } from "../../lib/cover";
 import { shopperCurrency } from "@dashcommerce/core/astro";
 
 export const prerender = false;
@@ -52,7 +52,9 @@ const galleryImages = [
   d.gallery_3,
   d.gallery_4,
   d.gallery_5,
-].filter((v): v is NonNullable<typeof v> => Boolean(v));
+]
+  .map((v) => coverSrc(v))
+  .filter((v): v is string => Boolean(v));
 const hasGallery = galleryImages.length > 0;
 
 // Related products (same type, different product)
@@ -149,7 +151,7 @@ const metaDescription = descStr.length > 0
           <div class="pdp-main-img pdp-main-img-real" data-pdp-main>
             {galleryImages.map((img, i) => (
               <div class="pdp-main-slot" data-pdp-slot={i} data-active={i === 0 ? "true" : "false"}>
-                <Image image={img} alt={`${d.title ?? "Ürün"} görseli ${i + 1}`} />
+                <img src={img} alt={`${d.title ?? "Ürün"} görseli ${i + 1}`} class="pdp-cover" decoding="async" />
               </div>
             ))}
           </div>
@@ -164,7 +166,7 @@ const metaDescription = descStr.length > 0
                   aria-label={`Görsel ${i + 1}`}
                   data-pdp-thumb={i}
                 >
-                  <Image image={img} alt="" />
+                  <img src={img} alt="" class="pdp-cover" loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>
@@ -346,7 +348,7 @@ const metaDescription = descStr.length > 0
   }
   .pdp-main-slot[data-active="true"] { opacity: 1; visibility: visible; }
   .pdp-main-slot :global(img) {
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 100%; height: 100%; object-fit: contain; display: block;
   }
 
   /* Thumbnail strip */
