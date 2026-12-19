@@ -127,12 +127,12 @@ p { margin: 0 0 0.75rem; }
 }
 .hb-card-media {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 2 / 3;
   background: #fff7f2;
   display: grid;
   place-items: center;
 }
-.hb-card-cover { width: 100%; height: 100%; object-fit: contain; padding: 0.6rem; }
+.hb-card-cover { width: 100%; height: 100%; object-fit: contain; padding: 0.5rem; }
 .hb-card-body { padding: 0.65rem 0.75rem 0.8rem; display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
 .hb-card-title {
   font-size: 0.86rem;
