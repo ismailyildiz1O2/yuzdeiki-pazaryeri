@@ -12,7 +12,7 @@
  * accent, and the copy makes clear this is a merchandising filter
  * rather than a permanent section of the store.
  */
-import { Image } from "emdash/ui";
+import { coverSrc } from "../../lib/cover";
 import {
 	getEntriesByTerm,
 	getTaxonomyTerms,
@@ -155,8 +155,8 @@ function pickImage(d: unknown): ProductImage | null {
 							>
 								<div class="tag-card-img" style={`background: ${grad};`}>
 									{img && (
-										<Image
-											image={img}
+										<img
+											src={coverSrc(img) ?? ""}
 											alt=""
 											class="tag-card-photo"
 											loading="lazy"
@@ -315,13 +315,15 @@ function pickImage(d: unknown): ProductImage | null {
 		box-shadow: 0 16px 48px rgba(0,0,0,.4);
 	}
 	.tag-card-img {
-		aspect-ratio: 4/3;
+		aspect-ratio: 2/3;
 		position: relative; overflow: hidden;
 	}
 	.tag-card-photo {
 		position: absolute; inset: 0;
 		width: 100%; height: 100%;
-		object-fit: cover;
+		object-fit: contain;
+		padding: 0.5rem;
+		background: #fff;
 		transition: transform .4s var(--ease);
 	}
 	.tag-card:hover .tag-card-photo { transform: scale(1.04); }

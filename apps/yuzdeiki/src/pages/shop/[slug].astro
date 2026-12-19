@@ -91,7 +91,7 @@ const relatedCards = related.map((p) => {
     href:  `/shop/${p.data.slug ?? p.id}`,
     title: String(p.data.title ?? ""),
     grad:  getGrad(String(p.data.type)),
-    image: img ?? null,
+    image: coverSrc(img),
     price: formatPrice(pm, currency),
   };
 });
@@ -282,6 +282,8 @@ const metaDescription = descStr.length > 0
               brand={typeof p.data.brand === "string" ? p.data.brand : ""}
               category={String(p.data.category_slug ?? "")}
               productId={String(p.data.id ?? p.id)}
+              image={coverSrc(p.data.featured_image ?? p.data.gallery_2)}
+              outOfStock={p.data.stock_status === "outofstock"}
             />
           </li>
         ))}
