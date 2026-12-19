@@ -1,6 +1,7 @@
 ---
 import { getEmDashCollection, getEntriesByTerm, getTaxonomyTerms, getTerm } from "emdash";
 import ProductCard from "../../components/ProductCard.astro";
+import { coverSrc } from "../../lib/cover";
 import Shop from "../../layouts/Shop.astro";
 import { childrenOf, KATEGORILER, kategoriLabel } from "../../data/kategoriler";
 import { formatPrice, type PriceMap } from "../../lib/price";
@@ -94,7 +95,11 @@ const otherCategories = allTerms
     </aside>
     <div>
       {products.length === 0 ? (
-        <p>Bu kategoride henüz ürün yok. <a href="/shop">Tüm ürünler</a></p>
+        <div class="cat-empty">
+          <h2>Bu kategoride henüz dükkân yok</h2>
+          <p>Dükkân açmak isterseniz <a href="/iletisim">bizimle iletişime geçin</a> ya da <a href="/satici/basvuru">satıcı başvurusu</a> yapın.</p>
+          <p><a href="/category/kitap">Kitaplara göz atın</a></p>
+        </div>
       ) : (
         <ul class="hb-grid" data-grid>
           {products.map((p) => {
@@ -110,6 +115,8 @@ const otherCategories = allTerms
                   brand={typeof p.data.brand === "string" ? p.data.brand : ""}
                   category={String(p.data.category_slug ?? slug)}
                   productId={String(p.data.id ?? p.id)}
+                  image={coverSrc(p.data.featured_image ?? p.data.gallery_2)}
+              outOfStock={p.data.stock_status === "outofstock"}
                 />
               </li>
             );
@@ -144,6 +151,9 @@ const otherCategories = allTerms
 </Shop>
 
 <style>
+  .cat-empty { padding: 2rem; border: 1px dashed var(--border, #ddd); border-radius: 12px; }
+  .cat-empty h2 { margin: 0 0 .5rem; font-size: 1.2rem; }
+  .cat-empty p { margin: .35rem 0; }
   .cat-page { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin: 1rem auto; }
   .filters { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem; height: fit-content; display: grid; gap: 0.55rem; }
   .filters input, .filters select, .filters button { width: 100%; padding: 0.45rem; border: 1px solid var(--border); border-radius: 8px; }

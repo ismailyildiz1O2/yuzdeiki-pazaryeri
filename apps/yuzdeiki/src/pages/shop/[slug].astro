@@ -1,6 +1,5 @@
 ---
 import { getEmDashCollection, getEntryTerms } from "emdash";
-import { Image } from "emdash/ui";
 import Shop from "../../layouts/Shop.astro";
 import ProductDetails, { type ProductDetailsProduct } from "@dashcommerce/core/astro/components/ProductDetails.astro";
 import CategoryMark from "../../components/CategoryMark.astro";
@@ -8,6 +7,8 @@ import ProductCard from "../../components/ProductCard.astro";
 import SandboxedProductInfo from "../../components/SandboxedProductInfo.astro";
 import { SANDBOXED } from "../../lib/edition";
 import { formatPrice } from "../../lib/price";
+import { coverSrc } from "../../lib/cover";
+import { descriptionParagraphs } from "../../lib/plain-text";
 import { shopperCurrency } from "@dashcommerce/core/astro";
 
 export const prerender = false;
@@ -52,7 +53,9 @@ const galleryImages = [
   d.gallery_3,
   d.gallery_4,
   d.gallery_5,
-].filter((v): v is NonNullable<typeof v> => Boolean(v));
+]
+  .map((v) => coverSrc(v))
+  .filter((v): v is string => Boolean(v));
 const hasGallery = galleryImages.length > 0;
 
 // Related products (same type, different product)
@@ -118,7 +121,8 @@ const jsonLd = JSON.stringify({
     : {}),
 });
 
-const descStr = typeof d.description === "string" ? d.description : "";
+const descParas = descriptionParagraphs(d.description);
+const descStr = descParas.join(" ");
 const metaDescription = descStr.length > 0
   ? descStr.slice(0, 155)
   : `${d.title} — Yüzde İki.`;
@@ -149,7 +153,7 @@ const metaDescription = descStr.length > 0
           <div class="pdp-main-img pdp-main-img-real" data-pdp-main>
             {galleryImages.map((img, i) => (
               <div class="pdp-main-slot" data-pdp-slot={i} data-active={i === 0 ? "true" : "false"}>
-                <Image image={img} alt={`${d.title ?? "Ürün"} görseli ${i + 1}`} />
+                <img src={img} alt={`${d.title ?? "Ürün"} görseli ${i + 1}`} class="pdp-cover" decoding="async" />
               </div>
             ))}
           </div>
@@ -164,7 +168,7 @@ const metaDescription = descStr.length > 0
                   aria-label={`Görsel ${i + 1}`}
                   data-pdp-thumb={i}
                 >
-                  <Image image={img} alt="" />
+                  <img src={img} alt="" class="pdp-cover" loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>
@@ -250,7 +254,7 @@ const metaDescription = descStr.length > 0
       <button type="button" data-tab="iade">İade koşulları</button>
     </div>
     <div class="tab-panel" data-panel="aciklama">
-      <p>{descStr || "Bu ürün için ayrıntılı açıklama henüz eklenmedi."}</p>
+      {descParas.length > 0 ? descParas.map((para) => <p>{para}</p>) : <p>Bu ürün için ayrıntılı açıklama henüz eklenmedi.</p>}
     </div>
     <div class="tab-panel" data-panel="yorum" hidden>
       <p>Henüz değerlendirme yok.</p>
@@ -330,6 +334,9 @@ const metaDescription = descStr.length > 0
     background: #fff7f2;
   }
   .pdp-placeholder { display: grid; place-items: center; }
+  /* Book covers are 2:3: show them whole, never cropped. */
+  .pdp-main-img-real { aspect-ratio: 2 / 3; max-width: 460px; margin-inline: auto; width: 100%; background: #fff; }
+  .pdp-thumb :global(img) { width: 100%; height: 100%; object-fit: contain; }
   .pdp-img-deco {
     position: absolute; border-radius: 50%;
     border: 1px solid rgba(255,255,255,.12);
@@ -346,7 +353,7 @@ const metaDescription = descStr.length > 0
   }
   .pdp-main-slot[data-active="true"] { opacity: 1; visibility: visible; }
   .pdp-main-slot :global(img) {
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 100%; height: 100%; object-fit: contain; display: block;
   }
 
   /* Thumbnail strip */
