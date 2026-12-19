@@ -1,6 +1,7 @@
 ---
 import { getEmDashCollection } from "emdash";
 import ProductCard from "../../components/ProductCard.astro";
+import { coverSrc } from "../../lib/cover";
 import Shop from "../../layouts/Shop.astro";
 import { KATEGORILER, kategoriLabel } from "../../data/kategoriler";
 import { formatPrice, type PriceMap } from "../../lib/price";
@@ -138,6 +139,7 @@ const tabs = ["all", ...availableTypes];
               brand={typeof p.data.brand === "string" ? p.data.brand : ""}
               category={String(p.data.category_slug ?? "")}
               productId={String(p.data.id ?? p.id)}
+              image={coverSrc(p.data.featured_image ?? p.data.gallery_2)}
             />
           </li>
         ))}

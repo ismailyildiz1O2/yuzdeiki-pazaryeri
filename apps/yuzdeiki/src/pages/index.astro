@@ -2,6 +2,7 @@
 import { getEmDashCollection } from "emdash";
 import Shop from "../layouts/Shop.astro";
 import ProductCard from "../components/ProductCard.astro";
+import { coverSrc } from "../lib/cover";
 import CategoryMark from "../components/CategoryMark.astro";
 import { KATEGORILER } from "../data/kategoriler";
 import { shopperCurrency } from "@dashcommerce/core/astro";
@@ -19,15 +20,16 @@ const cards = products.map((p) => ({
 	productId: String(p.data.id ?? p.id),
 	category: String(p.data.category_slug ?? ""),
 	featured: Boolean(p.data.featured),
+	image: coverSrc(p.data.featured_image ?? p.data.gallery_2),
 }));
 const deals = cards.filter((c) => c.featured).concat(cards).slice(0, 8);
 const popular = cards.slice().reverse().slice(0, 8);
 const brands = [...new Set(cards.map((c) => c.brand).filter(Boolean))].slice(0, 8);
 
 const slides = [
-	{ eyebrow: "Yüzde İki", title: "Her kategoriden tek pazaryeri", text: "Fiyatlar KDV dahildir.", href: "/shop", cta: "Alışverişe başla", bg: "linear-gradient(120deg,#ff6000,#ffb088)" },
-	{ eyebrow: "Elektronik", title: "Yeni ürünler vitrinde", text: "Kulaklık, şarj ve daha fazlası.", href: "/category/elektronik", cta: "Elektroniğe bak", bg: "linear-gradient(120deg,#1f3b73,#6ea8ff)" },
-	{ eyebrow: "Moda", title: "Beden ve renk seçenekleri", text: "Giyimde fiyat KDV dahildir.", href: "/category/moda", cta: "Giyime bak", bg: "linear-gradient(120deg,#7a2e6e,#f3a6d8)" },
+	{ eyebrow: "Yüzde İki", title: "Yüzde İki ve Polietika kitapları", text: "Tarih, düşünce, edebiyat ve çocuk kitapları. Fiyatlar KDV dahildir.", href: "/category/kitap", cta: "Kitaplara bak", bg: "linear-gradient(120deg,#ff6000,#ffb088)" },
+	{ eyebrow: "Yüzde İki Yayınları", title: "Yayınevinin bütün kitapları", text: "Roman, şiir, hatırat ve araştırma.", href: `/shop?q=${encodeURIComponent("Yüzde İki")}`, cta: "Yüzde İki kitapları", bg: "linear-gradient(120deg,#1f3b73,#6ea8ff)" },
+	{ eyebrow: "Polietika Yayınları", title: "Siyaset ve tarih kitapları", text: "Milliyetçilik ve fikir hareketleri üzerine.", href: `/shop?q=${encodeURIComponent("Polietika")}`, cta: "Polietika kitapları", bg: "linear-gradient(120deg,#7a2e6e,#f3a6d8)" },
 ];
 ---
 
@@ -49,21 +51,21 @@ const slides = [
 			</div>
 		</div>
 		<div class="hero-side">
-			<a class="side-card home" href="/category/ev-yasam">
+			<a class="side-card home" href="/category/kitap">
 				<div>
-					<p>Ev & Yaşam</p>
-					<strong>Evin için seçilmiş ürünler</strong>
-					<span>Koltuk, mutfak ve daha fazlası.</span>
+					<p>Kitap</p>
+					<strong>Yayınevimizin kitapları</strong>
+					<span>Basılı kitapta KDV %0.</span>
 					<em>İncele</em>
 				</div>
-				<CategoryMark slug="ev-yasam" size={72} />
+				<CategoryMark slug="kitap-kirtasiye" size={72} />
 			</a>
-			<a class="side-card market" href="/category/super-market">
+			<a class="side-card market" href="/satici/basvuru">
 				<div>
-					<p>Süpermarket</p>
-					<strong>Markete uğramadan</strong>
-					<span>Temel gıdada KDV %1.</span>
-					<em>Markete git</em>
+					<p>Satıcı ol</p>
+					<strong>Dükkânını aç</strong>
+					<span>Diğer kategorilerde dükkân başvurusu açık.</span>
+					<em>Başvur</em>
 				</div>
 				<CategoryMark slug="super-market" size={72} />
 			</a>

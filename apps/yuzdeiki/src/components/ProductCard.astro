@@ -12,6 +12,7 @@ interface Props {
 	productId: string;
 	category?: string;
 	grad?: string;
+	image?: string | null;
 }
 
 const {
@@ -23,6 +24,7 @@ const {
 	productId,
 	category = "",
 	grad,
+	image = null,
 } = Astro.props;
 
 const code = currency ?? (prices ? Object.keys(prices)[0] : undefined);
@@ -44,7 +46,11 @@ const freeShip = (raw?.amount ?? 0) >= 150_000;
 
 <article class="hb-card">
 	<a href={href} class="hb-card-media" style={grad ? `background: ${grad}` : undefined}>
-		<CategoryMark slug={category} size={78} />
+		{image ? (
+			<img class="hb-card-cover" src={image} alt={`${title} kapağı`} loading="lazy" decoding="async" />
+		) : (
+			<CategoryMark slug={category} size={78} />
+		)}
 		{discount ? <span class="hb-off">%{discount}</span> : null}
 	</a>
 	<div class="hb-card-body">
